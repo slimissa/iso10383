@@ -14,6 +14,10 @@ must match `VERSION`. CI enforces this with
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.1.10] - 2026-12-15
+
 ### Added
 - `tools/revendor.py`: re-vendors one or both sibling snapshots in one command (`{iso3166|exchange_calendar|all} [--to X.Y.Z | --latest] [--date YYYY-MM-DD] [--check]`). It sets `source_version`, runs the generator's own fetch at the tag, recomputes `upstream_sha256` (from the tag) and `snapshot_sha256`, and writes `vendored_at` (UTC), `vendored_from` and `meta.review_by` with `source`, `source_version` and `vendored_at` equal at the top level and in `meta`. `--check` writes nothing and exits 1 if anything would change. `make revendor SIBLING=all`. `tools/cadence.py` holds the `review_by` cadence rule, shared with `tests/test_snapshot_meta.py`.
 - `.github/workflows/check-siblings.yml`: every Monday at 06:30 UTC and on manual dispatch, runs both sibling drift checks with `--strict` and opens or comments on a `Sibling drift: <sibling>` issue when one fails. Scheduled only: `validate.yml` stays the one per-push workflow the release polls.
@@ -522,7 +526,8 @@ must match `VERSION`. CI enforces this with
 - Wrapper packages for Python, JavaScript, Rust and Go, installed from
   the repository rather than from a package registry.
 
-[Unreleased]: https://github.com/slimissa/iso10383/compare/v1.1.9...HEAD
+[Unreleased]: https://github.com/slimissa/iso10383/compare/v1.1.10...HEAD
+[1.1.10]: https://github.com/slimissa/iso10383/compare/v1.1.9...v1.1.10
 [1.1.9]: https://github.com/slimissa/iso10383/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/slimissa/iso10383/compare/v1.1.7...v1.1.8
 [1.1.7]: https://github.com/slimissa/iso10383/compare/v1.1.6...v1.1.7
