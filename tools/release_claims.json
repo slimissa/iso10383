@@ -1063,7 +1063,11 @@
     },
     {
       "file": "README.md",
-      "contains": "2,893 MICs"
+      "contains": "2,904 MICs"
+    },
+    {
+      "file": "README.md",
+      "absent": "2,893 MICs"
     },
     {
       "file": "README.md",
@@ -1083,7 +1087,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "OK: 2893 MICs validated"
+      "contains": "OK: 2904 MICs validated"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "OK: 2893 MICs validated"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1091,7 +1099,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Operating MICs that have at least one segment | 369 |"
+      "contains": "| Operating MICs that have at least one segment | 371 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Operating MICs that have at least one segment | 369 |"
     },
     {
       "file": "README.md",
@@ -1914,6 +1926,42 @@
     {
       "file": "CHANGELOG.md",
       "contains": "`tools/revendor.py`: re-vendors one or both sibling snapshots in one command"
+    },
+    {
+      "file": "README.md",
+      "contains": "`BRDS` is `EXPIRED` with `expiration_date` 2026-12-28, after the 2026-12-15 snapshot date"
+    },
+    {
+      "file": "README.md",
+      "contains": "present on every `EXPIRED` entry, and on no other entry in this snapshot"
+    },
+    {
+      "file": "README.md",
+      "contains": "the 2026-12-15 snapshot removed the date from both"
+    },
+    {
+      "file": "README.md",
+      "contains": "are `ACTIVE` and carry `creation_date` 2026-12-28, also after the snapshot date"
+    },
+    {
+      "file": "README.md",
+      "contains": "(1 entry in this snapshot, `HMTF`;"
+    },
+    {
+      "file": "README.md",
+      "absent": "`GOTC` and `NDIG` are `ACTIVE`"
+    },
+    {
+      "file": "README.md",
+      "absent": "and on 2 others (`GOTC`, `NDIG`)"
+    },
+    {
+      "file": "README.md",
+      "absent": "582 entries have a date"
+    },
+    {
+      "file": "README.md",
+      "absent": "(9 entries in this snapshot)"
     }
   ]
 }

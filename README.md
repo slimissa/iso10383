@@ -1,6 +1,6 @@
 # ISO 10383 MIC Registry
 
-**A canonical, versioned, machine-readable registry of ISO 10383 Market Identifier Codes: 2,893 MICs (1,599 operating, 1,294 segment) with their parent chains, status, country, category and operator.**
+**A canonical, versioned, machine-readable registry of ISO 10383 Market Identifier Codes: 2,904 MICs (1,606 operating, 1,298 segment) with their parent chains, status, country, category and operator.**
 
 One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, four language wrappers, a command-line tool, two vendored cross-registry snapshots) is regenerated from it or checked against it, and re-verified on every push.
 
@@ -9,7 +9,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Schema](https://img.shields.io/badge/schema-1.0.0-green.svg)](./schema.json)
 [![Registry](https://img.shields.io/badge/registry-1.1.9-orange.svg)](./CHANGELOG.md)
-[![MICs](https://img.shields.io/badge/MICs-2893-blue.svg)](./iso10383.json)
+[![MICs](https://img.shields.io/badge/MICs-2904-blue.svg)](./iso10383.json)
 [![Wrappers](https://img.shields.io/badge/wrappers-4-purple.svg)](./wrappers/)
 [![Tests](https://img.shields.io/badge/tests-344-success.svg)](./tests/)
 
@@ -48,9 +48,9 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 
 | | |
 |---|---|
-| **MICs** | 2,893: 1,599 operating, 1,294 segment |
-| **Status** | 2,304 `ACTIVE`, 9 `UPDATED`, 580 `EXPIRED`. Expired entries stay in the file, with their `expiration_date`. |
-| **Hierarchy** | Every segment's parent chain ends at an operating MIC. 1,286 segments sit directly under an operating MIC, 8 sit under another segment (three levels in all). 0 broken chains. |
+| **MICs** | 2,904: 1,606 operating, 1,298 segment |
+| **Status** | 2,322 `ACTIVE`, 1 `UPDATED`, 581 `EXPIRED`. Expired entries stay in the file, with their `expiration_date`. |
+| **Hierarchy** | Every segment's parent chain ends at an operating MIC. 1,290 segments sit directly under an operating MIC, 8 sit under another segment (three levels in all). 0 broken chains. |
 | **Countries** | 149 distinct `country_code` values: 148 ISO 3166-1 alpha-2 codes plus `ZZ` (3 MICs: `BILT`, `XOFF`, `XXXX`) |
 | **Market categories** | 14 of the 16 ISO codes are in use (`ARMS` and `CTPS` are defined, unassigned) |
 | **Flat exports** | 9 derived files: SQL (4 dialects), CSV/TSV (4 variants), Parquet (1 file) |
@@ -59,7 +59,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 | **Manifest claims** | One list per released version plus a `doc-facts` list in [`tools/release_claims.json`](./tools/release_claims.json); the counts are in `registry_release.json` (`counts.claims`) |
 | **Tests** | 344: 226 root and 118 in the wrappers (31 + 29 + 27 + 31) |
 | **Version** | One version number at nine sites (the `VERSION` file; the badge above shows it); the schema is 1.0.0 |
-| **Source** | SWIFT's published `ISO10383_MIC.csv`, snapshot 2026-11-09, `sha256:1d7f8aad...` recorded in `meta.source_hash`. The source of truth is [`iso10383.json`](./iso10383.json), validated against [`schema.json`](./schema.json). |
+| **Source** | SWIFT's published `ISO10383_MIC.csv`, snapshot 2026-12-15, `sha256:1a5f43d6...` recorded in `meta.source_hash`. The source of truth is [`iso10383.json`](./iso10383.json), validated against [`schema.json`](./schema.json). |
 | **Around the data** | Five layers ([`docs/LAYERS.md`](./docs/LAYERS.md)); a CLI with nine subcommands; two vendored snapshots (ISO 3166 and Exchange Calendar, each pinned in its `.meta.json`); four CI workflows (one per push, three scheduled); a [`Makefile`](./Makefile) with `package`, `build-wheel`, `test`, `registry-release` and `revendor`; one example, [`examples/orders-5k`](./examples/orders-5k) |
 | **Security** | See [SECURITY.md](./SECURITY.md); integrity via `registry_release.json` |
 | **Dependencies and license** | The JSON needs none. Python, JavaScript and Go wrappers have none; the Rust wrapper depends on `serde` and `serde_json`. Build time: `jsonschema`, `pyarrow==25.0.1`, `pytest`, `pyyaml`. Apache 2.0. |
@@ -70,10 +70,10 @@ Each command runs from a clone, prints one line, and is the source of the figure
 
 | Figure | Command | Prints |
 |--------|---------|--------|
-| MICs | `python3 -c "import json; print(len(json.load(open('iso10383.json'))['mics']))"` | `2893` |
-| Operating / segment | `python3 -c "import json,collections as c; m=json.load(open('iso10383.json'))['mics']; print(sorted(c.Counter(x['mic_type'] for x in m).items()))"` | `[('OPERATING', 1599), ('SEGMENT', 1294)]` |
-| Active / updated / expired | `python3 -c "import json,collections as c; m=json.load(open('iso10383.json'))['mics']; print(sorted(c.Counter(x['status'] for x in m).items()))"` | `[('ACTIVE', 2304), ('EXPIRED', 580), ('UPDATED', 9)]` |
-| Segments under an operating MIC / under a segment | `python3 -c "import json; m={x['mic']:x for x in json.load(open('iso10383.json'))['mics']}; s=[x for x in m.values() if x['mic_type']=='SEGMENT']; print(sum(m[x['operating_mic']]['mic_type']=='OPERATING' for x in s), sum(m[x['operating_mic']]['mic_type']=='SEGMENT' for x in s))"` | `1286 8` |
+| MICs | `python3 -c "import json; print(len(json.load(open('iso10383.json'))['mics']))"` | `2904` |
+| Operating / segment | `python3 -c "import json,collections as c; m=json.load(open('iso10383.json'))['mics']; print(sorted(c.Counter(x['mic_type'] for x in m).items()))"` | `[('OPERATING', 1606), ('SEGMENT', 1298)]` |
+| Active / updated / expired | `python3 -c "import json,collections as c; m=json.load(open('iso10383.json'))['mics']; print(sorted(c.Counter(x['status'] for x in m).items()))"` | `[('ACTIVE', 2322), ('EXPIRED', 581), ('UPDATED', 1)]` |
+| Segments under an operating MIC / under a segment | `python3 -c "import json; m={x['mic']:x for x in json.load(open('iso10383.json'))['mics']}; s=[x for x in m.values() if x['mic_type']=='SEGMENT']; print(sum(m[x['operating_mic']]['mic_type']=='OPERATING' for x in s), sum(m[x['operating_mic']]['mic_type']=='SEGMENT' for x in s))"` | `1290 8` |
 | Broken chains | `python3 tools/validate.py \| tail -1` | `0 broken chains` |
 | Distinct country codes | `python3 -c "import json; print(len({x['country_code'] for x in json.load(open('iso10383.json'))['mics']}))"` | `149` |
 | Market categories in use | `python3 -c "import json; print(len({x['market_category'] for x in json.load(open('iso10383.json'))['mics']}))"` | `14` |
@@ -100,7 +100,7 @@ Every trading system, quant library and fintech app maintains its own MIC list, 
 
 One versioned, schema-validated JSON file, guarded by CI, replaces the lists. The JSON is the contract; the SQL, CSV, Parquet, wrapper and CLI forms are ways to consume it without writing a parser. The registry deliberately stays narrow: it reproduces SWIFT's file and nothing else (see [Known limitations](#20-known-limitations)).
 
-Two other things are facts here and not metadata. **Time:** a venue that closed is still a row, with its `expiration_date` (580 of them, 96 on or after 2024-01-01), so a fact table from 2021 still joins. **Hierarchy:** the path from a segment to its operator is explicit in the data, not implied by a naming convention (see [The hierarchy layer](#7-the-hierarchy-layer)). **Currency is not here**: the registry does not store a trading currency, and says so under [Known limitations](#20-known-limitations).
+Two other things are facts here and not metadata. **Time:** a venue that closed is still a row, with its `expiration_date` (581 of them, 97 on or after 2024-01-01), so a fact table from 2021 still joins. **Hierarchy:** the path from a segment to its operator is explicit in the data, not implied by a naming convention (see [The hierarchy layer](#7-the-hierarchy-layer)). **Currency is not here**: the registry does not store a trading currency, and says so under [Known limitations](#20-known-limitations).
 
 ---
 
@@ -156,7 +156,7 @@ print(xnys.mic_type, xnys.country_code)      # OPERATING US
 
 print([s.mic for s in reg.segments("XJPX")][:3])   # ['XJAS', 'XOSE', 'XOSJ']
 print(reg.operating_mic("XTKS"))             # XJPX
-print(len(reg.expired(since="2024-01-01")))  # 96
+print(len(reg.expired(since="2024-01-01")))  # 97
 ```
 
 ### JavaScript (Node 18+)
@@ -283,14 +283,14 @@ Only Layer 0 cannot be regenerated from this repository. **Back up `raw/`.** The
 {
   "meta": {
     "version": "<the contents of VERSION>",
-    "updated": "2026-11-09",
-    "source_snapshot": "2026-11-09",
+    "updated": "2026-12-15",
+    "source_snapshot": "2026-12-15",
     "source_url": "https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv",
-    "source_hash": "sha256:1d7f8aadd0ff8ca6ee94cbe67f1165845c67124731edddcc26b129f1da45eb0a",
+    "source_hash": "sha256:1a5f43d602ffc0b5c8bdced4e83f0e8d5445a4c0b118300a50f2ab3030a4682c",
     "counts": {
-      "operating": 1599, "segment": 1294,
-      "active": 2304, "updated": 9, "expired": 580,
-      "total": 2893
+      "operating": 1606, "segment": 1298,
+      "active": 2322, "updated": 1, "expired": 581,
+      "total": 2904
     },
     "broken_chains": []
   },
@@ -372,7 +372,7 @@ A segment never self-references. Its `operating_mic` is its direct parent.
 }
 ```
 
-(Other keys omitted here for length; every entry carries all 17.) Every `EXPIRED` entry has an `expiration_date`, and a non-expired entry can carry one too: in this snapshot `GOTC` and `NDIG` are `ACTIVE` with `expiration_date` 2026-09-28, as published. 580 entries are `EXPIRED` and 582 have a date, so test `status`, not the presence of the date. The date can also lie after the snapshot date: an `EXPIRED` entry may carry a scheduled expiry that has not happened yet. `status` describes the snapshot; for a point-in-time question, compare the date with the point in time.
+(Other keys omitted here for length; every entry carries all 17.) Every `EXPIRED` entry has an `expiration_date`. A non-expired entry can carry one too, as published, though none does in this snapshot: 581 entries are `EXPIRED` and 581 have a date. In the 2026-11-15 snapshot `GOTC` and `NDIG` were `ACTIVE` with `expiration_date` 2026-09-28; the 2026-12-15 snapshot removed the date from both. Test `status`, not the presence of the date. The date can also lie after the snapshot date: an `EXPIRED` entry may carry a scheduled expiry that has not happened yet. One does in this snapshot: `BRDS` is `EXPIRED` with `expiration_date` 2026-12-28, after the 2026-12-15 snapshot date. The 11 MICs added in this snapshot (`AMEU`, `AMUK`, `AXBM`, `CPMX`, `SEBM`, `SMVA`, `TRMB`, `TRMX`, `UPSI`, `WEEU`, `XSXF`) are `ACTIVE` and carry `creation_date` 2026-12-28, also after the snapshot date. `status` describes the snapshot; for a point-in-time question, compare the date with the point in time.
 
 ### A three-level chain
 
@@ -398,17 +398,17 @@ Seventeen fields per entry, every one present on every entry. The schema (`addit
 | `operating_mic` | string | 0 | Parent MIC. Self for operating MICs. |
 | `market_name` | string | 0 | Name as SWIFT publishes it |
 | `legal_entity_name` | string or null | 1,492 | Registered legal name of the operator |
-| `lei` | string or null | 629 | 20-character Legal Entity Identifier (all 2,264 present values are 20 characters) |
+| `lei` | string or null | 629 | 20-character Legal Entity Identifier (all 2,275 present values are 20 characters) |
 | `market_category` | string or null | 0 | One of the 16 ISO codes |
-| `acronym` | string or null | 1,879 | Short name |
+| `acronym` | string or null | 1,885 | Short name |
 | `country_code` | string or null | 0 | ISO 3166-1 alpha-2, or `ZZ` |
 | `city` | string or null | 0 | City of operation |
 | `website` | string or null | 163 | Operator's website, as published (upper case) |
 | `creation_date` | date or null | 0 | ISO 8601 |
 | `last_update_date` | date or null | 0 | ISO 8601 |
-| `last_validation_date` | date or null | 1,886 | ISO 8601 |
-| `expiration_date` | date or null | 2,311 | ISO 8601; present on every `EXPIRED` entry, and on 2 others (`GOTC`, `NDIG`) |
-| `note` | string or null | 1,333 | Free text from the source |
+| `last_validation_date` | date or null | 1,884 | ISO 8601 |
+| `expiration_date` | date or null | 2,323 | ISO 8601; present on every `EXPIRED` entry, and on no other entry in this snapshot |
+| `note` | string or null | 1,344 | Free text from the source |
 
 Why each nullable field is null, field by field, is in [`docs/ENRICHMENT.md`](./docs/ENRICHMENT.md). Ten fields are never null in this snapshot: the four non-nullable keys plus `market_name`, `country_code`, `creation_date`, `last_update_date`, `market_category` and `city`.
 
@@ -416,15 +416,15 @@ Why each nullable field is null, field by field, is in [`docs/ENRICHMENT.md`](./
 
 | Group | Count |
 |-------|------:|
-| Operating | 1,599 (1,331 active, 264 expired, 4 updated) |
-| Segment | 1,294 (973 active, 316 expired, 5 updated) |
-| Total | 2,893 |
-| Active / Updated / Expired | 2,304 / 9 / 580 |
-| Segments directly under an operating MIC | 1,286 |
+| Operating | 1,606 (1,341 active, 264 expired, 1 updated) |
+| Segment | 1,298 (981 active, 317 expired, 0 updated) |
+| Total | 2,904 |
+| Active / Updated / Expired | 2,322 / 1 / 581 |
+| Segments directly under an operating MIC | 1,290 |
 | Segments under another segment | 8 |
 | Broken parent chains | 0 |
-| Expired on or after 2024-01-01 | 96 |
-| Largest country counts | GB 603, US 505, DE 218, NL 124, FR 110, JP 89 |
+| Expired on or after 2024-01-01 | 97 |
+| Largest country counts | GB 604, US 507, DE 221, NL 124, FR 111, JP 89 |
 
 ### Enums
 
@@ -436,26 +436,26 @@ Three closed vocabularies. An unknown value raises in the parser and fails the s
 
 | Value | Meaning | Count |
 |-------|---------|------:|
-| `ACTIVE` | In force | 2,304 |
-| `UPDATED` | Changed since the last publication. Not a permanent state: it reverts to `ACTIVE` in a later snapshot. | 9 |
-| `EXPIRED` | No longer in force; `expiration_date` is set | 580 |
+| `ACTIVE` | In force | 2,322 |
+| `UPDATED` | Changed since the last publication. Not a permanent state: it reverts to `ACTIVE` in a later snapshot. | 1 |
+| `EXPIRED` | No longer in force; `expiration_date` is set | 581 |
 
-**`market_category`**: sixteen codes from the ISO 10383 Release 2.0 factsheet. The 2026-11-09 snapshot uses 14.
+**`market_category`**: sixteen codes from the ISO 10383 Release 2.0 factsheet. The 2026-12-15 snapshot uses 14.
 
 | Code | Meaning | Count |
 |------|---------|------:|
 | `NSPD` | Not-Systematic Price Disseminator | 1,304 |
-| `MLTF` | Multilateral Trading Facility | 386 |
-| `SINT` | Systematic Internaliser | 352 |
-| `RMKT` | Regulated Market | 304 |
+| `MLTF` | Multilateral Trading Facility | 390 |
+| `SINT` | Systematic Internaliser | 353 |
+| `RMKT` | Regulated Market | 305 |
 | `ATSS` | Alternative Trading System | 144 |
-| `OTHR` | Other | 131 |
+| `OTHR` | Other | 132 |
 | `OTFS` | Organised Trading Facility | 129 |
-| `CASP` | Consolidated Access Service Provider | 32 |
-| `SEFS` | Systematic Externaliser | 30 |
+| `CASP` | Consolidated Access Service Provider | 34 |
+| `SEFS` | Systematic Externaliser | 31 |
 | `RMOS` | Regulated Market Off-Session | 27 |
 | `APPA` | Approved Publication Arrangement | 26 |
-| `DCMS` | Data Communication and Messaging Service | 22 |
+| `DCMS` | Data Communication and Messaging Service | 23 |
 | `TRFS` | Trade Reporting Facility | 5 |
 | `IDQS` | Identifier Quotation Service | 1 |
 | `ARMS` | Arrangement for Reporting | 0 |
@@ -482,9 +482,9 @@ Every entry has an `operating_mic`. An operating MIC points to itself. A segment
 
 | Measure | Value |
 |---------|------:|
-| Operating MICs | 1,599 |
-| Operating MICs that have at least one segment | 369 |
-| Segments directly under an operating MIC (one hop to the root) | 1,286 |
+| Operating MICs | 1,606 |
+| Operating MICs that have at least one segment | 371 |
+| Segments directly under an operating MIC (one hop to the root) | 1,290 |
 | Segments under another segment (two hops to the root) | 8 |
 | Chains of three hops or more | 0 |
 | Broken chains (cycle, missing parent, deeper than 8 hops) | 0 |
@@ -559,9 +559,9 @@ All nine flat exports are Layer 2. They are regenerated from `iso10383.json`, co
 
 | Artifact | Columns | Rows | Generator |
 |----------|--------:|-----:|-----------|
-| `iso10383.sql`, `.postgresql.sql`, `.mysql.sql`, `.sqlite.sql` | 11 (`mics`) | 2,893 | `tools/export_sql.py` |
-| `iso10383.csv`, `.excel.csv`, `.european.csv`, `.tsv` | 17 | 2,893 | `tools/export_csv.py` |
-| `iso10383.parquet` | 17 | 2,893 | `tools/export_parquet.py` |
+| `iso10383.sql`, `.postgresql.sql`, `.mysql.sql`, `.sqlite.sql` | 11 (`mics`) | 2,904 | `tools/export_sql.py` |
+| `iso10383.csv`, `.excel.csv`, `.european.csv`, `.tsv` | 17 | 2,904 | `tools/export_csv.py` |
+| `iso10383.parquet` | 17 | 2,904 | `tools/export_parquet.py` |
 
 The column sets are nested on purpose. The 11 SQL columns are the foreign-key-ready minimum (`mic`, `mic_type`, `status`, `operating_mic`, `market_name`, `country_code`, `market_category`, and the four dates). The 17 CSV and Parquet columns append `legal_entity_name`, `acronym`, `lei`, `city`, `website` and `note` for human analysis, in that order.
 
@@ -576,7 +576,7 @@ Four self-contained files, each in one transaction (`BEGIN;` ... `COMMIT;`) and 
 | [`iso10383.mysql.sql`](./iso10383.mysql.sql) | MySQL 8+ / MariaDB 10.4+ | `INSERT IGNORE`, one multi-row statement | none declared |
 | [`iso10383.sqlite.sql`](./iso10383.sqlite.sql) | SQLite 3.37+ | `INSERT OR IGNORE` | declared, deferrable; with `PRAGMA foreign_keys = ON` the file loads cleanly |
 
-Each file creates two tables, `market_categories` (16 rows) and `mics` (2,893 rows, `mic` primary key, `CHECK` constraints on `mic_type`, `status` and `market_category`), plus three indexes (`operating_mic`, `country_code`, `status`). `operating_mic` is `NOT NULL` in every dialect; operating MICs point to themselves. The PostgreSQL and SQLite files additionally declare the self-referencing foreign key, deferred so that a child row can load before its parent. The generic and MySQL files declare no foreign key.
+Each file creates two tables, `market_categories` (16 rows) and `mics` (2,904 rows, `mic` primary key, `CHECK` constraints on `mic_type`, `status` and `market_category`), plus three indexes (`operating_mic`, `country_code`, `status`). `operating_mic` is `NOT NULL` in every dialect; operating MICs point to themselves. The PostgreSQL and SQLite files additionally declare the self-referencing foreign key, deferred so that a child row can load before its parent. The generic and MySQL files declare no foreign key.
 
 ```sql
 -- Every venue under the Japan Exchange Group.
@@ -590,7 +590,7 @@ SELECT mic, market_name FROM mics WHERE country_code = 'DE' AND status = 'ACTIVE
 
 ### CSV and TSV
 
-Four files, one per audience. LF line endings everywhere, headers always present, 17 columns, 2,893 data rows (2,894 lines). There is no comment header: it would break `pandas.read_csv` and violate RFC 4180.
+Four files, one per audience. LF line endings everywhere, headers always present, 17 columns, 2,904 data rows (2,905 lines). There is no comment header: it would break `pandas.read_csv` and violate RFC 4180.
 
 | File | Audience | Quirk |
 |------|----------|-------|
@@ -601,25 +601,25 @@ Four files, one per audience. LF line endings everywhere, headers always present
 
 Consumer notes:
 
-- **Nulls are empty fields** (JSON `null` becomes `""`), so `expiration_date` is empty for 2,311 rows.
+- **Nulls are empty fields** (JSON `null` becomes `""`), so `expiration_date` is empty for 2,323 rows.
 - **Dates are plain `YYYY-MM-DD` text.** Ask pandas to parse them: `pd.read_csv("iso10383.csv", parse_dates=["creation_date", "expiration_date"])`.
 - **`mic` is text, not a number.** `3579` is a valid MIC. Spreadsheet applications treat an all-digit cell as a number, so keep the column as text when you re-save.
 
 ```python
 import pandas as pd
 df = pd.read_csv("iso10383.csv")
-print(df.shape)   # (2893, 17)
+print(df.shape)   # (2904, 17)
 ```
 
 ### Parquet
 
-[`iso10383.parquet`](./iso10383.parquet): columnar, typed, snappy-compressed, one row group, 2,893 rows, readable by pandas, Polars, DuckDB, Spark and warehouse loaders. Columns follow `CSV_COLUMNS` (17).
+[`iso10383.parquet`](./iso10383.parquet): columnar, typed, snappy-compressed, one row group, 2,904 rows, readable by pandas, Polars, DuckDB, Spark and warehouse loaders. Columns follow `CSV_COLUMNS` (17).
 
 Typing, because Parquet has a type system:
 
 - `mic_type`, `status`, `country_code` and `market_category` are dictionary-encoded strings.
 - `creation_date`, `last_update_date`, `last_validation_date` and `expiration_date` are `date32`, not text. pandas returns them as `datetime.date` objects (dtype `object`) with `None` for null; pass `date_as_object=False` to `to_pandas()` for `datetime64`.
-- Null is a real null: `WHERE expiration_date IS NULL` returns the 2,311 rows that have no date.
+- Null is a real null: `WHERE expiration_date IS NULL` returns the 2,323 rows that have no date.
 
 **Footer metadata.** The footer carries `iso10383.version`, `iso10383.updated`, `iso10383.source_snapshot` and `iso10383.source_hash`, so a consumer who receives only the `.parquet` file can tell which registry version produced it. The footer's `iso10383.version` is one of the nine version sites.
 
@@ -631,7 +631,7 @@ print(t.schema.metadata[b"iso10383.version"])   # the contents of VERSION, as by
 
 ### Comparison semantics and the build pin
 
-`export_csv.py --check` and `export_sql.py --check` compare bytes. `export_parquet.py --check` also compares **bytes** (`OK: iso10383.parquet in sync (2893 rows, bytes)`), because the Parquet writer sorts the footer dictionary before writing and two runs on the same `pyarrow` version produce identical files. Byte output depends on the `pyarrow` version, so [`constraints.txt`](./constraints.txt) pins `pyarrow==25.0.1`. [`requirements-dev.txt`](./requirements-dev.txt) applies it with `-c constraints.txt`, and every CI job that installs `pyarrow` (`validate-json`, `check-exports`, `check-cli` and `refresh.yml`) installs with `-c constraints.txt`. [`tests/test_pip_pins.py`](./tests/test_pip_pins.py) parses `validate.yml` and `refresh.yml` and fails, naming the file, job and line, if any `pip install` line that mentions `pyarrow` lacks `-c constraints.txt`; it runs in the root suite, which the release gate runs. It is a structural test because a substring claim cannot see a second, unpinned install line added next to a pinned one. [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md) § Version-pinned byte outputs states the rule.
+`export_csv.py --check` and `export_sql.py --check` compare bytes. `export_parquet.py --check` also compares **bytes** (`OK: iso10383.parquet in sync (2904 rows, bytes)`), because the Parquet writer sorts the footer dictionary before writing and two runs on the same `pyarrow` version produce identical files. Byte output depends on the `pyarrow` version, so [`constraints.txt`](./constraints.txt) pins `pyarrow==25.0.1`. [`requirements-dev.txt`](./requirements-dev.txt) applies it with `-c constraints.txt`, and every CI job that installs `pyarrow` (`validate-json`, `check-exports`, `check-cli` and `refresh.yml`) installs with `-c constraints.txt`. [`tests/test_pip_pins.py`](./tests/test_pip_pins.py) parses `validate.yml` and `refresh.yml` and fails, naming the file, job and line, if any `pip install` line that mentions `pyarrow` lacks `-c constraints.txt`; it runs in the root suite, which the release gate runs. It is a structural test because a substring claim cannot see a second, unpinned install line added next to a pinned one. [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md) § Version-pinned byte outputs states the rule.
 
 ---
 
@@ -687,7 +687,7 @@ Gate 18 (`gen_registry_release.py --check`) therefore compares `snapshot_sha256`
 
 ## 10. Worked example: a venue tree in ten commands
 
-A reproducible session: a shell pass against the CLI and a pandas read of the Parquet, then a runnable example that puts a number on the join argument. Every output below was produced from the committed files at version 1.1.6 (snapshot 2026-11-09). Run the first two parts from the repository root; the CLI is written `iso10383` for `python3 tools/iso10383_cli.py`.
+A reproducible session: a shell pass against the CLI and a pandas read of the Parquet, then a runnable example that puts a number on the join argument. Every output below was produced from the committed files at snapshot 2026-12-15 (pandas 3.0.5, pyarrow 25.0.1). Run the first two parts from the repository root; the CLI is written `iso10383` for `python3 tools/iso10383_cli.py`.
 
 ### In the shell
 
@@ -715,10 +715,10 @@ XTKS
 XTKT
 
 $ iso10383 expired --since 2024-01-01 --raw mic | wc -l
-96
+97
 
 $ iso10383 list --country DE --status ACTIVE --raw mic | wc -l
-182
+186
 
 $ iso10383 validate XNYS XLON XTKS XPAR; echo "exit $?"
 OK: 4 MIC(s) validated
@@ -740,17 +740,17 @@ exit 3
 ```python
 import pandas as pd
 df = pd.read_parquet("iso10383.parquet")
-print(df.shape)                                   # (2893, 17)
+print(df.shape)                                   # (2904, 17)
 
-# The grain is one row per MIC: 2 types x 3 statuses.
+# The grain is one row per MIC: 2 types x 3 statuses. No segment is UPDATED
+# in this snapshot, so observed=True prints five groups.
 print(df.groupby(["mic_type", "status"], observed=True).size())
 # mic_type   status
-# OPERATING  ACTIVE     1331
-#            UPDATED       4
+# OPERATING  ACTIVE     1341
 #            EXPIRED     264
-# SEGMENT    ACTIVE      973
-#            UPDATED       5
-#            EXPIRED     316
+#            UPDATED       1
+# SEGMENT    ACTIVE      981
+#            EXPIRED     317
 
 # Operators with the most direct segments.
 seg = df[df.mic_type == "SEGMENT"]
@@ -769,7 +769,7 @@ exp = df[df.status == "EXPIRED"]
 print(pd.to_datetime(exp.expiration_date).dt.year.value_counts().sort_index().tail(3).to_string())
 # 2024    26
 # 2025    24
-# 2026    46
+# 2026    47
 ```
 
 ### The cost of copying: `examples/orders-5k`
@@ -782,15 +782,15 @@ python3 generate_facts.py && python3 analyze.py
 ```
 
 ```text
-5,000 synthetic orders, 50 real venues, registry snapshot 2026-11-09
+5,000 synthetic orders, 50 real venues, registry snapshot 2026-12-15
 
 1. Storage
                     parquet   in memory    as CSV
-   narrow           108,068     234,333   295,441
-   wide             131,199     699,832   714,010
-   copying adds 23,131 bytes of Parquet and 465,499 bytes in memory (93 per order)
-   the join's other side, iso10383.parquet, is 203,245 bytes, shared by every table
-   narrow + the whole registry file: 311,313 bytes, more than wide (131,199) in Parquet at this row count
+   narrow           108,062     234,333   295,441
+   wide             130,810     732,689   744,470
+   copying adds 22,748 bytes of Parquet and 498,356 bytes in memory (99 per order)
+   the join's other side, iso10383.parquet, is 204,065 bytes, shared by every table
+   narrow + the whole registry file: 312,127 bytes, more than wide (130,810) in Parquet at this row count
 
 2. Join on mic
    5,000 of 5,000 orders found their MIC in the registry
@@ -798,7 +798,7 @@ python3 generate_facts.py && python3 analyze.py
    on the day the copy is made, the two layouts agree
 
 3. A registry change (simulated; iso10383.parquet is not touched)
-   AURB: market_name changes; BAPA: status becomes EXPIRED
+   ATLN: market_name changes; BAML: status becomes EXPIRED
    registry rows to change:        2
    order rows the join corrects:   1,708 of 5,000, with no write to the orders
    order rows the copy leaves stale: 1,708
@@ -808,7 +808,7 @@ python3 generate_facts.py && python3 analyze.py
 How to read it, and what it does not claim:
 
 - **Parquet size is not the argument.** Dictionary encoding absorbs the repeated strings, so the copy adds about 20% to the file, and at 5,000 rows the registry file is larger than that saving.
-- **Memory and text are.** In memory the wide table is about 3 times the narrow one; as CSV about 2.4 times.
+- **Memory and text are.** In memory the wide table is about 3 times the narrow one; as CSV about 2.5 times.
 - **Correctness is the difference.** On day one the join and the copy agree. After a registry change the join corrects every affected order with no write to the orders, and the copy keeps the old value until it is rewritten. The change in part 3 is simulated; `iso10383.parquet` is never written.
 - **A copy is right when you want the value as of the order date.** Then record the registry version with the order instead of copying whole fields.
 
@@ -829,7 +829,7 @@ The CLI is [`tools/iso10383_cli.py`](./tools/iso10383_cli.py), a repository arti
 | `validate MIC...` | Exit 0 if every MIC exists |
 | `search QUERY` | Substring on `market_name` and `acronym` |
 | `info` | Registry metadata (`meta` block and counts) |
-| `check` | Built-in smoke test: `OK: 2893 MICs, 1599 operating, 1294 segment, 0 broken chains` |
+| `check` | Built-in smoke test: `OK: 2904 MICs, 1606 operating, 1298 segment, 0 broken chains` |
 
 **Global option:** `--registry PATH` (or the environment variable `ISO10383_REGISTRY`; default `./iso10383.json`). **Per-command options:** `--color {never,auto,always}`, `--no-color`, `--quiet`.
 
@@ -921,7 +921,7 @@ python3 tools/validate.py --strict              # promote warnings to errors
 python3 tools/validate.py --advisory            # cross-registry gaps become warnings
 ```
 
-Exit codes: 0 pass (warnings allowed), 1 data error, 2 usage error (file not found), 3 schema violation or malformed JSON. A clean run prints `OK: 2893 MICs validated`.
+Exit codes: 0 pass (warnings allowed), 1 data error, 2 usage error (file not found), 3 schema violation or malformed JSON. A clean run prints `OK: 2904 MICs validated`.
 
 ### The release gate, in order
 
@@ -1177,7 +1177,7 @@ The registry follows [Semantic Versioning](https://semver.org/): major for break
 ```text
 iso10383/
 ├── VERSION                              # Registry version, source of truth
-├── iso10383.json                        # Layer 1: the registry (2,893 MICs)
+├── iso10383.json                        # Layer 1: the registry (2,904 MICs)
 ├── schema.json                          # JSON Schema draft-07 contract, version 1.0.0
 ├── registry_release.json                # Generated: this release's files, hashes, counts, vendored snapshots
 ├── registry_release.schema.json         # JSON Schema draft-07 for registry_release.json
@@ -1452,19 +1452,19 @@ Stated plainly, because a canonical registry is a claim and a claim needs its ed
 - **One source.** Everything traces to SWIFT's published `ISO10383_MIC.csv`. A MIC that appears in a national exchange's own publications but not in that file is not here.
 - **Monthly lag.** SWIFT publishes on the second Monday of the month and the refresh runs on the 15th, so a venue that opens mid-month is absent until the next cycle. This is a property of the standard and of ADR 0011's batch shape, not a defect.
 - **A snapshot, not a history.** `UPDATED` is transient: it means "changed since the last publication" and reverts to `ACTIVE` later. No file records what changed in a MIC or when beyond the four date fields. Replaying an earlier state means checking out an earlier tag; Layer 0 keeps only the current raw file.
-- **No LEI, BIC or ISIN companion.** The `lei` field carries SWIFT's published LEI where there is one (2,264 of 2,893 entries; 629 are null). GLEIF's mapping was found to be a subset of that field and a companion file was declined ([ADR 0008](./docs/decisions/0008-mic-lei-companion-declined.md)). No MIC to BIC source file was found ([ADR 0009](./docs/decisions/0009-mic-bic-companion-declined.md)). MIC to ISIN is out of scope (D11).
+- **No LEI, BIC or ISIN companion.** The `lei` field carries SWIFT's published LEI where there is one (2,275 of 2,904 entries; 629 are null). GLEIF's mapping was found to be a subset of that field and a companion file was declined ([ADR 0008](./docs/decisions/0008-mic-lei-companion-declined.md)). No MIC to BIC source file was found ([ADR 0009](./docs/decisions/0009-mic-bic-companion-declined.md)). MIC to ISIN is out of scope (D11).
 - **No trading currency, operating hours or regulatory status.** Trading currency is not stored per MIC; the nearest derivation is `country_code` to ISO 4217, which cannot express a venue trading in a non-local currency. Operating hours belong to Exchange Calendar. Regulatory status is out of scope (D11).
-- **Sparse optional fields.** 1,879 entries have no `acronym`, 1,492 no `legal_entity_name`, 1,333 no `note`, 163 no `website`, 1,886 no `last_validation_date` and 629 no `lei`. A null is the source's silence, never a guess; [`docs/ENRICHMENT.md`](./docs/ENRICHMENT.md) goes field by field.
+- **Sparse optional fields.** 1,885 entries have no `acronym`, 1,492 no `legal_entity_name`, 1,344 no `note`, 163 no `website`, 1,884 no `last_validation_date` and 629 no `lei`. A null is the source's silence, never a guess; [`docs/ENRICHMENT.md`](./docs/ENRICHMENT.md) goes field by field.
 - **Three MICs have no fixed country.** `BILT`, `XOFF` and `XXXX` carry `ZZ`, ISO 10383's placeholder, which is not an ISO 3166 code; the validator skips it. `country_code` is never null.
 - **Text is as published.** Names and websites are upper case, as SWIFT supplies them. The registry does not normalise.
 - **The SQL export is a reference table.** It carries 11 of the 17 fields, and only the PostgreSQL and SQLite files declare the self-referencing foreign key.
 - **Chains are capped at eight hops.** The deepest in this snapshot is three levels. A deeper chain is refused by the parser and the validator.
-- **The cross-checks cover 74 MICs, not all of them.** Exchange Calendar references 74 MICs; the other 2,819 have no sibling that checks them.
+- **The cross-checks cover 74 MICs, not all of them.** Exchange Calendar references 74 MICs; the other 2,830 have no sibling that checks them.
 - **Network-dependent gates.** `check_*_current.py` and `gen_*_snapshot.py --check` reach GitHub; offline, they cannot run.
 - **Language packages are not published** to PyPI, npm, crates.io or a Go proxy. Install from a clone.
 - **No aggregated layer.** One grain, one row per MIC: there is no count-by-country or count-by-category file. Aggregate from the Parquet or the CSV.
 - **No XLSX or XML distribution.** SWIFT's original offers both; this registry publishes JSON, SQL, CSV, TSV and Parquet only.
-- **A non-expired entry can carry an `expiration_date`.** `GOTC` and `NDIG` are `ACTIVE` with 2026-09-28, as published. The rule is "every `EXPIRED` entry has a date"; the reverse does not hold, so test `status`.
+- **A non-expired entry can carry an `expiration_date`.** None does in the 2026-12-15 snapshot; in the 2026-11-15 snapshot `GOTC` and `NDIG` were `ACTIVE` with 2026-09-28, as published. The rule is "every `EXPIRED` entry has a date"; the reverse is not guaranteed, so test `status`.
 - **Redistribution terms are not confirmed in writing.** This tree has no `docs/legal/SWIFT_REDISTRIBUTION.md`. Whether SWIFT's terms for its file allow the derived JSON, SQL, CSV, Parquet and wrapper copies to be redistributed has not been confirmed in writing by SWIFT, and this README does not claim either answer. This is also the reason wrapper publication waits ([What's next](#24-whats-next)).
 - **The manifest does not detect tampering.** `registry_release.json` lists hashes that anyone who can edit the tree can regenerate. Integrity comes from pinning the tag object SHA ([The release manifest](#the-release-manifest)).
 - **Gate 18 does not compare `upstream_sha256`.** It compares each snapshot's `snapshot_sha256` only; `upstream_sha256` is recorded and not compared by any tool here. A wrong Exchange Calendar value went unnoticed from v1.1.2 to v1.1.6 for that reason.
@@ -1485,10 +1485,10 @@ It would be a second value to keep consistent with `operating_mic` when a parent
 The source file had no value, and the field stays null rather than carrying a guess ([`docs/ENRICHMENT.md`](./docs/ENRICHMENT.md) explains each nullable field). In JSON it is `null`, in CSV an empty field, in Parquet a null, in SQL `NULL`.
 
 **What does `UPDATED` mean, and should I treat it as active?**
-It means the entry changed since the last publication (9 entries in this snapshot). It is not expired. A consumer that wants "currently valid" should accept `ACTIVE` and `UPDATED` and exclude `EXPIRED`.
+It means the entry changed since the last publication (1 entry in this snapshot, `HMTF`; the 9 entries that were `UPDATED` in the 2026-11-15 snapshot are all `ACTIVE` in the 2026-12-15 one). It is not expired. A consumer that wants "currently valid" should accept `ACTIVE` and `UPDATED` and exclude `EXPIRED`.
 
-**Why does an `ACTIVE` entry have an `expiration_date`, and how do I test whether a MIC is still in force?**
-`GOTC` and `NDIG` are `ACTIVE` with `expiration_date` 2026-09-28, as SWIFT publishes them: 582 entries have a date and 580 are `EXPIRED`. The rule is that every `EXPIRED` entry has a date, not that every date means expired. Test `status`: in force means `ACTIVE` or `UPDATED`.
+**Can an `ACTIVE` entry have an `expiration_date`, and how do I test whether a MIC is still in force?**
+SWIFT can publish one: in the 2026-11-15 snapshot `GOTC` and `NDIG` were `ACTIVE` with `expiration_date` 2026-09-28, and the 2026-12-15 snapshot removed both dates, so 581 entries now have a date and all 581 are `EXPIRED`. A date can also lie after the snapshot date: `BRDS` is `EXPIRED` with 2026-12-28. The rule is that every `EXPIRED` entry has a date, not that every date means expired. Test `status`: in force means `ACTIVE` or `UPDATED`.
 
 **The refresh pull request is a draft and the README does not match the data. Which one is wrong?**
 Neither is a fault. The refresh deselects the figure test in its Validate step and runs it again as an advisory check; when it fails, the pull request opens as a draft with a stale-figures warning. Update the README figures (`python3 -m pytest tests/test_readme_figures.py -q` lists them), then the release gate, which runs the test, passes. A draft can also mean `REMOVED > 0`; the workflow log says which.
