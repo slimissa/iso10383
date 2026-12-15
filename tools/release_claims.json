@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-344"
+      "contains": "tests-345"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 226 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 227 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **344** |"
+      "contains": "| **Total** | | **345** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 344, the sum of this table"
+      "contains": "The Tests badge above reads 345, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "226 tests"
+      "contains": "227 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "344 across all five"
+      "contains": "345 across all five"
     },
     {
       "file": "README.md",
@@ -1063,7 +1063,11 @@
     },
     {
       "file": "README.md",
-      "contains": "2,893 MICs"
+      "contains": "2,904 MICs"
+    },
+    {
+      "file": "README.md",
+      "absent": "2,893 MICs"
     },
     {
       "file": "README.md",
@@ -1083,7 +1087,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "OK: 2893 MICs validated"
+      "contains": "OK: 2904 MICs validated"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "OK: 2893 MICs validated"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1091,7 +1099,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Operating MICs that have at least one segment | 369 |"
+      "contains": "| Operating MICs that have at least one segment | 371 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Operating MICs that have at least one segment | 369 |"
     },
     {
       "file": "README.md",
@@ -1123,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 344: 226 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 345: 227 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`226 passed`"
+      "contains": "`227 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 226 root tests"
+      "contains": "Any of the 227 root tests"
     },
     {
       "file": "README.md",
@@ -1463,7 +1475,7 @@
     },
     {
       "file": "README.md",
-      "contains": "`test_revendor.py` (15)"
+      "contains": "`test_revendor.py` (16)"
     },
     {
       "file": "README.md",
@@ -1604,6 +1616,46 @@
     {
       "file": "CONTRIBUTING.md",
       "absent": "ADRs 0001–0009 open with"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-344"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 226 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **344** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 344, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "226 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "344 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 344: 226 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`226 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 226 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "`test_revendor.py` (15)"
     }
   ],
   "1.1.2": [
@@ -1914,6 +1966,90 @@
     {
       "file": "CHANGELOG.md",
       "contains": "`tools/revendor.py`: re-vendors one or both sibling snapshots in one command"
+    },
+    {
+      "file": "README.md",
+      "contains": "`BRDS` is `EXPIRED` with `expiration_date` 2026-12-28, after the 2026-12-15 snapshot date"
+    },
+    {
+      "file": "README.md",
+      "contains": "present on every `EXPIRED` entry, and on no other entry in this snapshot"
+    },
+    {
+      "file": "README.md",
+      "contains": "the 2026-12-15 snapshot removed the date from both"
+    },
+    {
+      "file": "README.md",
+      "contains": "are `ACTIVE` and carry `creation_date` 2026-12-28, also after the snapshot date"
+    },
+    {
+      "file": "README.md",
+      "contains": "(1 entry in this snapshot, `HMTF`;"
+    },
+    {
+      "file": "README.md",
+      "absent": "`GOTC` and `NDIG` are `ACTIVE`"
+    },
+    {
+      "file": "README.md",
+      "absent": "and on 2 others (`GOTC`, `NDIG`)"
+    },
+    {
+      "file": "README.md",
+      "absent": "582 entries have a date"
+    },
+    {
+      "file": "README.md",
+      "absent": "(9 entries in this snapshot)"
+    },
+    {
+      "file": "iso10383.json",
+      "contains": "\"mic\": \"XSXF\""
+    },
+    {
+      "file": "iso10383.json",
+      "contains": "\"source_snapshot\": \"2026-12-15\""
+    },
+    {
+      "file": "iso10383.json",
+      "contains": "\"source_hash\": \"sha256:1a5f43d602ffc0b5c8bdced4e83f0e8d5445a4c0b118300a50f2ab3030a4682c\""
+    },
+    {
+      "file": "README.md",
+      "contains": "2,904 MICs (1,606 operating, 1,298 segment)"
+    },
+    {
+      "file": "README.md",
+      "absent": "2,893 MICs (1,599 operating, 1,294 segment)"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "11 new MICs (7 operating, 4 segment), 0 removed, 13 changed"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "The [1.1.8] entry says \"README, CONTRIBUTING and the number-pinning claims updated to these figures\""
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "The entry also omits the ISO 3166 re-vendor from 1.12.5 to 1.12.7 (commit `ee843f2`)."
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`tools/revendor.py` writes a `vendored_from` that names the file `upstream_sha256` is taken from"
+    },
+    {
+      "file": "tools/revendor.py",
+      "contains": "\"https://github.com/slimissa/exchange-calendar/blob/v{v}/checksums.json\""
+    },
+    {
+      "file": "tools/revendor.py",
+      "absent": "blob/v{v}/calendar.json"
+    },
+    {
+      "file": "tests/test_revendor.py",
+      "contains": "def test_vendored_from_names_the_file_upstream_sha256_hashes(tree):"
     }
   ]
 }

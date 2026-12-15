@@ -65,9 +65,11 @@ SIBLINGS = {
         "set_key": "mics",
         "repo": "https://github.com/slimissa/exchange-calendar.git",
         "upstream_url": "https://raw.githubusercontent.com/slimissa/exchange-calendar/v{v}/checksums.json",
-        "vendored_from": "https://github.com/slimissa/exchange-calendar/blob/v{v}/calendar.json",
+        "vendored_from": "https://github.com/slimissa/exchange-calendar/blob/v{v}/checksums.json",
     },
 }
+# vendored_from names the file upstream_sha256 is taken from (upstream_url),
+# so the recorded digest can be reproduced from the URL beside it.
 
 REMINDER = """\
 Still manual (revendor.py never touches them):
