@@ -25,6 +25,19 @@ must match `VERSION`. CI enforces this with
 - `tools/check_iso3166_current.py` and `tools/check_exchange_calendar_current.py` compare against the sibling's latest release tag, never `main`, and cross-check the tag against the file's `meta.version`. They print `upstream version: vX.Y.Z`. On 2026-11-24 Exchange Calendar's `main` reverted its v2.34.0 release commit while the tag stayed; against `main` the release-gate form failed, against the tag it passes.
 - A file at the tag that a check cannot read (missing file or key, empty set) fails with `upstream format changed at vX.Y.Z: ...`, never as stale, even with `--advisory`. This replaces the ISO 3166 check's "version not compared" note and the Exchange Calendar check's fallback to the sibling's `VERSION` file. Exit semantics are otherwise unchanged: content drift fails under `--strict`, version drift fails only with `--fail-on-version-drift`, an unreachable sibling fails unless `--advisory`.
 - README (cross-reference check, gates 7 and 8, CI section, workflow count), CONTRIBUTING (re-vendor workflow) and `docs/AUDIT.md` describe the tag-based checks.
+- Source refresh: SWIFT `ISO10383_MIC.csv` of 2026-12-15 (`sha256:1a5f43d602ff...`). 11 new MICs (7 operating, 4 segment), 0 removed, 13 changed.
+- Counts: 2,893 to 2,904 MICs (operating 1,599 to 1,606, segment 1,294 to 1,298); `ACTIVE` 2,304 to 2,322, `UPDATED` 9 to 1, `EXPIRED` 580 to 581; 0 broken chains.
+- New MICs (11), all `ACTIVE`, each with `creation_date` 2026-12-28, after the snapshot date: operating `AXBM`, `SEBM`, `SMVA`, `TRMX`, `UPSI`, `WEEU`, `XSXF`; segment `AMEU` (under `TPIC`), `AMUK` (under `ICPM`), `CPMX` (under `FREX`), `TRMB` (under `TRMX`).
+- `UPDATED` to `ACTIVE` (9), no other field changed: `3DXE`, `AFSE`, `ASEX`, `BXDA`, `ENAX`, `ETOR`, `XADE`, `XATH`, `XIPO`.
+- Newly expired (1): operating none; segment `BRDS`, `ACTIVE` to `EXPIRED` with `expiration_date` 2026-12-28, after the snapshot date (`last_update_date` 2018-11-26 to 2026-12-28, `last_validation_date` null to 2026-12-28).
+- `HMTF`: `ACTIVE` to `UPDATED`, `market_name` `VORVEL BONDS` to `VORVEL BONDS - VORVEL EQUITIES` (`last_update_date` 2024-06-24 to 2026-12-28, `last_validation_date` null to 2026-12-28).
+- `GOTC` and `NDIG` (both `ACTIVE`) no longer carry an `expiration_date` (was 2026-09-28). No non-expired entry carries one in this snapshot.
+- README (every figure the refresh changed, the section 10 worked example re-run on the 2026-12-15 data, and the `GOTC`/`NDIG`, `BRDS`, `UPDATED` and new-MIC prose), CONTRIBUTING and `docs/LAYERS.md` follow the data. Doc-facts claims pin the new figures and refuse the old ones; `registry_release.json` is regenerated at the release.
+- `tools/revendor.py` writes a `vendored_from` that names the file `upstream_sha256` is taken from: `checksums.json` for Exchange Calendar, where it wrote `calendar.json`. The committed Exchange Calendar meta still names `calendar.json` until the next re-vendor. `tests/test_revendor.py` checks the pairing for both siblings, and its fixture now builds the scratch snapshots at fixed versions, so a re-vendor of the committed files no longer breaks four of its tests.
+- Tests: root 226 to 227, total 344 to 345 (`tests/test_revendor.py` 15 to 16).
+
+### Corrected
+- The [1.1.8] entry says "README, CONTRIBUTING and the number-pinning claims updated to these figures". No figure changed in v1.1.8 (its counts equal v1.1.7's): the README diff from v1.1.7 to v1.1.8 is the version badge only, CONTRIBUTING is unchanged, and the only claims added are the `"1.1.8"` release list. The entry also omits the ISO 3166 re-vendor from 1.12.5 to 1.12.7 (commit `ee843f2`).
 
 ## [1.1.9] - 2026-11-24
 

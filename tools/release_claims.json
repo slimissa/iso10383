@@ -2002,6 +2002,54 @@
     {
       "file": "README.md",
       "absent": "(9 entries in this snapshot)"
+    },
+    {
+      "file": "iso10383.json",
+      "contains": "\"mic\": \"XSXF\""
+    },
+    {
+      "file": "iso10383.json",
+      "contains": "\"source_snapshot\": \"2026-12-15\""
+    },
+    {
+      "file": "iso10383.json",
+      "contains": "\"source_hash\": \"sha256:1a5f43d602ffc0b5c8bdced4e83f0e8d5445a4c0b118300a50f2ab3030a4682c\""
+    },
+    {
+      "file": "README.md",
+      "contains": "2,904 MICs (1,606 operating, 1,298 segment)"
+    },
+    {
+      "file": "README.md",
+      "absent": "2,893 MICs (1,599 operating, 1,294 segment)"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "11 new MICs (7 operating, 4 segment), 0 removed, 13 changed"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "The [1.1.8] entry says \"README, CONTRIBUTING and the number-pinning claims updated to these figures\""
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "The entry also omits the ISO 3166 re-vendor from 1.12.5 to 1.12.7 (commit `ee843f2`)."
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`tools/revendor.py` writes a `vendored_from` that names the file `upstream_sha256` is taken from"
+    },
+    {
+      "file": "tools/revendor.py",
+      "contains": "\"https://github.com/slimissa/exchange-calendar/blob/v{v}/checksums.json\""
+    },
+    {
+      "file": "tools/revendor.py",
+      "absent": "blob/v{v}/calendar.json"
+    },
+    {
+      "file": "tests/test_revendor.py",
+      "contains": "def test_vendored_from_names_the_file_upstream_sha256_hashes(tree):"
     }
   ]
 }
