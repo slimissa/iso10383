@@ -32,21 +32,37 @@ def _fake_bytes(url: str) -> bytes:
     return f"upstream file at {url}".encode()
 
 
+# The scratch tree is pinned at these versions, whatever the committed snapshots
+# hold, so a real re-vendor of the committed files does not change what the tests
+# below exercise. The fake tags in `tree` name the same versions.
+SCRATCH_VERSION = {"iso3166": "1.12.13", "exchange_calendar": "2.34.0"}
+GENERATORS = {"iso3166": gen_iso, "exchange_calendar": gen_ec}
+SET_KEYS = {"iso3166": "alpha_2_set", "exchange_calendar": "mics"}
+
+
 @pytest.fixture
 def tree(tmp_path, monkeypatch):
     """Scratch root: both snapshots + metas, and the files revendor must not touch.
 
-    The scratch metas' upstream_sha256 is set to what the fake upstream
-    returns for their current tag, so "already current" is representable.
+    Each scratch snapshot is the generator's render of the committed set at
+    SCRATCH_VERSION, and its meta says what a re-vendor to that version writes
+    (source_version, vendored_from, snapshot_sha256, and upstream_sha256 set to
+    what the fake upstream returns), so "already current" is representable.
     """
     (tmp_path / "tools").mkdir()
     for s in STEMS:
-        for suffix in (".json", ".meta.json"):
-            shutil.copy(TOOLS / f"{s}_snapshot{suffix}", tmp_path / "tools" / f"{s}_snapshot{suffix}")
-        mp = tmp_path / "tools" / f"{s}_snapshot.meta.json"
-        meta = json.loads(mp.read_text(encoding="utf-8"))
+        v = SCRATCH_VERSION[s]
+        items = json.loads((TOOLS / f"{s}_snapshot.json").read_text(encoding="utf-8"))[SET_KEYS[s]]
+        gen = GENERATORS[s]
+        snap_text = gen.render(gen.build_snapshot(v, sorted(items)))
+        (tmp_path / "tools" / f"{s}_snapshot.json").write_text(snap_text, encoding="utf-8")
+        meta = json.loads((TOOLS / f"{s}_snapshot.meta.json").read_text(encoding="utf-8"))
+        meta["source_version"] = meta["meta"]["source_version"] = v
+        meta["vendored_from"] = revendor.SIBLINGS[s]["vendored_from"].format(v=v)
         meta["upstream_sha256"] = hashlib.sha256(_fake_bytes(
-            revendor.SIBLINGS[s]["upstream_url"].format(v=meta["source_version"]))).hexdigest()
+            revendor.SIBLINGS[s]["upstream_url"].format(v=v))).hexdigest()
+        meta["snapshot_sha256"] = hashlib.sha256(snap_text.encode("utf-8")).hexdigest()
+        mp = tmp_path / "tools" / f"{s}_snapshot.meta.json"
         mp.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for f in UNTOUCHABLE:
         (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
@@ -74,8 +90,8 @@ def tree(tmp_path, monkeypatch):
     monkeypatch.setattr(gen_iso, "fetch_alpha2", fetch_iso)
     monkeypatch.setattr(gen_ec, "fetch_mics", fetch_ec)
     monkeypatch.setattr(revendor, "fetch_bytes", fetch_bytes)
-    tags = {"https://github.com/slimissa/iso3166.git": "v1.12.13",
-            "https://github.com/slimissa/exchange-calendar.git": "v2.34.0"}
+    tags = {"https://github.com/slimissa/iso3166.git": f"v{SCRATCH_VERSION['iso3166']}",
+            "https://github.com/slimissa/exchange-calendar.git": f"v{SCRATCH_VERSION['exchange_calendar']}"}
     monkeypatch.setattr(revendor.sibling_tags, "latest_semver_tag", lambda repo: tags[repo])
     return {"root": tmp_path, "calls": calls, "sets": sets, "tags": tags}
 
@@ -130,6 +146,33 @@ def test_to_writes_every_field(tree, stem, version, cad_period_end, upstream_fil
     # the other sibling and the human-step files are untouched
     assert [_sha(f) for f in other_files] == other_before
     assert _untouchable(root) == before
+
+
+
+def _repo_path(url):
+    """(repo, path at the tag) of a raw.githubusercontent.com or github.com/blob URL."""
+    if url.startswith("https://raw.githubusercontent.com/"):
+        owner, repo, tag, path = url.split("/", 6)[3:]
+    else:
+        owner, repo, blob, tag, path = url.split("/", 7)[3:]
+        assert blob == "blob", url
+    return f"{owner}/{repo}", tag, path
+
+
+def test_vendored_from_names_the_file_upstream_sha256_hashes(tree):
+    """vendored_from and upstream_url name the same file at the same tag, in the
+    templates and in what a re-vendor writes (Exchange Calendar: checksums.json)."""
+    root = tree["root"]
+    for stem, version in (("iso3166", "1.12.14"), ("exchange_calendar", "2.35.0")):
+        s = revendor.SIBLINGS[stem]
+        assert _repo_path(s["vendored_from"]) == _repo_path(s["upstream_url"]), stem
+        tree["calls"]["bytes"].clear()
+        assert revendor.main([stem, "--to", version, "--date", "2026-11-30"]) == 0
+        (url,) = tree["calls"]["bytes"]
+        m = _meta(root, stem)
+        assert _repo_path(m["vendored_from"]) == _repo_path(url), stem
+        assert m["upstream_sha256"] == hashlib.sha256(_fake_bytes(url)).hexdigest()
+    assert _meta(root, "exchange_calendar")["vendored_from"].endswith("/blob/v2.35.0/checksums.json")
 
 
 def _meta_at_head(stem):
