@@ -2,17 +2,17 @@
   "meta": {
     "broken_chains": [],
     "counts": {
-      "active": 2304,
-      "expired": 580,
-      "operating": 1599,
-      "segment": 1294,
-      "total": 2893,
-      "updated": 9
+      "active": 2322,
+      "expired": 581,
+      "operating": 1606,
+      "segment": 1298,
+      "total": 2904,
+      "updated": 1
     },
-    "source_hash": "sha256:1d7f8aadd0ff8ca6ee94cbe67f1165845c67124731edddcc26b129f1da45eb0a",
-    "source_snapshot": "2026-11-15",
+    "source_hash": "sha256:1a5f43d602ffc0b5c8bdced4e83f0e8d5445a4c0b118300a50f2ab3030a4682c",
+    "source_snapshot": "2026-12-15",
     "source_url": "https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv",
-    "updated": "2026-11-15",
+    "updated": "2026-12-15",
     "version": "1.1.9"
   },
   "mics": [
@@ -203,7 +203,7 @@
       "mic_type": "SEGMENT",
       "note": "TRADING PLATFORM FOR CRYPTO-ASSETS OPERATED BY 360 TREASURY SYSTEMS AG AS A CASP UNDER REGULATION (EU) 2023/1114 (MICA).",
       "operating_mic": "360T",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.360T.COM"
     },
     {
@@ -678,7 +678,7 @@
       "mic_type": "OPERATING",
       "note": null,
       "operating_mic": "AFSE",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.AFSBLUE.NL"
     },
     {
@@ -1082,6 +1082,25 @@
     },
     {
       "acronym": null,
+      "city": "PARIS",
+      "country_code": "FR",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "TP ICAP (EUROPE) SA",
+      "lei": "213800R54EFFINMY1P02",
+      "market_category": "MLTF",
+      "market_name": "REALQ EU - AXEMATCH",
+      "mic": "AMEU",
+      "mic_type": "SEGMENT",
+      "note": null,
+      "operating_mic": "TPIC",
+      "status": "ACTIVE",
+      "website": "HTTPS://TPICAP.COM/TPICAP/REGULATORY-HUB/TP-ICAP-EUROPE-SA"
+    },
+    {
+      "acronym": null,
       "city": "MOORPARK",
       "country_code": "US",
       "creation_date": "2021-04-26",
@@ -1155,6 +1174,25 @@
       "operating_mic": "XMTS",
       "status": "EXPIRED",
       "website": "WWW.MTSMARKETS.COM"
+    },
+    {
+      "acronym": null,
+      "city": "LONDON",
+      "country_code": "GB",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "TP ICAP  MTF LIMITED",
+      "lei": "21380063ZX54EUEMBR73",
+      "market_category": "MLTF",
+      "market_name": "REALQ UK - AXEMATCH",
+      "mic": "AMUK",
+      "mic_type": "SEGMENT",
+      "note": null,
+      "operating_mic": "ICPM",
+      "status": "ACTIVE",
+      "website": "WWW.TPICAP.COM/TPICAP/REGULATORY-HUB"
     },
     {
       "acronym": "NYSE",
@@ -1837,7 +1875,7 @@
       "mic_type": "OPERATING",
       "note": null,
       "operating_mic": "ASEX",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.ATHENS.EURONEXT.COM"
     },
     {
@@ -2390,6 +2428,25 @@
       "operating_mic": "AWEX",
       "status": "ACTIVE",
       "website": "WWW.AWEX.COM.AU"
+    },
+    {
+      "acronym": "AX",
+      "city": "HAMILTON",
+      "country_code": "BM",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "ARCHITECT BERMUDA LTD",
+      "lei": "254900AW1T6MVLBB0Z85",
+      "market_category": "RMKT",
+      "market_name": "ARCHITECT BERMUDA (AX)",
+      "mic": "AXBM",
+      "mic_type": "OPERATING",
+      "note": null,
+      "operating_mic": "AXBM",
+      "status": "ACTIVE",
+      "website": "WWW.ARCHITECT.CO"
     },
     {
       "acronym": null,
@@ -5987,9 +6044,9 @@
       "city": "BUCHAREST",
       "country_code": "RO",
       "creation_date": "2018-11-26",
-      "expiration_date": null,
-      "last_update_date": "2018-11-26",
-      "last_validation_date": null,
+      "expiration_date": "2026-12-28",
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
       "legal_entity_name": null,
       "lei": "5493008QRHH0XCLJ4238",
       "market_category": "SINT",
@@ -5998,7 +6055,7 @@
       "mic_type": "SEGMENT",
       "note": "SYSTEMATIC INTERNALISER.",
       "operating_mic": "BRDE",
-      "status": "ACTIVE",
+      "status": "EXPIRED",
       "website": "WWW.BRD.RO"
     },
     {
@@ -6872,7 +6929,7 @@
       "mic_type": "OPERATING",
       "note": null,
       "operating_mic": "BXDA",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.SETURIONX.COM"
     },
     {
@@ -9933,6 +9990,25 @@
       "operating_mic": "CPGX",
       "status": "ACTIVE",
       "website": "WWW.CLEARPOOLGROUP.COM"
+    },
+    {
+      "acronym": "CDE",
+      "city": "CHICAGO",
+      "country_code": "US",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "COINBASE, INC.",
+      "lei": "549300QHD76EP6ZKTT48",
+      "market_category": "DCMS",
+      "market_name": "COINBASE DERIVATIVES - PREDICTIONS",
+      "mic": "CPMX",
+      "mic_type": "SEGMENT",
+      "note": null,
+      "operating_mic": "FREX",
+      "status": "ACTIVE",
+      "website": "WWW.COINBASE.COM/DERIVATIVES"
     },
     {
       "acronym": "CBOE EU REGM PAB",
@@ -13617,7 +13693,7 @@
       "mic_type": "SEGMENT",
       "note": null,
       "operating_mic": "ASEX",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.ATHENS.EURONEXT.COM"
     },
     {
@@ -14301,7 +14377,7 @@
       "mic_type": "OPERATING",
       "note": null,
       "operating_mic": "ETOR",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.ETORO.COM"
     },
     {
@@ -17368,7 +17444,7 @@
       "city": "CHICAGO",
       "country_code": "US",
       "creation_date": "2017-05-22",
-      "expiration_date": "2026-09-28",
+      "expiration_date": null,
       "last_update_date": "2026-09-28",
       "last_validation_date": "2026-09-28",
       "legal_entity_name": "ARCHIPELAGO TRADING SERVICES, INC.",
@@ -18661,17 +18737,17 @@
       "country_code": "IT",
       "creation_date": "2007-11-26",
       "expiration_date": null,
-      "last_update_date": "2024-06-24",
-      "last_validation_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
       "legal_entity_name": "VORVEL SIM S.P.A.",
       "lei": "815600F681369854E440",
       "market_category": "MLTF",
-      "market_name": "VORVEL BONDS",
+      "market_name": "VORVEL BONDS - VORVEL EQUITIES",
       "mic": "HMTF",
       "mic_type": "OPERATING",
       "note": null,
       "operating_mic": "HMTF",
-      "status": "ACTIVE",
+      "status": "UPDATED",
       "website": "WWW.VORVEL.EU"
     },
     {
@@ -28198,7 +28274,7 @@
       "city": "CHICAGO",
       "country_code": "US",
       "creation_date": "2026-09-28",
-      "expiration_date": "2026-09-28",
+      "expiration_date": null,
       "last_update_date": "2026-09-28",
       "last_validation_date": "2026-09-28",
       "legal_entity_name": "ARCHIPELAGO TRADING SERVICES, INC.",
@@ -33932,6 +34008,25 @@
       "website": "WWW.SEB.LT"
     },
     {
+      "acronym": null,
+      "city": "MADRID",
+      "country_code": "ES",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "SECURITIZE EUROPE BROKERAGE AND MARKETS, S.A.",
+      "lei": "959800E8VTM00FVGTZ58",
+      "market_category": "OTHR",
+      "market_name": "SECURITIZE EUROPE",
+      "mic": "SEBM",
+      "mic_type": "OPERATING",
+      "note": null,
+      "operating_mic": "SEBM",
+      "status": "ACTIVE",
+      "website": "WWW.SECURITIZE.IO"
+    },
+    {
       "acronym": "SEB",
       "city": "STOCKHOLM",
       "country_code": "SE",
@@ -35203,6 +35298,25 @@
       "operating_mic": "XMTS",
       "status": "EXPIRED",
       "website": "WWW.MTSSPAIN.COM"
+    },
+    {
+      "acronym": null,
+      "city": "RUGGELL",
+      "country_code": "LI",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "SMART VALOR AG",
+      "lei": "254900S56908SP1E8O53",
+      "market_category": "CASP",
+      "market_name": "SMART VALOR AG",
+      "mic": "SMVA",
+      "mic_type": "OPERATING",
+      "note": null,
+      "operating_mic": "SMVA",
+      "status": "ACTIVE",
+      "website": "HTTPS://SMARTVALOR.COM/"
     },
     {
       "acronym": null,
@@ -39005,6 +39119,44 @@
       "website": "WWW.TRADING212.COM"
     },
     {
+      "acronym": "TRM",
+      "city": "BERLIN",
+      "country_code": "DE",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "TRADE REPUBLIC BUSINESS III GMBH",
+      "lei": "391200LQGKD28R8U4F12",
+      "market_category": "MLTF",
+      "market_name": "TRADE REPUBLIC BONDS MTF",
+      "mic": "TRMB",
+      "mic_type": "SEGMENT",
+      "note": null,
+      "operating_mic": "TRMX",
+      "status": "ACTIVE",
+      "website": "WWW.TRADEREPUBLIC.COM"
+    },
+    {
+      "acronym": "TRM",
+      "city": "BERLIN",
+      "country_code": "DE",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "TRADE REPUBLIC BUSINESS III GMBH",
+      "lei": "391200LQGKD28R8U4F12",
+      "market_category": "MLTF",
+      "market_name": "TRADE REPUBLIC MTF",
+      "mic": "TRMX",
+      "mic_type": "OPERATING",
+      "note": null,
+      "operating_mic": "TRMX",
+      "status": "ACTIVE",
+      "website": "WWW.TRADEREPUBLIC.COM"
+    },
+    {
       "acronym": null,
       "city": "AMSTERDAM",
       "country_code": "NL",
@@ -40792,6 +40944,25 @@
     },
     {
       "acronym": null,
+      "city": "BERLIN",
+      "country_code": "DE",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "UPVEST SECURITIES GMBH",
+      "lei": "9845002DU30F4NOB3874",
+      "market_category": "SINT",
+      "market_name": "UPVEST SECURITIES GMBH",
+      "mic": "UPSI",
+      "mic_type": "OPERATING",
+      "note": null,
+      "operating_mic": "UPSI",
+      "status": "ACTIVE",
+      "website": "HTTPS://UPVEST.CO/"
+    },
+    {
+      "acronym": null,
       "city": "EKATERINBURG",
       "country_code": "RU",
       "creation_date": "2003-04-01",
@@ -41950,6 +42121,25 @@
       "website": "WWW.WEEDENCO.COM"
     },
     {
+      "acronym": null,
+      "city": "CORK",
+      "country_code": "IE",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "PIONEW IRELAND LIMITED",
+      "lei": "984500FD0NZ8949F4363",
+      "market_category": "CASP",
+      "market_name": "WEBOT EU",
+      "mic": "WEEU",
+      "mic_type": "OPERATING",
+      "note": null,
+      "operating_mic": "WEEU",
+      "status": "ACTIVE",
+      "website": "WWW.WEBOT.COM/EU/EN"
+    },
+    {
       "acronym": "WEL SI",
       "city": "LONDON",
       "country_code": "GB",
@@ -42573,7 +42763,7 @@
       "mic_type": "SEGMENT",
       "note": null,
       "operating_mic": "ASEX",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.ATHENS.EURONEXT.COM"
     },
     {
@@ -43086,7 +43276,7 @@
       "mic_type": "SEGMENT",
       "note": null,
       "operating_mic": "ASEX",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.ATHENS.EURONEXT.COM"
     },
     {
@@ -47817,7 +48007,7 @@
       "mic_type": "SEGMENT",
       "note": null,
       "operating_mic": "ASEX",
-      "status": "UPDATED",
+      "status": "ACTIVE",
       "website": "WWW.ATHENS.EURONEXT.COM"
     },
     {
@@ -53386,6 +53576,25 @@
       "operating_mic": "XSWX",
       "status": "ACTIVE",
       "website": "WWW.SIX-GROUP.COM/EN/SITE/EXCHANGES.HTML"
+    },
+    {
+      "acronym": "SWAPXF",
+      "city": "OKLAHOMA CITY",
+      "country_code": "US",
+      "creation_date": "2026-12-28",
+      "expiration_date": null,
+      "last_update_date": "2026-12-28",
+      "last_validation_date": "2026-12-28",
+      "legal_entity_name": "SWAPXF LLC",
+      "lei": "254900P0FAALK9P9E680",
+      "market_category": "SEFS",
+      "market_name": "SWAPXF",
+      "mic": "XSXF",
+      "mic_type": "OPERATING",
+      "note": null,
+      "operating_mic": "XSXF",
+      "status": "ACTIVE",
+      "website": "HTTP://SWAPXF.COM"
     },
     {
       "acronym": null,
