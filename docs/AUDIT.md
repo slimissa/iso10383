@@ -35,7 +35,7 @@ release adds a Layer-0-to-Layer-1 check, add the row.
 | `tools/check_version_consistency.py` | Nine version sites + schema badge | `validate-json` | 1 |
 | `tools/check_registry_freshness.py` | `meta.source_snapshot` age | `validate-json` | 3 |
 | `tools/check_snapshot_freshness.py` | Vendored `review_by` dates | `validate-json` | 4 |
-| `tools/check_release_claims.py` | Manifest claims | `validate-json` | 6 |
+| `tools/check_release_claims.py` | Manifest claims: `--pending` (doc-facts and versions above `VERSION`) in CI; the released version's list in the gate | `validate-json` | 6 |
 | `tools/check_mojibake.py` | UTF-8 / Latin-1 corruption, fence parity | `check-mojibake` | 5 |
 | `tools/check_iso3166_current.py --strict` | Snapshot vs the sibling's latest release tag | `validate-json` | 7 |
 | `tools/check_exchange_calendar_current.py --strict` | Snapshot vs the sibling's latest release tag | `validate-json` | 8 |

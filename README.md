@@ -977,7 +977,7 @@ Cross-registry validation has been blocking by default since v1.0.1 (D6, D17): a
 
 ### Release claims
 
-[`tools/release_claims.json`](./tools/release_claims.json) holds machine-checkable claims, each of the form `{file, contains}` or `{file, absent}`, in one list per released version plus a `doc-facts` list. `check_release_claims.py <version>` verifies the `doc-facts` set plus that version's set and exits non-zero on the first false one. The counts of each set are in `registry_release.json` (`counts.claims`), not in this prose. It runs in the `validate-json` CI job and in the release gate. The claims exist to stop classes of drift from coming back: a version string or count that disagrees with the tree, a tool name that no longer exists, mojibake, an unclosed code fence, a snapshot that disagrees with its meta, and the stale phrases a past audit removed (for example a wrong dialect label for the generic SQL file). Claims describe state, not intent ([`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md) rule 6c).
+[`tools/release_claims.json`](./tools/release_claims.json) holds machine-checkable claims, each of the form `{file, contains}` or `{file, absent}`, in one list per released version plus a `doc-facts` list. `check_release_claims.py <version>` verifies the `doc-facts` set plus that version's set and exits non-zero if any claim is false; the release gate runs it for the version being released. On push, CI (the `validate-json` job, and the refresh's advisory docs check) runs `check_release_claims.py --pending`: the `doc-facts` set plus the set of every version key greater than `VERSION`, if any. A released version's set is a release-time snapshot of its tag and is not checked on later trees, so a change between releases to a fact it pins, such as a re-vendor, does not turn `main` red ([`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md) invariant 6: the claims check is gate-only by design). The counts of each set are in `registry_release.json` (`counts.claims`), not in this prose. The claims exist to stop classes of drift from coming back: a version string or count that disagrees with the tree, a tool name that no longer exists, mojibake, an unclosed code fence, a snapshot that disagrees with its meta, and the stale phrases a past audit removed (for example a wrong dialect label for the generic SQL file). Claims describe state, not intent ([`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md) rule 6c).
 
 ### Two layers against README drift
 
@@ -1020,7 +1020,7 @@ CI runs seven jobs on every push and pull request:
 
 | Job | What runs | What it guards |
 |-----|-----------|----------------|
-| `validate-json` | `validate.py`, version consistency, registry and snapshot freshness, release claims, both `check_*_current.py --strict`, root `pytest` | The data, the version sites, the documentation claims |
+| `validate-json` | `validate.py`, version consistency, registry and snapshot freshness, pending release claims (`--pending`: `doc-facts` and any version above `VERSION`), both `check_*_current.py --strict`, root `pytest` | The data, the version sites, the documentation claims |
 | `check-exports` | `export_csv.py`, `export_sql.py`, `export_parquet.py`, `sync_wrappers.py`, all with `--check` | A derived or bundled file that is stale |
 | `check-cli` | `iso10383_cli.py check`, `tests/test_cli.py` | The CLI against the data |
 | `check-wrappers` | Matrix of four (python, javascript, rust, go) | Each wrapper's own suite, on Node 22, Go 1.22, stable Rust and Python 3.12 |
@@ -1426,7 +1426,7 @@ Open an issue before starting a large change. Data corrections go through a tool
 4. Regenerate the derived files, Layer 2 then Layer 3 (`make package` runs the same four commands):
    `python3 tools/export_csv.py && python3 tools/export_sql.py && python3 tools/export_parquet.py && python3 tools/sync_wrappers.py`
 5. Check the drift gates: `python3 tools/export_csv.py --check && python3 tools/export_sql.py --check && python3 tools/export_parquet.py --check && python3 tools/sync_wrappers.py --check`
-6. Check the conventions: `python3 tools/check_version_consistency.py && python3 tools/check_mojibake.py && python3 tools/check_release_claims.py "$(cat VERSION)"`
+6. Check the conventions: `python3 tools/check_version_consistency.py && python3 tools/check_mojibake.py && python3 tools/check_release_claims.py --pending`
 7. Run the tests: `python3 -m pytest tests/ -q`. After a data change also run the figure test on its own, `python3 -m pytest tests/test_readme_figures.py -q`: it fails with every README figure that no longer matches the data, and the figures it does not cover (null counts, category counts, example outputs) need a manual re-measure.
 8. Run every wrapper suite: `bash tools/check_cross_language.sh --strict` (needs `node`, `cargo` and `go`; drop `--strict` if you touched only Python)
 9. Rehearse the release: `bash scripts/release.sh <version> --dry-run`

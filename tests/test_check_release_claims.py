@@ -98,3 +98,88 @@ def test_claim_with_unknown_key_exits_1(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "FAIL" in out
     assert "unknown claim key" in out
+
+
+# --- --pending: what CI checks on push ------------------------------------
+
+def _pending_tree(tmp_path, monkeypatch, manifest, version="1.1.10"):
+    m = tmp_path / "release_claims.json"
+    m.write_text(json.dumps(manifest), encoding="utf-8")
+    (tmp_path / "VERSION").write_text(version + "\n", encoding="utf-8")
+    (tmp_path / "doc.md").write_text("current text\n", encoding="utf-8")
+    monkeypatch.setattr(check_release_claims, "MANIFEST", m)
+    monkeypatch.setattr(check_release_claims, "PROJECT_ROOT", tmp_path)
+
+
+def test_pending_without_a_newer_key_checks_doc_facts_only(tmp_path, monkeypatch, capsys):
+    _pending_tree(tmp_path, monkeypatch, {
+        "1.1.10": [{"file": "doc.md", "contains": "current text"}],
+        "doc-facts": [{"file": "doc.md", "contains": "current"}],
+    })
+    assert check_release_claims.main(["--pending"]) == 0
+    out = capsys.readouterr().out
+    assert "pending (VERSION 1.1.10; newer keys: none, doc-facts only)" in out
+    assert "all 1 claim(s) verified" in out
+
+
+def test_pending_with_a_newer_key_checks_it_too(tmp_path, monkeypatch, capsys):
+    _pending_tree(tmp_path, monkeypatch, {
+        "1.1.10": [],
+        "1.1.11": [{"file": "doc.md", "contains": "not there yet"}],
+        "1.2.0": [{"file": "doc.md", "contains": "current"}],
+        "doc-facts": [{"file": "doc.md", "contains": "current"}],
+    })
+    assert check_release_claims.main(["--pending"]) == 1
+    out = capsys.readouterr().out
+    assert "newer keys: 1.1.11, 1.2.0" in out
+    assert "doc.md does not contain 'not there yet'" in out
+    assert "1 claim(s) failed" in out
+
+
+def test_pending_ignores_a_failing_released_list(tmp_path, monkeypatch, capsys):
+    """A re-vendor after v1.1.10 breaks a "1.1.10" pin; --pending stays green."""
+    _pending_tree(tmp_path, monkeypatch, {
+        "1.1.9": [{"file": "doc.md", "contains": "1.12.13"}],
+        "1.1.10": [{"file": "doc.md", "contains": "2.43.3"}],
+        "doc-facts": [{"file": "doc.md", "contains": "current"}],
+    })
+    assert check_release_claims.main(["--pending"]) == 0
+    assert check_release_claims.main(["1.1.10"]) == 1
+
+
+def test_release_form_is_unchanged(tmp_path, monkeypatch, capsys):
+    _pending_tree(tmp_path, monkeypatch, {
+        "1.1.10": [{"file": "doc.md", "contains": "current text"}],
+        "1.1.11": [{"file": "doc.md", "contains": "not there yet"}],
+        "doc-facts": [{"file": "doc.md", "absent": "old"}],
+    })
+    assert check_release_claims.main(["1.1.10"]) == 0
+    out = capsys.readouterr().out
+    assert "release claims — v1.1.10" in out
+    assert "doc.md contains 'current text'" in out
+    assert "[doc-facts] doc.md does not contain 'old'" in out
+    assert "not there yet" not in out
+    assert "all 2 claim(s) verified" in out
+
+
+def test_pending_needs_version_and_takes_no_version_argument(tmp_path, monkeypatch, capsys):
+    _pending_tree(tmp_path, monkeypatch, {"doc-facts": []})
+    (tmp_path / "VERSION").unlink()
+    with pytest.raises(SystemExit) as exc:
+        check_release_claims.main(["--pending"])
+    assert exc.value.code == 2
+    with pytest.raises(SystemExit) as exc:
+        check_release_claims.main(["--pending", "1.1.10"])
+    assert exc.value.code == 2
+    with pytest.raises(SystemExit) as exc:
+        check_release_claims.main([])
+    assert exc.value.code == 2
+
+
+def test_ci_checks_pending_claims_and_release_checks_the_released_version():
+    for wf in ("validate.yml", "refresh.yml"):
+        text = (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
+        assert "check_release_claims.py --pending" in text, wf
+        assert 'check_release_claims.py "$(cat VERSION)"' not in text, wf
+    release = (ROOT / "scripts" / "release.sh").read_text(encoding="utf-8")
+    assert 'gate python3 tools/check_release_claims.py "$VERSION"' in release

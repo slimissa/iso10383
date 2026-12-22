@@ -26,20 +26,46 @@ line), and a "doc-facts" list checked on every run. Doc-facts are
 claims about the documentation that must stay true on every commit:
 counts, tool names, version strings, structural markers.
 
+Two modes, for two moments:
+
+  At release (scripts/release.sh gate):
+      python3 tools/check_release_claims.py X.Y.Z
+  checks the list of the version being released, plus doc-facts.
+
+  On push (validate.yml, refresh.yml):
+      python3 tools/check_release_claims.py --pending
+  reads VERSION and checks doc-facts, plus the list of every version key
+  greater than VERSION (the pending releases), if any. It never checks a
+  released version's list (VERSION or lower).
+
+A released version's list is a release-time snapshot: it describes the
+tree at that version's tag and is not checked on later trees, so a
+change between releases to a fact it pins (a re-vendor, a count) does
+not turn main red. That forced v1.1.10's release-day re-vendor onto a
+[skip ci] push. The rule is docs/RELEASE_PATTERN.md, invariant 6:
+"Some checks are gate-only by design: their inputs are version-scoped
+in a way CI cannot reproduce. `check_release_claims.py` is the
+reference case: the manifest has claims about a version that does not
+exist until the release commit lands." Per-version lists are kept
+(never deleted or edited) and stay checkable by hand at their tag.
+
 Usage:
     python3 tools/check_release_claims.py 1.6.5
     python3 tools/check_release_claims.py 1.6.5 --list
     python3 tools/check_release_claims.py 1.6.5 --json
+    python3 tools/check_release_claims.py --pending [--list | --json]
 
 Exit codes:
     0  all claims verified
     1  at least one claim failed
-    2  fatal (manifest missing, version not in manifest, malformed entry)
+    2  fatal (manifest missing, version not in manifest, malformed entry,
+       VERSION missing or not X.Y.Z in --pending mode)
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -112,30 +138,62 @@ def check_claim(claim: dict) -> tuple[bool, str]:
     return True, f"{claim['file']} " + " and ".join(notes)
 
 
+def _semver(text: str) -> tuple[int, int, int] | None:
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", text)
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def pending_versions(manifest: dict, current: str) -> list[str]:
+    """Version keys greater than `current`, lowest first."""
+    cur = _semver(current)
+    if cur is None:
+        raise FatalError(f"VERSION {current!r} is not X.Y.Z")
+    keys = [(_semver(k), k) for k in manifest if _semver(k) is not None]
+    return [k for v, k in sorted(keys) if v > cur]
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="check_release_claims")
-    p.add_argument("version")
+    p.add_argument("version", nargs="?",
+                   help="release mode: the version being released")
+    p.add_argument("--pending", action="store_true",
+                   help="push mode: doc-facts plus every version key above VERSION")
     p.add_argument("--list", action="store_true",
                    help="Print claims without checking")
     p.add_argument("--json", action="store_true",
                    help="Machine-readable output")
     args = p.parse_args(argv)
+    if args.pending == (args.version is not None):
+        p.error("give a version (release) or --pending (push), not both")
 
     manifest = load_manifest()
-    claims = manifest.get(args.version)
-    if claims is None:
-        raise FatalError(
-            f"no claims for version {args.version} in {MANIFEST.name}. "
-            f"Every release must have a manifest entry."
-        )
-    if not isinstance(claims, list):
-        raise FatalError(f"claims for {args.version} is not a list")
-
     doc_facts = manifest.get(DOC_FACTS_KEY, [])
     if not isinstance(doc_facts, list):
         raise FatalError(f"{DOC_FACTS_KEY!r} is not a list")
 
-    labelled = [(args.version, c) for c in claims]
+    if args.pending:
+        version_file = PROJECT_ROOT / "VERSION"
+        if not version_file.is_file():
+            raise FatalError(f"VERSION not found: {version_file}")
+        current = version_file.read_text(encoding="utf-8").strip()
+        versions = pending_versions(manifest, current)
+        title = (f"pending (VERSION {current}; newer keys: "
+                 f"{', '.join(versions) if versions else 'none, doc-facts only'})")
+    else:
+        versions = [args.version]
+        title = f"v{args.version}"
+
+    labelled = []
+    for v in versions:
+        claims = manifest.get(v)
+        if claims is None:
+            raise FatalError(
+                f"no claims for version {v} in {MANIFEST.name}. "
+                f"Every release must have a manifest entry."
+            )
+        if not isinstance(claims, list):
+            raise FatalError(f"claims for {v} is not a list")
+        labelled += [(v, c) for c in claims]
     labelled += [(DOC_FACTS_KEY, c) for c in doc_facts]
 
     if args.list:
@@ -154,7 +212,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.json:
         print(json.dumps({
-            "version": args.version,
+            "version": args.version if args.version else "pending",
+            "checked": versions + [DOC_FACTS_KEY],
             "total": len(results),
             "passed": sum(1 for ok, _ in results if ok),
             "failed": sum(1 for ok, _ in results if not ok),
@@ -163,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         rule = "=" * 60
         print(rule)
-        print(f"  release claims — v{args.version}")
+        print(f"  release claims — {title}")
         print(rule)
         for ok, detail in results:
             marker = "OK  " if ok else "FAIL"

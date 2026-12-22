@@ -76,7 +76,7 @@ jobs:
           set +e
           python3 -m pytest tests/test_readme_figures.py -q > /tmp/figs.txt 2>&1
           echo "figs=$?" >> "$GITHUB_OUTPUT"
-          python3 tools/check_release_claims.py "$(cat VERSION)" > /tmp/claims.txt 2>&1
+          python3 tools/check_release_claims.py --pending > /tmp/claims.txt 2>&1
           echo "claims=$?" >> "$GITHUB_OUTPUT"
           tail -25 /tmp/figs.txt; tail -8 /tmp/claims.txt
           exit 0
