@@ -105,14 +105,97 @@ run()  {
 # gate: run a gate command, record "<exit code>|<command>" for the
 # verification doc, and stop the release if it failed. The doc is written
 # from this log, so a gate added here cannot be missing from the doc.
+#
+# A gate that fails is reported one of two ways; both stop the release:
+#   FAIL: gate failed (exit N): <command>   the check ran and found a defect
+#   TOOL ERROR: <tool>: <reason>            the check could not run: its output
+#       shows ModuleNotFoundError, ImportError or a Python traceback, or it
+#       exited with a code its docstring documents as "could not run"
+#       (gate_could_not_run_codes).
 GATE_LOG=()
 gate() {
-    local rc=0
-    run "$@" || rc=$?
+    local rc=0 out reason
+    if [[ "$DRY_RUN" == "--dry-run" ]]; then
+        echo "[dry-run] $*"
+        GATE_LOG+=("0|$*")
+        return 0
+    fi
+    out="$(mktemp)"
+    "$@" 2>&1 | tee "$out" || rc=$?
     GATE_LOG+=("$rc|$*")
     if [[ "$rc" -ne 0 ]]; then
-        echo "FAIL: gate failed (exit $rc): $*" >&2
+        reason="$(gate_tool_error "$rc" "$out" "$@")"
+        rm -f "$out"
+        if [[ -n "$reason" ]]; then
+            echo "TOOL ERROR: $(gate_tool "$@"): $reason" >&2
+        else
+            echo "FAIL: gate failed (exit $rc): $*" >&2
+        fi
         exit "$rc"
+    fi
+    rm -f "$out"
+}
+
+# gate_tool CMD...: the tool a gate command runs (a tools/ path, or pytest).
+gate_tool() {
+    local a prev=""
+    for a in "$@"; do
+        if [[ "$prev" == "-m" ]]; then echo "$a"; return; fi
+        case "$a" in *.py|*.sh) echo "$a"; return ;; esac
+        prev="$a"
+    done
+    echo "$1"
+}
+
+# gate_could_not_run_codes TOOL: exit codes the tool documents as "could not
+# run" (usage error, input missing, fatal), from each tool's docstring. Tools
+# with no such code are recognised by their traceback alone.
+#   check_*_current.py exit 1 on an unreachable sibling by design (ADR 0013),
+#   and gen_registry_release.py's code 2 also covers "versions disagree",
+#   so neither has an entry here.
+gate_could_not_run_codes() {
+    case "$1" in
+        tools/validate.py)                 echo "2" ;;
+        tools/check_registry_freshness.py) echo "2" ;;
+        tools/check_snapshot_freshness.py) echo "2" ;;
+        tools/check_mojibake.py)           echo "2" ;;
+        tools/check_release_claims.py)     echo "2" ;;
+        tools/iso10383_cli.py)             echo "2 3" ;;
+        tools/check_cross_language.sh)     echo "2" ;;
+        pytest)                            echo "2 3 4 5" ;;
+        *)                                 echo "" ;;
+    esac
+}
+
+# gate_tool_error RC OUTFILE CMD...: why a failed gate could not run, or
+# nothing when it ran and failed.
+gate_tool_error() {
+    local rc="$1" outfile="$2" line code
+    shift 2
+    line="$(grep -m1 -E 'ModuleNotFoundError|ImportError' "$outfile" || true)"
+    if [[ -n "$line" ]]; then echo "$line"; return; fi
+    if grep -q 'Traceback (most recent call last)' "$outfile"; then
+        echo "Python traceback: $(grep -v '^[[:space:]]*$' "$outfile" | tail -n 1)"
+        return
+    fi
+    for code in $(gate_could_not_run_codes "$(gate_tool "$@")"); do
+        if [[ "$rc" == "$code" ]]; then
+            echo "exit $rc, which the tool documents as \"could not run\""
+            return
+        fi
+    done
+}
+
+# check_interpreter: python3 must be the repository's .venv with every module
+# requirements-dev.txt lists (tools/check_interpreter.py). Runs first, before
+# anything is fetched or written; a dry run stops here too.
+check_interpreter() {
+    local out rc=0
+    out="$(python3 tools/check_interpreter.py 2>&1)" || rc=$?
+    echo "$out" | sed 's/^/  /'
+    if [[ "$rc" -ne 0 ]]; then
+        echo "FAIL: interpreter preflight (exit $rc): $(command -v python3 || echo 'python3 not found'); nothing was changed" >&2
+        exit 1
     fi
 }
 
@@ -147,6 +230,7 @@ check_heading_date() {
 
 step "Preconditions"
 
+check_interpreter
 check_no_orphan_variables
 
 git fetch origin main \

@@ -5,9 +5,11 @@ the code tested is the code the release runs. The CI-poll filter is run
 through jq against `gh run list` JSON.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -162,3 +164,114 @@ def test_wrong_heading_warns_in_a_dry_run(tmp_path, heading):
 def test_missing_section_stops_before_the_date_check():
     pre = RELEASE_SH.split('step "Preconditions"', 1)[1]
     assert pre.index('FAIL: CHANGELOG.md has no [${VERSION}] section') < pre.index("\ncheck_heading_date\n")
+
+
+# --- TOOL ERROR versus a failed check (M2) ---------------------------------
+
+def _gate_script(command):
+    funcs = "".join(bash_function(n) for n in
+                    ("gate", "gate_tool", "gate_could_not_run_codes", "gate_tool_error"))
+    return f'DRY_RUN=""\nGATE_LOG=()\n{funcs}{command}\necho "after: ${{GATE_LOG[*]}}"\n'
+
+
+def _fake_tool(tmp_path, rel, body):
+    path = tmp_path / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+
+
+def test_gate_reports_module_not_found_as_tool_error(tmp_path):
+    _fake_tool(tmp_path, "tools/export_parquet.py", "import pyarrow_not_installed_here\n")
+    r = run_bash(_gate_script(f"gate {sys.executable} tools/export_parquet.py --check"), cwd=tmp_path)
+    assert r.returncode == 1
+    assert ("TOOL ERROR: tools/export_parquet.py: ModuleNotFoundError: "
+            "No module named 'pyarrow_not_installed_here'") in r.stderr
+    assert "FAIL: gate failed" not in r.stderr
+    assert "after:" not in r.stdout
+
+
+def test_gate_reports_a_traceback_as_tool_error(tmp_path):
+    _fake_tool(tmp_path, "tools/validate.py", "raise KeyError('mics')\n")
+    r = run_bash(_gate_script(f"gate {sys.executable} tools/validate.py"), cwd=tmp_path)
+    assert r.returncode == 1
+    assert "TOOL ERROR: tools/validate.py: Python traceback: KeyError: 'mics'" in r.stderr
+
+
+def test_gate_reports_a_documented_could_not_run_code_as_tool_error(tmp_path):
+    _fake_tool(tmp_path, "tools/check_release_claims.py",
+               "import sys\nprint('error: manifest not found', file=sys.stderr)\nsys.exit(2)\n")
+    r = run_bash(_gate_script(f"gate {sys.executable} tools/check_release_claims.py 9.9.9"),
+                 cwd=tmp_path)
+    assert r.returncode == 2
+    assert ('TOOL ERROR: tools/check_release_claims.py: exit 2, which the tool '
+            'documents as "could not run"') in r.stderr
+
+
+def test_gate_reports_a_clean_exit_1_as_a_failed_check(tmp_path):
+    _fake_tool(tmp_path, "tools/check_release_claims.py",
+               "import sys\nprint('  1 claim(s) failed')\nsys.exit(1)\n")
+    cmd = f"gate {sys.executable} tools/check_release_claims.py 9.9.9"
+    r = run_bash(_gate_script(cmd), cwd=tmp_path)
+    assert r.returncode == 1
+    assert f"FAIL: gate failed (exit 1): {cmd[5:]}" in r.stderr
+    assert "TOOL ERROR" not in r.stderr
+    assert "1 claim(s) failed" in r.stdout
+
+
+def test_gate_passes_and_logs_a_green_check(tmp_path):
+    _fake_tool(tmp_path, "tools/validate.py", "print('OK')\n")
+    r = run_bash(_gate_script(f"gate {sys.executable} tools/validate.py"), cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert f"after: 0|{sys.executable} tools/validate.py" in r.stdout
+
+
+def test_every_could_not_run_code_is_documented_by_its_tool():
+    """Each entry in gate_could_not_run_codes is in the tool's own docstring."""
+    import ast
+    body = bash_function("gate_could_not_run_codes")
+    entries = re.findall(r"^\s+(tools/\S+)\)\s+echo \"([0-9 ]+)\"", body, re.M)
+    assert entries
+    for tool, codes in entries:
+        text = (ROOT / tool).read_text(encoding="utf-8")
+        doc = ast.get_docstring(ast.parse(text)) if tool.endswith(".py") else text
+        for code in codes.split():
+            assert re.search(rf"(^|\s){code}(\s|$)", doc, re.M), (tool, code)
+
+
+# --- Interpreter preflight (M2) --------------------------------------------
+
+def test_interpreter_preflight_runs_first():
+    pre = RELEASE_SH.split('step "Preconditions"', 1)[1]
+    assert pre.lstrip().startswith("check_interpreter\n")
+
+
+def _interp_tree(tmp_path, requirements):
+    (tmp_path / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "check_interpreter.py", tmp_path / "tools")
+    (tmp_path / "requirements-dev.txt").write_text(requirements, encoding="utf-8")
+
+
+@pytest.mark.parametrize("dry_run", ["", "--dry-run"])
+def test_interpreter_preflight_stops_on_a_foreign_python(tmp_path, dry_run):
+    """python3 outside the repository's .venv stops the run, dry or real."""
+    _interp_tree(tmp_path, "-c constraints.txt\n")
+    script = f'DRY_RUN="{dry_run}"\n' + bash_function("check_interpreter") + "check_interpreter\necho after"
+    env = dict(os.environ, PATH=f"{Path(sys.executable).parent}:{os.environ['PATH']}")
+    r = run_bash(script, cwd=tmp_path, env=env)
+    assert r.returncode == 1
+    assert "after" not in r.stdout
+    assert "not the repository's .venv" in r.stdout
+    assert "FAIL: interpreter preflight (exit 1)" in r.stderr
+
+
+def test_interpreter_preflight_passes_in_the_repository_venv(tmp_path):
+    _interp_tree(tmp_path, "# nothing to import\n-c constraints.txt\n")
+    subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(tmp_path / ".venv")],
+                   check=True)
+    script = 'DRY_RUN=""\n' + bash_function("check_interpreter") + "check_interpreter\necho after"
+    env = dict(os.environ, PATH=f"{tmp_path / '.venv' / 'bin'}:{os.environ['PATH']}")
+    env.pop("VIRTUAL_ENV", None)
+    r = run_bash(script, cwd=tmp_path, env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "OK: .venv interpreter" in r.stdout
+    assert r.stdout.rstrip().endswith("after")
