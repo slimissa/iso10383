@@ -90,12 +90,13 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           cache: false   # no go.sum: nothing to key a cache on
+          check-latest: true   # newest patch release, never the runner's cached one
           go-version: ${{ matrix.version }}
       - if: matrix.lang == 'go'
         working-directory: wrappers/go
         run: go test ./... -count=1
       - if: matrix.lang == 'rust'
-        uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: ${{ matrix.version }}
           components: clippy
@@ -123,8 +124,11 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           cache: false   # no go.sum: nothing to key a cache on
+          check-latest: true   # newest patch release, never the runner's cached one
           go-version: "1.27"
-      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
       - run: pip install -e wrappers/python pytest
       - run: bash tools/check_cross_language.sh --strict
     
@@ -151,7 +155,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - if: matrix.tool == 'cargo-audit'
-        uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
       - if: matrix.tool == 'cargo-audit'
         uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
         with:
@@ -164,6 +170,7 @@ jobs:
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           cache: false   # no go.sum: nothing to key a cache on
+          check-latest: true   # newest patch release, never the runner's cached one
           go-version: "1.27"
       - name: govulncheck and go vet (the module and the standard library of this Go)
         if: matrix.tool == 'govulncheck'

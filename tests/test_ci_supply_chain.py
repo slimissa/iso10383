@@ -23,7 +23,7 @@ PINS = {
     "actions/setup-python": ("5fda3b95a4ea91299a34e894583c3862153e4b97", "v7.0.0"),
     "actions/setup-node": ("949feb2413d6458794dcd2491c4babbbce0c15c1", "v7.1.0"),
     "actions/setup-go": ("b7ad1dad31e06c5925ef5d2fc7ad053ef454303e", "v7.0.0"),
-    "dtolnay/rust-toolchain": ("686976e191b89faba57d3206551f0f330d8cb249", "stable"),
+    "dtolnay/rust-toolchain": ("d915a31d3cb64096b97269d1c7dd6373c82e7d31", "master"),
     "taiki-e/install-action": ("f7e5d7c961414b23f5b25b2da9294395d08513ad", "v2.87.26"),
     "peter-evans/create-pull-request": ("197560e40247a4a511e4a792e6dbcfbcabd37b03", "v8.1.4"),
 }
@@ -42,7 +42,7 @@ def test_every_action_is_a_full_sha_with_a_version_comment():
     for name, number, line, ref, rest in _uses():
         seen += 1
         action = ref.split("@", 1)[0]
-        comment = r"\s+# stable\s*" if action == "dtolnay/rust-toolchain" else r"\s+# v\d+(\.\d+)*\s*"
+        comment = r"\s+# master\s*" if action == "dtolnay/rust-toolchain" else r"\s+# v\d+(\.\d+)*\s*"
         if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref) or not re.fullmatch(comment, rest):
             bad.append(f"{name}:{number}: {line}")
     assert seen >= 30, f"only {seen} `uses:` lines found; the test is not reading the workflows"
@@ -73,6 +73,12 @@ def test_setup_go_never_caches():
                 if str(step.get("uses", "")).startswith("actions/setup-go@"):
                     count += 1
                     assert step.get("with", {}).get("cache") is False, f"{path.name}: {step}"
+                    # An audit of the runner's cached Go audited go1.27.4 while go1.27.5
+                    # fixed GO-2026-7038 (first CI run, 2026-12-22): always the newest patch.
+                    assert step.get("with", {}).get("check-latest") is True, f"{path.name}: {step}"
+                if str(step.get("uses", "")).startswith("dtolnay/rust-toolchain@"):
+                    # The master branch of the action takes the toolchain as an input.
+                    assert step.get("with", {}).get("toolchain"), f"{path.name}: {step}"
     assert count >= 4
 
 
