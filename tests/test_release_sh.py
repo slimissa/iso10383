@@ -275,3 +275,56 @@ def test_interpreter_preflight_passes_in_the_repository_venv(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert "OK: .venv interpreter" in r.stdout
     assert r.stdout.rstrip().endswith("after")
+
+
+# --- Verification doc hash (M6) --------------------------------------------
+
+@pytest.mark.skipif(shutil.which("sha256sum") is None, reason="sha256sum not installed")
+def test_write_doc_hash_is_sha256sum_format(tmp_path):
+    (tmp_path / "docs").mkdir()
+    doc = tmp_path / "docs" / "v9.9.9-verification.md"
+    doc.write_text("# v9.9.9 verification\n\nReleased: 2027-01-15T10:00:00Z\n", encoding="utf-8")
+    r = run_bash(bash_function("write_doc_hash") + 'write_doc_hash "docs/v9.9.9-verification.md"\n'
+                 "sha256sum -c docs/v9.9.9-verification.md.sha256", cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip() == "docs/v9.9.9-verification.md: OK"
+    import hashlib
+    line = (tmp_path / "docs" / "v9.9.9-verification.md.sha256").read_text(encoding="utf-8")
+    assert line == f"{hashlib.sha256(doc.read_bytes()).hexdigest()}  docs/v9.9.9-verification.md\n"
+
+
+def test_doc_and_hash_are_staged_by_name_in_one_commit():
+    block = RELEASE_SH.split('step "Write verification doc"', 1)[1].split("# --- Done ---", 1)[0]
+    assert 'DOC_PATHS=("$DOC" "$DOC.sha256")' in block
+    real = block.split("else", 1)[1]
+    assert real.index('write_doc_hash "$DOC"') < real.index('git add -- "${DOC_PATHS[@]}"') \
+        < real.index('git commit -m "docs: v$VERSION verification"')
+    assert "git add -A" not in block and 'git add "$DOC"' not in block
+
+
+def test_dry_run_lists_the_hash_in_the_staging_list():
+    block = RELEASE_SH.split('step "Write verification doc"', 1)[1].split("else", 1)[0]
+    script = ('VERSION=9.9.9\nDRY_RUN="--dry-run"\nDOC="docs/v${VERSION}-verification.md"\n'
+              'DOC_PATHS=("$DOC" "$DOC.sha256")\n' + block.split('DOC_PATHS=("$DOC" "$DOC.sha256")\n', 1)[1]
+              + "fi\n")
+    r = run_bash(script)
+    assert r.returncode == 0, r.stderr
+    assert "[dry-run]   docs/v9.9.9-verification.md.sha256" in r.stdout
+
+
+def test_verification_hashes_start_after_v1_1_10_and_match():
+    """The 17 docs up to v1.1.10 are not back-filled; every later one has a
+    .sha256 that matches it."""
+    import hashlib
+    docs = {}
+    for d in (ROOT / "docs").glob("v*-verification.md"):
+        m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)-verification\.md", d.name)
+        docs[tuple(map(int, m.groups()))] = d
+    before = [d for v, d in docs.items() if v <= (1, 1, 10)]
+    assert len(before) == 17
+    for d in before:
+        assert not d.with_name(d.name + ".sha256").exists(), d.name
+    for v, d in docs.items():
+        if v > (1, 1, 10):
+            h = d.with_name(d.name + ".sha256").read_text(encoding="utf-8")
+            assert h == f"{hashlib.sha256(d.read_bytes()).hexdigest()}  docs/{d.name}\n", d.name

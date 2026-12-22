@@ -14,6 +14,24 @@ must match `VERSION`. CI enforces this with
 
 ## [Unreleased]
 
+### Added
+- `tools/check_changelog_vendors.py --version X.Y.Z`, release gate 19 (appended, so gates 1 to 18 keep their numbers): for each `tools/*_snapshot.meta.json` whose `source_version` changed since the previous release tag, the `[X.Y.Z]` CHANGELOG section must name the old and the new version. Exit 1 names the sibling and both versions; exit 2 if it cannot run. On tag v1.1.10 it fails for both siblings, on v1.1.8 for ISO 3166.
+- `tools/check_interpreter.py`, the release preflight: `python3` must be the repository's `.venv` (CONTRIBUTING.md, Getting started), and every distribution in `requirements-dev.txt` must import (`jsonschema`, `pyarrow`, `pytest`, `pyyaml` as `yaml`). `release.sh` runs it first, before anything is fetched or written, in a real run and a dry run.
+- `check_version_consistency.py --released-heading X.Y.Z --release-date YYYY-MM-DD`: the `## [X.Y.Z] - YYYY-MM-DD` heading must exist, carry a real date and equal the release date. `release.sh` passes today in UTC and stops a real run on a mismatch; a dry run warns. v1.1.7's heading said 2026-11-12 and it was tagged 2026-11-13.
+- `check_release_claims.py --pending`: `doc-facts` plus the list of every version key above `VERSION`.
+- `.github/workflows/check-refresh.yml`: at 07:00 UTC on the 16th to 18th (and on dispatch, never on push) it opens or comments on a `Refresh did not run: YYYY-MM` issue when no `refresh.yml` run succeeded since the 15th at 00:00 UTC. The 2026-12-15 scheduled refresh never started. Permissions: `actions: read`, `contents: read`, `issues: write`.
+- `release.sh` writes `docs/v<version>-verification.md.sha256` (`sha256sum` format) and stages it by name with the verification document. A wrong verification document is never edited; a `docs/v<version>-verification-errata.md` is added instead (README, CONTRIBUTING). The 17 existing documents are not back-filled.
+- Tests: `tests/test_release_sh.py` (28; runs `release.sh`'s functions in bash), `tests/test_check_interpreter.py` (6), `tests/test_check_changelog_vendors.py` (9), `tests/test_refresh_diff.py` (5), `tests/test_check_refresh_workflow.py` (5), and new cases in `test_checks.py` (+10), `test_check_release_claims.py` (+6) and `test_prepare_release.py` (+2).
+
+### Changed
+- The CI poll in `release.sh` reads only push runs of `validate.yml` (`gh run list --workflow validate.yml --event push`, filtered again on `headSha`, `event` and `workflowName`). It selected runs by `headSha` alone, so a scheduled workflow starting on the release commit could decide the tag.
+- A dry run of `release.sh` ends with `Dry run complete: nothing released.`; it used to print `Released v<version>.`
+- The release gate reports a check that could not run (`ModuleNotFoundError`, `ImportError` or a Python traceback in its output, or an exit code the tool documents as "could not run") as `TOOL ERROR: <tool>: <reason>`, apart from a failed check. Both stop the release.
+- `validate.yml` and the refresh's advisory docs check run `check_release_claims.py --pending` instead of `check_release_claims.py "$(cat VERSION)"`. A released version's list is a release-time snapshot, checked by the release gate for that version and not on later trees (RELEASE_PATTERN invariant 6), so a change between releases to a fact it pins no longer turns `main` red, as it did before v1.1.10's release-day re-vendor. No per-version list was changed.
+- `tools/refresh_diff.py` compares every field of an entry and counts MICs: on the 2026-12-15 refresh it reports 13 changed MICs, including `GOTC` and `NDIG`, where it reported 12. `last_update_date` and `last_validation_date` are reported on their own line, outside the count. Each changed MIC is listed with old and new values.
+- `scripts/prepare_release.py`'s date argument is optional and defaults to today in UTC; `--help` says so.
+- README, CONTRIBUTING, `docs/AUDIT.md` and `docs/RELEASE_PATTERN.md`: 19 gates, five workflows (four scheduled), the claims CI checks, the preflight, the hash and the errata convention. Tests: root 227 to 298, total 345 to 416, twenty-four to twenty-nine test files.
+
 ### Corrected
 - The [1.1.10] section omits the re-vendor it shipped (commit `17acefc`): ISO 3166 1.12.13 to 1.15.2 and Exchange Calendar 2.34.0 to 2.43.3, no change to the code or MIC sets. Its `vendored_from` line was also out of date at the tag: it says the committed Exchange Calendar meta "still names `calendar.json` until the next re-vendor", but at v1.1.10 the meta names `checksums.json` (`https://github.com/slimissa/exchange-calendar/blob/v2.43.3/checksums.json`).
 

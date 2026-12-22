@@ -40,6 +40,8 @@ release adds a Layer-0-to-Layer-1 check, add the row.
 | `tools/check_iso3166_current.py --strict` | Snapshot vs the sibling's latest release tag | `validate-json` | 7 |
 | `tools/check_exchange_calendar_current.py --strict` | Snapshot vs the sibling's latest release tag | `validate-json` | 8 |
 | `tools/iso10383_cli.py check` | Registry invariants read through the CLI | `check-cli` | 9 |
+| `tools/check_changelog_vendors.py` | A changed snapshot `source_version` is named in the release's CHANGELOG section | none (gate-only: it compares with the previous release tag) | 19 |
+| `tools/check_interpreter.py` | `python3` is the repository's `.venv`; `requirements-dev.txt` modules import | none (release preflight) | before the gate |
 | `bash tools/check_cross_language.sh --strict` | Four wrapper suites agree | `check-cross-language` | 15 |
 | `tests/test_pip_pins.py` | Every pyarrow install line pinned | `validate-json` | 14 |
 | `tests/test_generators.py` | AST: no aliased clock reads in generators | `validate-json` (via `pytest tests/`) | via `pytest tests/` |
@@ -52,9 +54,10 @@ Tools that run outside CI and the release gate.
 
 | Tool | What it does | Runs where |
 |------|--------------|------------|
-| `tools/refresh_diff.py` | ADDED / CHANGED / REMOVED between two registry files | `refresh.yml` (PR body) |
+| `tools/refresh_diff.py` | ADDED / CHANGED / REMOVED between two registry files; every field compared, MICs counted | `refresh.yml` (PR body) |
 | `tools/export_columns.py` | Column order; not a producer | Imported by exporters |
 | `.github/workflows/refresh.yml` | Monthly fetch, diff, PR | Scheduled |
+| `.github/workflows/check-refresh.yml` | Issue when no `refresh.yml` run succeeded since the 15th | Scheduled, 16th to 18th |
 
 ## Rule
 

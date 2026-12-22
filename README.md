@@ -11,7 +11,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 [![Registry](https://img.shields.io/badge/registry-1.1.10-orange.svg)](./CHANGELOG.md)
 [![MICs](https://img.shields.io/badge/MICs-2904-blue.svg)](./iso10383.json)
 [![Wrappers](https://img.shields.io/badge/wrappers-4-purple.svg)](./wrappers/)
-[![Tests](https://img.shields.io/badge/tests-345-success.svg)](./tests/)
+[![Tests](https://img.shields.io/badge/tests-416-success.svg)](./tests/)
 
 ---
 
@@ -55,12 +55,12 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 | **Market categories** | 14 of the 16 ISO codes are in use (`ARMS` and `CTPS` are defined, unassigned) |
 | **Flat exports** | 9 derived files: SQL (4 dialects), CSV/TSV (4 variants), Parquet (1 file) |
 | **Wrappers** | 4: Python, JavaScript, Rust, Go, each bundling a byte-identical copy of the JSON and passing the same 22-case fixture |
-| **Release gate** | 18 checks in [`scripts/release.sh`](./scripts/release.sh) |
+| **Release gate** | 19 checks in [`scripts/release.sh`](./scripts/release.sh), after an interpreter preflight and a heading-date check |
 | **Manifest claims** | One list per released version plus a `doc-facts` list in [`tools/release_claims.json`](./tools/release_claims.json); the counts are in `registry_release.json` (`counts.claims`) |
-| **Tests** | 345: 227 root and 118 in the wrappers (31 + 29 + 27 + 31) |
+| **Tests** | 416: 298 root and 118 in the wrappers (31 + 29 + 27 + 31) |
 | **Version** | One version number at nine sites (the `VERSION` file; the badge above shows it); the schema is 1.0.0 |
 | **Source** | SWIFT's published `ISO10383_MIC.csv`, snapshot 2026-12-15, `sha256:1a5f43d6...` recorded in `meta.source_hash`. The source of truth is [`iso10383.json`](./iso10383.json), validated against [`schema.json`](./schema.json). |
-| **Around the data** | Five layers ([`docs/LAYERS.md`](./docs/LAYERS.md)); a CLI with nine subcommands; two vendored snapshots (ISO 3166 and Exchange Calendar, each pinned in its `.meta.json`); four CI workflows (one per push, three scheduled); a [`Makefile`](./Makefile) with `package`, `build-wheel`, `test`, `registry-release` and `revendor`; one example, [`examples/orders-5k`](./examples/orders-5k) |
+| **Around the data** | Five layers ([`docs/LAYERS.md`](./docs/LAYERS.md)); a CLI with nine subcommands; two vendored snapshots (ISO 3166 and Exchange Calendar, each pinned in its `.meta.json`); five CI workflows (one per push, four scheduled); a [`Makefile`](./Makefile) with `package`, `build-wheel`, `test`, `registry-release` and `revendor`; one example, [`examples/orders-5k`](./examples/orders-5k) |
 | **Security** | See [SECURITY.md](./SECURITY.md); integrity via `registry_release.json` |
 | **Dependencies and license** | The JSON needs none. Python, JavaScript and Go wrappers have none; the Rust wrapper depends on `serde` and `serde_json`. Build time: `jsonschema`, `pyarrow==25.0.1`, `pytest`, `pyyaml`. Apache 2.0. |
 
@@ -82,11 +82,11 @@ Each command runs from a clone, prints one line, and is the source of the figure
 | Release-gate checks | `grep -c '^gate ' scripts/release.sh` | `18` |
 | Manifest claims in the file | `python3 -c "import json; d=json.load(open('tools/release_claims.json')); print(sum(len(v) for v in d.values() if isinstance(v, list)))"` | the value of `counts.claims.in_file` in `registry_release.json` |
 | Claims the current gate verifies | `python3 tools/check_release_claims.py "$(cat VERSION)" \| tail -1` | `all N claim(s) verified`, where N is `counts.claims.verified` in `registry_release.json` |
-| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `227 passed` |
+| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `298 passed` |
 | Version, nine sites | `python3 tools/check_version_consistency.py \| tail -1` | `OK: all sites agree on <VERSION>`, where `<VERSION>` is the contents of the `VERSION` file |
 | Layers | `grep -c '^## Layer' docs/LAYERS.md` | `5` |
 | CLI subcommands | `grep -c 'add_parser(' tools/iso10383_cli.py` | `9` |
-| CI workflows | `ls .github/workflows \| wc -l` | `4` |
+| CI workflows | `ls .github/workflows \| wc -l` | `5` |
 
 The `0 broken chains` line that `validate.py` prints is a success message: the script reaches it only when no error was raised. The count itself is `meta.broken_chains` in `iso10383.json` and the output of `iso10383_cli.py check`.
 
@@ -925,7 +925,7 @@ Exit codes: 0 pass (warnings allowed), 1 data error, 2 usage error (file not fou
 
 ### The release gate, in order
 
-The 18 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it runs them. Each is a `gate` call: the script records its exit code and stops on a non-zero one.
+The 19 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it runs them. Each is a `gate` call: the script records its exit code and stops on a non-zero one, reported as `FAIL: gate failed` when the check found a defect or `TOOL ERROR: <tool>: <reason>` when it could not run (a `ModuleNotFoundError`, `ImportError` or Python traceback in its output, or an exit code its docstring documents as "could not run"). Gate 19 was added after gate 18 so that gates 1 to 18 keep their numbers.
 
 | # | Check | Tool | What it catches |
 |--:|-------|------|-----------------|
@@ -942,11 +942,12 @@ The 18 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it r
 | 11 | SQL export drift | `export_sql.py --check` | Same, for the four SQL files |
 | 12 | Parquet export drift | `export_parquet.py --check` | Same, compared byte for byte (hence the `pyarrow==25.0.1` pin) |
 | 13 | Wrapper sync | `sync_wrappers.py --check` | A bundled copy that differs from `iso10383.json`, or a missing one (`--allow-missing` tolerates a missing copy; a stale one still fails) |
-| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 227 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
+| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 298 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
 | 15 | Cross-language | `check_cross_language.sh --strict` | A wrapper suite (Python, JavaScript, Rust or Go) that fails or cannot run; a skipped suite fails under `--strict` |
 | 16 | ISO 3166 snapshot reproduction | `gen_iso3166_snapshot.py --check` | A committed snapshot that differs byte for byte from the one its pinned upstream tag produces |
 | 17 | Exchange Calendar snapshot reproduction | `gen_exchange_calendar_snapshot.py --check` | Same, for the Exchange Calendar snapshot |
 | 18 | Release manifest | `gen_registry_release.py --check --version "$VERSION"` | A `registry_release.json` that is stale against the tree, invalid against its schema, or missing |
+| 19 | Re-vendor named | `check_changelog_vendors.py --version "$VERSION"` | A snapshot whose `source_version` changed since the previous release tag while the `[<version>]` CHANGELOG section does not name both versions (v1.1.8 and v1.1.10 each shipped one unnamed) |
 
 ### The six layers of `validate.py`
 
@@ -968,6 +969,7 @@ The 18 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it r
 | Python wrapper suite | `pytest wrappers/python/tests -q`, in `check-wrappers` and inside gate 15 | The 31 Python wrapper tests |
 | SWIFT source health | `check-sources.yml`, weekly | SWIFT's file failing to download, or under 100,000 bytes (it opens an issue) |
 | Sibling drift | `check-siblings.yml`, weekly | A sibling's latest release tag adding or removing a code or MIC, changing its file format, or becoming unreachable (it opens a `Sibling drift: <sibling>` issue); a version-only lag only warns |
+| Missed refresh | `check-refresh.yml`, 16th to 18th of each month | No successful `refresh.yml` run created since the 15th at 00:00 UTC (it opens or comments on a `Refresh did not run: YYYY-MM` issue with the dispatch command) |
 
 There is no ISO 4217 check: ISO 10383 has no currency field and no ISO 4217 snapshot. The inactive tool that once stood in for one was removed in v1.0.5.
 
@@ -992,20 +994,20 @@ The release gate runs both (the claims as gate 6, the figure test inside gate 14
 
 | Suite | Command | Tests |
 |-------|---------|------:|
-| Root (Python) | `python3 -m pytest tests/ -q` | 227 |
+| Root (Python) | `python3 -m pytest tests/ -q` | 298 |
 | Python wrapper | `python3 -m pytest wrappers/python/tests -q` | 31 |
 | JavaScript | `(cd wrappers/javascript && node --test)` | 29 as `node --test` reports them (28 `test()` definitions plus the fixture-anchor module) |
 | Rust | `(cd wrappers/rust && cargo test --quiet)` | 27 |
 | Go | `(cd wrappers/go && go test ./... -count=1)` | 31 |
-| **Total** | | **345** |
+| **Total** | | **416** |
 
-The Tests badge above reads 345, the sum of this table. The root suite is spread over twenty-four files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (18), `test_checks.py` (18), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (7), `test_self_reference.py` (5), `test_fixture.py` (3), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (6), `test_prepare_release.py` (6), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
+The Tests badge above reads 416, the sum of this table. The root suite is spread over twenty-nine files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (18), `test_checks.py` (28), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (7), `test_self_reference.py` (5), `test_fixture.py` (3), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (12), `test_prepare_release.py` (8), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_release_sh.py` (28), `test_check_interpreter.py` (6), `test_check_changelog_vendors.py` (9), `test_refresh_diff.py` (5), `test_check_refresh_workflow.py` (5), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
 
 ---
 
 ## 14. Continuous integration
 
-Four workflows in [`.github/workflows`](./.github/workflows), one per push and three scheduled:
+Five workflows in [`.github/workflows`](./.github/workflows), one per push and four scheduled:
 
 | Workflow | Runs on | Jobs | Protects against |
 |----------|---------|------|------------------|
@@ -1013,8 +1015,9 @@ Four workflows in [`.github/workflows`](./.github/workflows), one per push and t
 | **`refresh.yml`** | 00:00 UTC on the 15th of every month, manual dispatch | one: download, parse, diff, regenerate, validate, open a pull request | A registry that silently falls behind SWIFT |
 | **`check-sources.yml`** | 06:00 UTC every Monday, manual dispatch | one: fetch SWIFT's file; on failure open an issue | SWIFT's file moving, vanishing or shrinking between refreshes |
 | **`check-siblings.yml`** | 06:30 UTC every Monday, manual dispatch | one per sibling: `check_iso3166_current.py --strict` and `check_exchange_calendar_current.py --strict` against the sibling's latest release tag; on failure open or comment on a `Sibling drift: <sibling>` issue | A sibling that adds or removes a code or MIC, changes its file format or becomes unreachable, left unnoticed until the next push or release |
+| **`check-refresh.yml`** | 07:00 UTC on the 16th, 17th and 18th of every month, manual dispatch | one: look for a successful `refresh.yml` run created since the 15th at 00:00 UTC; if none, open or comment on a `Refresh did not run: YYYY-MM` issue with the dispatch command | A monthly refresh that never started (the 2026-12-15 scheduled run did not; it was dispatched by hand) |
 
-`check-sources.yml` and `check-siblings.yml` are not per-push workflows: they do not run on push or pull request and are not part of the release poll's per-push set (`validate.yml` is the only one; `tests/test_check_siblings_workflow.py` checks that). `check-siblings.yml` runs without `--fail-on-version-drift`, so a version-only sibling release warns there and fails only in the release gate (ADR 0013). `check-sources.yml` It fetches the file with `urllib.request.urlopen`; if the download fails or the response is under 100,000 bytes it opens a GitHub issue, or comments on the one already open.
+`check-sources.yml`, `check-siblings.yml` and `check-refresh.yml` are not per-push workflows: they do not run on push or pull request and are not part of the release poll, which reads only push runs of `validate.yml` (the only per-push workflow; `tests/test_check_siblings_workflow.py` and `tests/test_release_sh.py` check that). `check-refresh.yml` has `actions: read` to list `refresh.yml` runs. `check-siblings.yml` runs without `--fail-on-version-drift`, so a version-only sibling release warns there and fails only in the release gate (ADR 0013). `check-sources.yml` It fetches the file with `urllib.request.urlopen`; if the download fails or the response is under 100,000 bytes it opens a GitHub issue, or comments on the one already open.
 
 CI runs seven jobs on every push and pull request:
 
@@ -1089,11 +1092,11 @@ bash scripts/release.sh <version>             # release
 
 The script conforms to [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md), the pattern shared across the registry family, and its header names two divergences: one per-push workflow is polled today, and the tag-move procedure is recovery-only ([ADR 0005](./docs/decisions/0005-tag-discipline.md) § Scope). In order:
 
-1. **Preconditions.** An orphan-variable check, `git fetch origin main`, branch is `main`, `HEAD` equals `origin/main`, clean working tree, tag `v<version>` free locally and on `origin`, a `## [<version>]` section in `CHANGELOG.md`, `gh` installed, and `VERSION` differs from the target. Any failure exits 1.
+1. **Preconditions.** The interpreter preflight (`tools/check_interpreter.py`: `python3` must be the repository's `.venv` and every module in `requirements-dev.txt` must import; it runs first and stops a dry run too), an orphan-variable check, `git fetch origin main`, branch is `main`, `HEAD` equals `origin/main`, clean working tree, tag `v<version>` free locally and on `origin`, a `## [<version>]` section in `CHANGELOG.md` dated today in UTC (`check_version_consistency.py --released-heading <version> --release-date "$(date -u +%F)"`; a real run stops on another date, a dry run warns), `gh` installed, and `VERSION` differs from the target. Any failure exits 1.
 2. **Version sites.** Writes `VERSION`, `iso10383.json` `meta.version`, the Python `pyproject.toml` and `__init__.py`, `package.json`, `Cargo.toml` and the README badge. The changelog heading is written by hand beforehand, and the Parquet footer follows from regeneration, which makes nine sites.
 3. **Regenerate** the exports and the bundles, in layer order, then `registry_release.json`.
 4. **Version consistency** (`check_version_consistency.py`) after regeneration, so a site the bump missed fails here.
-5. **Gate.** Eighteen `gate` calls, in this order; each records its exit code in `GATE_LOG` and stops the release on a non-zero exit:
+5. **Gate.** Nineteen `gate` calls, in this order; each records its exit code in `GATE_LOG` and stops the release on a non-zero exit:
 
    1. `python3 tools/check_version_consistency.py`
    2. `python3 tools/validate.py`
@@ -1113,12 +1116,15 @@ The script conforms to [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md), t
    16. `python3 tools/gen_iso3166_snapshot.py --check`
    17. `python3 tools/gen_exchange_calendar_snapshot.py --check`
    18. `python3 tools/gen_registry_release.py --check --version "$VERSION"`
+   19. `python3 tools/check_changelog_vendors.py --version "$VERSION"`
 
-6. **Commit and push** (`Release v<version>`), then **poll every workflow run for the release SHA** every 15 seconds for up to 600 seconds. It continues only when every run has completed with success; a failure or a timeout exits 1 before the tag exists.
+6. **Commit and push** (`Release v<version>`), then **poll the push runs of `validate.yml` for the release SHA** (`gh run list --workflow validate.yml --event push`, filtered again on `headSha`, `event` and `workflowName`, so a scheduled workflow on the same commit cannot decide the tag) every 15 seconds for up to 600 seconds. It continues only when every run has completed with success; a failure or a timeout exits 1 before the tag exists.
 7. **Tag** only on green: the message is the `CHANGELOG.md` section (first line `Release v<version>`), checked for a header, a body and placeholders, then `git tag -a -F ... --cleanup=verbatim`. The recorded message is read back with `git for-each-ref` and compared with the file; on a mismatch the local tag is deleted and nothing is pushed. Then `git push origin "v<version>"`.
-8. **Verification document.** Writes `docs/v<version>-verification.md` with the commit SHA, the tag object SHA, and the exit code of every gate from `GATE_LOG`, so a gate added to the script cannot be missing from the document.
+8. **Verification document.** Writes `docs/v<version>-verification.md` with the commit SHA, the tag object SHA, and the exit code of every gate from `GATE_LOG`, so a gate added to the script cannot be missing from the document, and `docs/v<version>-verification.md.sha256` in `sha256sum` format (`sha256sum -c docs/v<version>-verification.md.sha256` from the repository root). Both are staged by name in one commit. A dry run ends with `Dry run complete: nothing released.`, never `Released`.
 
 Tags are immutable ([ADR 0005](./docs/decisions/0005-tag-discipline.md)). A verification document exists per release: [`v1.0.0`](./docs/v1.0.0-verification.md), [`v1.0.1`](./docs/v1.0.1-verification.md), [`v1.0.2`](./docs/v1.0.2-verification.md), [`v1.0.3`](./docs/v1.0.3-verification.md), [`v1.0.4`](./docs/v1.0.4-verification.md), [`v1.0.5`](./docs/v1.0.5-verification.md), [`v1.1.0`](./docs/v1.1.0-verification.md), [`v1.1.1`](./docs/v1.1.1-verification.md), [`v1.1.2`](./docs/v1.1.2-verification.md), [`v1.1.3`](./docs/v1.1.3-verification.md), [`v1.1.4`](./docs/v1.1.4-verification.md), [`v1.1.5`](./docs/v1.1.5-verification.md), [`v1.1.6`](./docs/v1.1.6-verification.md). The gate's `pyarrow` and toolchain requirements are the ones in [Flat exports](#comparison-semantics-and-the-build-pin).
+
+**Errata.** A verification document is never edited after its release. If one is wrong, a `docs/v<version>-verification-errata.md` is added beside it and names what is wrong and the evidence. Hashes start with the next release: the 17 documents from v1.0.0 to v1.1.10 have no `.sha256`, and none is back-filled, because a hash computed today would certify the file as it is now, not as it was released.
 
 ---
 
@@ -1207,7 +1213,7 @@ iso10383/
 │
 ├── tools/
 │   ├── fetch_swift_mic.py               # Layer 0 to 1: download and parse SWIFT's CSV
-│   ├── refresh_diff.py                  # NEW / EXPIRED / CHANGED / REMOVED between two registry files
+│   ├── refresh_diff.py                  # NEW / EXPIRED / CHANGED / REMOVED between two registry files, every field compared
 │   ├── validate.py                      # Six-layer validator
 │   ├── export_columns.py                # Canonical column order for every exporter
 │   ├── export_sql.py                    # SQL generator, 4 dialects (--check)
@@ -1226,7 +1232,9 @@ iso10383/
 │   ├── check_version_consistency.py     # The nine version sites, plus the schema badge
 │   ├── check_registry_freshness.py      # meta.source_snapshot within 60 days
 │   ├── check_snapshot_freshness.py      # Vendored snapshots within review_by
-│   ├── check_release_claims.py          # Verifies the claims manifest
+│   ├── check_release_claims.py          # Verifies the claims manifest: a version's list at release, --pending on push
+│   ├── check_changelog_vendors.py       # Gate 19: a changed snapshot source_version is named in the release's CHANGELOG section
+│   ├── check_interpreter.py             # Release preflight: python3 is the .venv, requirements-dev.txt modules import
 │   ├── release_claims.json              # {file, contains|absent} claims, one list per release plus doc-facts
 │   ├── check_mojibake.py                # Encoding corruption and unclosed fences
 │   ├── check_iso3166_current.py         # Snapshot vs ISO 3166 at its latest release tag (--strict)
@@ -1237,7 +1245,7 @@ iso10383/
 │   └── check_cross_language.sh          # The four wrapper suites plus sync (--strict)
 │
 ├── scripts/
-│   ├── release.sh                       # The release pipeline: 18 gates, push, CI poll, tag, verification doc
+│   ├── release.sh                       # The release pipeline: preflight, 19 gates, push, CI poll, tag, verification doc and its .sha256
 │   └── prepare_release.py               # The CHANGELOG half of a release: [Unreleased] to [VERSION] - DATE
 │
 ├── examples/
@@ -1256,6 +1264,9 @@ iso10383/
 │   ├── test_checks.py                   # The checking tools
 │   ├── test_check_release_claims.py     # The release-claims checker: exit codes, manifest keys
 │   ├── test_check_siblings_workflow.py  # check-siblings.yml: scheduled only, permissions, both checks --strict; one per-push workflow
+│   ├── test_check_refresh_workflow.py   # check-refresh.yml: 16th-18th only, no push, permissions, the issue title
+│   ├── test_check_changelog_vendors.py  # Gate 19 on throwaway git repos: named, omitted, unchanged, first release
+│   ├── test_check_interpreter.py        # The interpreter preflight: modules from requirements-dev.txt, the .venv prefix
 │   ├── test_cli.py                      # CLI behaviour and exit codes
 │   ├── test_consumers_json.py           # tools/consumers.json against schema.json, docs/JOINS.md and README section 22
 │   ├── test_export_csv.py               # CSV/TSV exporter
@@ -1266,7 +1277,9 @@ iso10383/
 │   ├── test_generators.py               # AST: no clock reads in the snapshot generators
 │   ├── test_iso10383_codes.py           # Known-code ground truth
 │   ├── test_pip_pins.py                 # Every pyarrow pip install line carries -c constraints.txt
-│   ├── test_prepare_release.py          # prepare_release.py: what it writes and what it refuses
+│   ├── test_prepare_release.py          # prepare_release.py: what it writes and what it refuses; the UTC default date
+│   ├── test_refresh_diff.py             # refresh_diff.py compares every field and counts MICs
+│   ├── test_release_sh.py               # release.sh run in bash: CI-poll filter, heading date, TOOL ERROR, preflight, doc hash, closing line
 │   ├── test_revendor.py                 # revendor.py offline: every field, --check writes nothing, cadence, make target
 │   ├── test_readme_figures.py           # Figures the README states against iso10383.json and test_counts.json
 │   ├── test_scripts.py                  # release.sh and verification-doc properties
@@ -1370,7 +1383,8 @@ iso10383/
         ├── validate.yml                 # Seven jobs on push and pull request
         ├── refresh.yml                  # Monthly refresh, opens a pull request
         ├── check-sources.yml            # Weekly: fetch SWIFT's file, open an issue on failure
-        └── check-siblings.yml           # Weekly: drift checks against the siblings' latest release tags, issue on failure
+        ├── check-siblings.yml           # Weekly: drift checks against the siblings' latest release tags, issue on failure
+        └── check-refresh.yml            # 16th-18th: issue when no refresh.yml run succeeded since the 15th
 ```
 
 ---

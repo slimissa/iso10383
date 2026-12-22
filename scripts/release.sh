@@ -10,11 +10,16 @@
 #                                            branch and tree checks) still run.
 #
 # Refuses on:
+#   python3 not the repository's .venv, or a requirements-dev.txt module
+#     missing (tools/check_interpreter.py; checked first, dry run too)
 #   dirty tree / wrong branch / CHANGELOG section missing
+#   a CHANGELOG [$VERSION] heading date that is not today in UTC
+#     (a dry run warns instead)
 #   HEAD different from a freshly fetched origin/main
 #   VERSION already equal to the target
 #   version sites not in agreement AFTER regeneration
-#   failing test gate
+#   failing test gate, reported as FAIL (the check found a defect) or
+#     TOOL ERROR (the check could not run)
 #   red CI on the pushed commit
 #   the gh CLI missing (CI could not be polled, so nothing is tagged)
 #   an already-existing tag (local or on origin)
@@ -225,6 +230,20 @@ check_heading_date() {
         echo "FAIL: the [$VERSION] heading date must be today in UTC ($RELEASE_DATE)" >&2
         exit 1
     fi
+}
+
+# write_doc_hash DOC: write DOC.sha256 in sha256sum format, "<hex>  <DOC>",
+# with DOC relative to the repository root, so `sha256sum -c DOC.sha256` run
+# from the root verifies it. Python, so it runs where sha256sum does not.
+write_doc_hash() {
+    python3 - "$1" <<'PY'
+import hashlib
+import sys
+doc = sys.argv[1]
+digest = hashlib.sha256(open(doc, "rb").read()).hexdigest()
+with open(doc + ".sha256", "w", encoding="utf-8", newline="\n") as f:
+    f.write(f"{digest}  {doc}\n")
+PY
 }
 
 # --- Preconditions ---------------------------------------------------------
@@ -556,8 +575,17 @@ run git push origin "v$VERSION"
 # --- Verification doc -----------------------------------------------------
 
 step "Write verification doc"
+# The doc and its sha256sum-format hash are committed together, staged by
+# name. A wrong verification doc is never edited: a
+# docs/vX.Y.Z-verification-errata.md is added instead (README, CONTRIBUTING).
 DOC="docs/v${VERSION}-verification.md"
-if [[ "$DRY_RUN" != "--dry-run" ]]; then
+DOC_PATHS=("$DOC" "$DOC.sha256")
+if [[ "$DRY_RUN" == "--dry-run" ]]; then
+    echo "[dry-run] would write $DOC and $DOC.sha256, and stage ${#DOC_PATHS[@]} paths:"
+    printf '[dry-run]   %s\n' "${DOC_PATHS[@]}"
+    echo "[dry-run] git commit -m docs: v$VERSION verification"
+    echo "[dry-run] git push origin main"
+else
     {
         echo "# v$VERSION verification"
         echo
@@ -575,7 +603,9 @@ if [[ "$DRY_RUN" != "--dry-run" ]]; then
         echo
         echo "Exit codes only. \`tools/check_cross_language.sh\` runs with --strict, so exit 0 means no suite was skipped."
     } > "$DOC"
-    git add "$DOC"
+    write_doc_hash "$DOC"
+    git add -- "${DOC_PATHS[@]}"
+    git diff --cached --stat
     git commit -m "docs: v$VERSION verification"
     git push origin main
 fi

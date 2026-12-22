@@ -188,12 +188,12 @@ Expected on a clean checkout:
 
 ```
 OK: 2904 MICs validated            # python3 tools/validate.py
-227 passed                          # python3 -m pytest tests/ -q
+298 passed                          # python3 -m pytest tests/ -q
 OK: 5 suite(s) passed, 0 skipped    # bash tools/check_cross_language.sh
 ```
 
-The root suite is 227 tests; the wrapper suites are 31 (Python), 29
-(JavaScript), 27 (Rust) and 31 (Go), for 345 across all five. A clean
+The root suite is 298 tests; the wrapper suites are 31 (Python), 29
+(JavaScript), 27 (Rust) and 31 (Go), for 416 across all five. A clean
 `check_cross_language.sh` run reports `0 skipped`; a skipped suite means
 a toolchain (`node`, `cargo`, `go`) is missing.
 
@@ -261,9 +261,12 @@ tools/
   export_*.py                 Exporter for each format family.
   export_columns.py           Canonical column order.
   sync_wrappers.py            Bundle the JSON into the wrappers.
-  refresh_diff.py             Monthly diff summary.
+  refresh_diff.py             Monthly diff summary (every field).
   check_version_consistency.py
   check_registry_freshness.py
+  check_release_claims.py     Claims: a version's list at release, --pending in CI.
+  check_changelog_vendors.py  Release gate 19: a re-vendor is named in CHANGELOG.
+  check_interpreter.py        Release preflight: the .venv and its modules.
   check_cross_language.sh     Run all four wrapper suites.
   gen_*_snapshot.py           Regenerate cross-registry snapshots.
   iso10383_cli.py             The CLI.
@@ -589,22 +592,40 @@ scripts/release.sh 0.2.0 --dry-run
 scripts/release.sh 0.2.0
 ```
 
+Run it from the activated `.venv` of [Getting started](#getting-started):
+its first step, `tools/check_interpreter.py`, stops the release (dry run
+included) when `python3` is another interpreter or a module from
+`requirements-dev.txt` does not import.
+
 The script:
 
-1. Verifies preconditions: clean tree, on `main`, no existing tag,
-   `CHANGELOG.md` has a `[<version>]` section.
+1. Verifies preconditions: the interpreter, clean tree, on `main`, no
+   existing tag, `CHANGELOG.md` has a `[<version>]` section dated today
+   in UTC (a dry run only warns about the date).
 2. Bumps the nine version sites.
 3. Regenerates all nine Layer 2 artifacts and all four Layer 3
    bundles.
-4. Runs the full gate: validator, freshness, three export `--check`
-   modes, `sync_wrappers --check`, root tests, cross-language.
+4. Runs the full gate, 19 checks: validator, freshness, claims, sibling
+   drift, three export `--check` modes, `sync_wrappers --check`, root
+   tests, cross-language, snapshot reproduction, the manifest, and
+   `check_changelog_vendors.py` (a re-vendor must be named in the
+   section). A gate that could not run is reported as `TOOL ERROR`,
+   apart from a check that failed; both stop the release.
 5. Commits and pushes.
-6. Polls CI until the run for the pushed commit is `completed
-   success`.
+6. Polls CI until the push run of `validate.yml` for the pushed commit
+   is `completed success`; scheduled workflows on the same commit are
+   not read.
 7. Tags with a message derived from the `CHANGELOG.md` section.
 8. Creates the GitHub release and verifies the body is not a
    placeholder.
-9. Writes `docs/v<version>-verification.md`.
+9. Writes `docs/v<version>-verification.md` and its
+   `docs/v<version>-verification.md.sha256` (`sha256sum` format), staged
+   by name in one commit.
+
+A verification document is never edited after its release. If one is
+wrong, add `docs/v<version>-verification-errata.md` beside it, naming
+what is wrong and the evidence. The 17 documents from v1.0.0 to v1.1.10
+predate the hashes and are not back-filled.
 
 The script refuses on a dirty tree, wrong branch, missing
 `CHANGELOG` section, gate failure, or CI failure. A tag on a red
@@ -614,7 +635,9 @@ script refuses to create one.
 ### Preparing a release
 
 1. Move everything under `[Unreleased]` in `CHANGELOG.md` to a new
-   `[<version>] - <date>` section.
+   `[<version>] - <date>` section, with `scripts/prepare_release.py
+   <version>`: the date defaults to today in UTC, the day `release.sh`
+   must run on. Run both on the same UTC day.
 2. Leave a fresh `[Unreleased]` at the top.
 3. Update the compare-link footer.
 4. Commit.

@@ -843,7 +843,7 @@
     },
     {
       "file": "README.md",
-      "contains": "18 checks in"
+      "contains": "19 checks in"
     },
     {
       "file": "README.md",
@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-345"
+      "contains": "tests-416"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 227 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 298 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **345** |"
+      "contains": "| **Total** | | **416** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 345, the sum of this table"
+      "contains": "The Tests badge above reads 416, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "227 tests"
+      "contains": "298 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "345 across all five"
+      "contains": "416 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "twenty-four files in `tests/`"
+      "contains": "twenty-nine files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 345: 227 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 416: 298 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`227 passed`"
+      "contains": "`298 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 227 root tests"
+      "contains": "Any of the 298 root tests"
     },
     {
       "file": "README.md",
@@ -1479,7 +1479,7 @@
     },
     {
       "file": "README.md",
-      "contains": "four CI workflows (one per push, three scheduled)"
+      "contains": "five CI workflows (one per push, four scheduled)"
     },
     {
       "file": "README.md",
@@ -1487,7 +1487,7 @@
     },
     {
       "file": "README.md",
-      "contains": "| CI workflows | `ls .github/workflows \\| wc -l` | `4` |"
+      "contains": "| CI workflows | `ls .github/workflows \\| wc -l` | `5` |"
     },
     {
       "file": "README.md",
@@ -1495,7 +1495,7 @@
     },
     {
       "file": "README.md",
-      "contains": "Four workflows in [`.github/workflows`](./.github/workflows), one per push and three scheduled:"
+      "contains": "Five workflows in [`.github/workflows`](./.github/workflows), one per push and four scheduled:"
     },
     {
       "file": "README.md",
@@ -1523,7 +1523,7 @@
     },
     {
       "file": "README.md",
-      "contains": "        └── check-siblings.yml           # Weekly: drift checks against the siblings' latest release tags, issue on failure"
+      "contains": "        ├── check-siblings.yml           # Weekly: drift checks against the siblings' latest release tags, issue on failure"
     },
     {
       "file": "README.md",
@@ -1656,6 +1656,70 @@
     {
       "file": "README.md",
       "absent": "`test_revendor.py` (15)"
+    },
+    {
+      "file": "README.md",
+      "absent": "18 checks in"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-345"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 227 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **345** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 345, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "227 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "345 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "twenty-four files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 345: 227 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`227 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 227 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "four CI workflows (one per push, three scheduled)"
+    },
+    {
+      "file": "README.md",
+      "absent": "| CI workflows | `ls .github/workflows \\| wc -l` | `4` |"
+    },
+    {
+      "file": "README.md",
+      "absent": "Four workflows in [`.github/workflows`](./.github/workflows), one per push and three scheduled:"
+    },
+    {
+      "file": "README.md",
+      "absent": "        └── check-siblings.yml           # Weekly: drift checks against the siblings' latest release tags, issue on failure"
+    },
+    {
+      "file": "README.md",
+      "contains": "        └── check-refresh.yml            # 16th-18th: issue when no refresh.yml run succeeded since the 15th"
     }
   ],
   "1.1.2": [
@@ -2050,6 +2114,167 @@
     {
       "file": "tests/test_revendor.py",
       "contains": "def test_vendored_from_names_the_file_upstream_sha256_hashes(tree):"
+    }
+  ],
+  "1.1.11": [
+    {
+      "file": "scripts/release.sh",
+      "contains": "RUNS=$(gh run list --workflow validate.yml --event push --limit 30"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": ".event == \\\"push\\\" and .workflowName == \\\"validate\\\""
+    },
+    {
+      "file": "scripts/release.sh",
+      "absent": "--jq \".[] | select(.headSha == \\\"$SHA\\\") |"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "echo \"Dry run complete: nothing released.\""
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "RELEASE_DATE=\"$(date -u +%F)\"\ncheck_heading_date\n"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "--released-heading \"$VERSION\" --release-date \"$RELEASE_DATE\""
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "step \"Preconditions\"\n\ncheck_interpreter\n"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "echo \"TOOL ERROR: $(gate_tool \"$@\"): $reason\" >&2"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "gate python3 tools/gen_registry_release.py --check --version \"$VERSION\"\ngate python3 tools/check_changelog_vendors.py --version \"$VERSION\"\n"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "DOC_PATHS=(\"$DOC\" \"$DOC.sha256\")"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "git add -- \"${DOC_PATHS[@]}\""
+    },
+    {
+      "file": "scripts/release.sh",
+      "absent": "git add \"$DOC\""
+    },
+    {
+      "file": "tools/check_interpreter.py",
+      "contains": "REQUIREMENTS = \"requirements-dev.txt\""
+    },
+    {
+      "file": "tools/check_changelog_vendors.py",
+      "contains": "must name\nboth the old and the new version string"
+    },
+    {
+      "file": "tools/check_version_consistency.py",
+      "contains": "def check_released_heading(version: str, release_date: str) -> int:"
+    },
+    {
+      "file": "scripts/prepare_release.py",
+      "contains": "def utc_today():"
+    },
+    {
+      "file": "tools/check_release_claims.py",
+      "contains": "python3 tools/check_release_claims.py --pending"
+    },
+    {
+      "file": "tools/check_release_claims.py",
+      "contains": "`check_release_claims.py` is the\nreference case"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- run: python3 tools/check_release_claims.py --pending"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "absent": "check_release_claims.py \"$(cat VERSION)\""
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "python3 tools/check_release_claims.py --pending > /tmp/claims.txt"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "absent": "check_release_claims.py \"$(cat VERSION)\""
+    },
+    {
+      "file": ".github/workflows/check-refresh.yml",
+      "contains": "cron: \"0 7 16-18 * *\""
+    },
+    {
+      "file": ".github/workflows/check-refresh.yml",
+      "contains": "title=\"Refresh did not run: $MONTH\""
+    },
+    {
+      "file": ".github/workflows/check-refresh.yml",
+      "contains": "gh workflow run refresh.yml --repo $GH_REPO"
+    },
+    {
+      "file": ".github/workflows/check-refresh.yml",
+      "absent": "push:"
+    },
+    {
+      "file": "tools/refresh_diff.py",
+      "contains": "BOOKKEEPING = (\"last_update_date\", \"last_validation_date\")"
+    },
+    {
+      "file": "tools/refresh_diff.py",
+      "absent": "WATCHED = ("
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "The [1.1.10] section omits the re-vendor it shipped (commit `17acefc`): ISO 3166 1.12.13 to 1.15.2 and Exchange Calendar 2.34.0 to 2.43.3"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`tools/check_changelog_vendors.py --version X.Y.Z`, release gate 19"
+    },
+    {
+      "file": "README.md",
+      "contains": "**Errata.** A verification document is never edited after its release."
+    },
+    {
+      "file": "README.md",
+      "contains": "| 19 | Re-vendor named | `check_changelog_vendors.py --version \"$VERSION\"` |"
+    },
+    {
+      "file": "README.md",
+      "contains": "   19. `python3 tools/check_changelog_vendors.py --version \"$VERSION\"`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Eighteen `gate` calls"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "add `docs/v<version>-verification-errata.md` beside it"
+    },
+    {
+      "file": "docs/RELEASE_PATTERN.md",
+      "contains": "`check-sources.yml`, `check-siblings.yml`, `check-refresh.yml`) are not"
+    },
+    {
+      "file": "tests/test_release_sh.py"
+    },
+    {
+      "file": "tests/test_check_changelog_vendors.py"
+    },
+    {
+      "file": "tests/test_check_interpreter.py"
+    },
+    {
+      "file": "tests/test_refresh_diff.py"
+    },
+    {
+      "file": "tests/test_check_refresh_workflow.py"
     }
   ]
 }
