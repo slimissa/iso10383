@@ -35,8 +35,13 @@
 # RELEASE_PATTERN.md, "Two shapes of step 4".
 #
 # Divergences:
-#   - poll scope: one per-push workflow (validate.yml). When a second
-#     is added, port ISO 4217's check_workflows_covered.
+#   - poll scope: push runs of validate.yml only. `gh run list
+#     --workflow validate.yml --event push`, then ci_runs_jq keeps the
+#     runs whose headSha, event and workflowName match, so a scheduled
+#     workflow running on the release commit cannot decide the tag.
+#     validate.yml is the only per-push workflow
+#     (tests/test_check_siblings_workflow.py); when a second is added,
+#     port ISO 4217's check_workflows_covered.
 #   - tag-move procedure: ADR 0005 § Scope. Recovery-only.
 #
 # Operator hygiene: a generator command must be on its own line.
@@ -109,6 +114,15 @@ gate() {
         echo "FAIL: gate failed (exit $rc): $*" >&2
         exit "$rc"
     fi
+}
+
+# ci_runs_jq SHA: the jq filter the CI poll applies to `gh run list`. It keeps
+# push runs of the validate workflow on SHA and prints id|status|conclusion|name.
+# The gh flags already ask for those runs; the filter checks again, so a
+# change to either one alone cannot let another workflow decide the tag.
+ci_runs_jq() {
+    local sha="$1"
+    echo ".[] | select(.headSha == \"$sha\" and .event == \"push\" and .workflowName == \"validate\") | \"\(.databaseId)|\(.status)|\(.conclusion // \"pending\")|\(.workflowName)\""
 }
 
 # --- Preconditions ---------------------------------------------------------
@@ -317,11 +331,13 @@ run git commit -m "Release v$VERSION"
 run git push origin main
 
 # --- Poll CI --------------------------------------------------------------
-# Polls every per-push workflow for the release SHA. With one
-# workflow today, this behaves like the earlier single-run check.
-# When a second per-push workflow is added, port check_workflows_covered
-# first: this poll sees only the runs that exist when it polls, and
-# cannot tell that an expected workflow has not started yet.
+# Polls the push runs of validate.yml, the only per-push workflow, for the
+# release SHA. Scheduled workflows (refresh, check-sources, check-siblings)
+# can start on the same commit; selecting by headSha alone let any of them
+# decide the tag. When a second per-push workflow is added,
+# port check_workflows_covered first: this poll sees only the runs that
+# exist when it polls, and cannot tell that an expected workflow has not
+# started yet.
 #
 # Ported from ISO 3166 v1.6.3, which adopted it from ISO 4217 at
 # commit 1f38fb4 (function poll_ci).
@@ -340,9 +356,9 @@ if [[ "$DRY_RUN" != "--dry-run" ]]; then
         sleep "$CI_POLL_INTERVAL"
         elapsed=$((elapsed + CI_POLL_INTERVAL))
 
-        RUNS=$(gh run list --limit 30 \
-            --json databaseId,headSha,status,conclusion,workflowName \
-            --jq ".[] | select(.headSha == \"$SHA\") | \"\(.databaseId)|\(.status)|\(.conclusion // \"pending\")|\(.workflowName)\"" \
+        RUNS=$(gh run list --workflow validate.yml --event push --limit 30 \
+            --json databaseId,headSha,status,conclusion,workflowName,event \
+            --jq "$(ci_runs_jq "$SHA")" \
             2>/dev/null || echo "")
 
         if [ -z "$RUNS" ]; then
@@ -454,5 +470,11 @@ if [[ "$DRY_RUN" != "--dry-run" ]]; then
     git push origin main
 fi
 
+# --- Done -----------------------------------------------------------------
+
 echo
-echo "Released v$VERSION."
+if [[ "$DRY_RUN" == "--dry-run" ]]; then
+    echo "Dry run complete: nothing released."
+else
+    echo "Released v$VERSION."
+fi
