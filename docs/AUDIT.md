@@ -58,6 +58,7 @@ Tools that run outside CI and the release gate.
 | `tools/export_columns.py` | Column order; not a producer | Imported by exporters |
 | `.github/workflows/refresh.yml` | Monthly fetch, diff, PR | Scheduled |
 | `.github/workflows/check-refresh.yml` | Issue when no `refresh.yml` run succeeded since the 15th | Scheduled, 16th to 18th |
+| `.github/workflows/scheduled-audits.yml` | `cargo audit`, `govulncheck`, `pip-audit`; one issue per failing tool via `tools/audit_escalate.py` | Scheduled, daily |
 
 ## Rule
 

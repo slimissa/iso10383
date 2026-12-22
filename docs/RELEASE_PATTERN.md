@@ -189,7 +189,8 @@ the release script must poll every per-push workflow that exists. When
 a second per-push workflow is added, the release script must be
 updated to poll it. Schedule-driven workflows (`refresh.yml`,
 `check-sources.yml`, `check-siblings.yml`, `check-refresh.yml`) are not
-per-push workflows and do not count toward that trigger. Since v1.1.11
+per-push workflows and do not count toward that trigger, and neither does
+`scheduled-audits.yml`. Since v1.1.11
 the poll asks `gh run list --workflow validate.yml --event push` and
 filters again on `headSha`, `event` and `workflowName`: selecting by
 `headSha` alone let a scheduled run on the release commit decide the tag.

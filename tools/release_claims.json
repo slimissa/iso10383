@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-427"
+      "contains": "tests-466"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 309 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 348 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **427** |"
+      "contains": "| **Total** | | **466** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 427, the sum of this table"
+      "contains": "The Tests badge above reads 466, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "309 tests"
+      "contains": "348 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "427 across all five"
+      "contains": "466 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-one files in `tests/`"
+      "contains": "thirty-three files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 427: 309 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 466: 348 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`309 passed`"
+      "contains": "`348 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 309 root tests"
+      "contains": "Any of the 348 root tests"
     },
     {
       "file": "README.md",
@@ -1479,7 +1479,7 @@
     },
     {
       "file": "README.md",
-      "contains": "five CI workflows (one per push, four scheduled)"
+      "contains": "six CI workflows (one per push, five scheduled)"
     },
     {
       "file": "README.md",
@@ -1487,7 +1487,7 @@
     },
     {
       "file": "README.md",
-      "contains": "| CI workflows | `ls .github/workflows \\| wc -l` | `5` |"
+      "contains": "| CI workflows | `ls .github/workflows \\| wc -l` | `6` |"
     },
     {
       "file": "README.md",
@@ -1495,7 +1495,7 @@
     },
     {
       "file": "README.md",
-      "contains": "Five workflows in [`.github/workflows`](./.github/workflows), one per push and four scheduled:"
+      "contains": "Six workflows in [`.github/workflows`](./.github/workflows), one per push and five scheduled:"
     },
     {
       "file": "README.md",
@@ -1719,7 +1719,7 @@
     },
     {
       "file": "README.md",
-      "contains": "        └── check-refresh.yml            # 16th-18th: issue when no refresh.yml run succeeded since the 15th"
+      "contains": "        ├── check-refresh.yml            # 16th-18th: issue when no refresh.yml run succeeded since the 15th"
     },
     {
       "file": "docs/decisions/README.md",
@@ -1852,6 +1852,70 @@
     {
       "file": "README.md",
       "absent": "thirty files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-427"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 309 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **427** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 427, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "309 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "427 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 427: 309 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`309 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 309 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-one files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "five CI workflows (one per push, four scheduled)"
+    },
+    {
+      "file": "README.md",
+      "absent": "| CI workflows | `ls .github/workflows \\| wc -l` | `5` |"
+    },
+    {
+      "file": "README.md",
+      "absent": "Five workflows in [`.github/workflows`](./.github/workflows), one per push and four scheduled:"
+    },
+    {
+      "file": "README.md",
+      "absent": "        └── check-refresh.yml            # 16th-18th: issue when no refresh.yml run succeeded since the 15th"
+    },
+    {
+      "file": "README.md",
+      "contains": "        └── scheduled-audits.yml         # Daily 05:17 UTC: cargo audit, govulncheck, pip-audit; one issue per failing tool"
+    },
+    {
+      "file": "docs/RELEASE_PATTERN.md",
+      "contains": "and neither does\n`scheduled-audits.yml`."
     }
   ],
   "1.1.2": [
@@ -2477,6 +2541,28 @@
     },
     {
       "file": "tests/test_no_dependencies.py"
+    },
+    {
+      "file": ".github/workflows/scheduled-audits.yml",
+      "contains": "cron: \"17 5 * * *\""
+    },
+    {
+      "file": ".github/workflows/scheduled-audits.yml",
+      "absent": "\n  push:"
+    },
+    {
+      "file": ".github/workflows/scheduled-audits.yml",
+      "contains": "python3 tools/audit_escalate.py --tool \"$TOOL\" --print-title"
+    },
+    {
+      "file": "tools/audit_escalate.py",
+      "contains": "Generalised from Exchange Calendar's tools/cargo_audit_escalate.py"
+    },
+    {
+      "file": "tests/test_audit_escalate.py"
+    },
+    {
+      "file": "tests/test_scheduled_audits_workflow.py"
     }
   ]
 }

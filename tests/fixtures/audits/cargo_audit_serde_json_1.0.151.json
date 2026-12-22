@@ -1,0 +1,141 @@
+{
+  "_comment": "Trimmed real output of `cargo audit --json` (cargo-audit 0.23.0, advisory DB of 2026-12-14) on wrappers/rust/Cargo.lock at v2.43.2 with serde_json set back to 1.0.151 (session CI1). Descriptions, dependency lists and the database/lockfile/settings blocks are cut; ids, crates, versions, titles and patched ranges are as reported.",
+  "vulnerabilities": {
+    "count": 3,
+    "found": true,
+    "list": [
+      {
+        "advisory": {
+          "id": "RUSTSEC-2026-0650",
+          "package": "serde_json",
+          "title": "Parsing Value from untrusted input can overflow stack"
+        },
+        "kind": null,
+        "package": {
+          "name": "serde_json",
+          "version": "1.0.151"
+        },
+        "versions": {
+          "patched": [
+            ">=1.0.157"
+          ],
+          "unaffected": [
+            "<1.0.29"
+          ]
+        }
+      },
+      {
+        "advisory": {
+          "id": "RUSTSEC-2026-0659",
+          "package": "serde_json",
+          "title": "Deserialization of `bool` in a map key can produce non-UTF-8 error message"
+        },
+        "kind": null,
+        "package": {
+          "name": "serde_json",
+          "version": "1.0.151"
+        },
+        "versions": {
+          "patched": [
+            ">=1.0.156"
+          ],
+          "unaffected": [
+            "<1.0.105"
+          ]
+        }
+      },
+      {
+        "advisory": {
+          "id": "RUSTSEC-2026-0649",
+          "package": "serde_json",
+          "title": "Deserializing RawValue from Map skips JSON validation"
+        },
+        "kind": null,
+        "package": {
+          "name": "serde_json",
+          "version": "1.0.151"
+        },
+        "versions": {
+          "patched": [
+            ">=1.0.157"
+          ],
+          "unaffected": [
+            "<1.0.131"
+          ]
+        }
+      }
+    ]
+  },
+  "warnings": {
+    "unmaintained": [
+      {
+        "advisory": {
+          "id": "RUSTSEC-2026-0543",
+          "package": "chrono",
+          "title": "chrono is unmaintained"
+        },
+        "kind": "unmaintained",
+        "package": {
+          "name": "chrono",
+          "version": "0.4.45"
+        },
+        "versions": {
+          "patched": [],
+          "unaffected": []
+        }
+      }
+    ],
+    "unsound": [
+      {
+        "advisory": {
+          "id": "RUSTSEC-2026-0486",
+          "package": "rustix",
+          "title": "xattr functions mark unwritten bytes as initialized when given a zero-length buffer"
+        },
+        "kind": "unsound",
+        "package": {
+          "name": "rustix",
+          "version": "1.1.4"
+        },
+        "versions": {
+          "patched": [
+            ">=1.1.6"
+          ],
+          "unaffected": [
+            "<1.0.0"
+          ]
+        }
+      }
+    ],
+    "yanked": [
+      {
+        "kind": "yanked",
+        "package": {
+          "name": "pin-project-lite",
+          "version": "0.2.17"
+        }
+      },
+      {
+        "kind": "yanked",
+        "package": {
+          "name": "serde",
+          "version": "1.0.229"
+        }
+      },
+      {
+        "kind": "yanked",
+        "package": {
+          "name": "serde_core",
+          "version": "1.0.229"
+        }
+      },
+      {
+        "kind": "yanked",
+        "package": {
+          "name": "serde_derive",
+          "version": "1.0.229"
+        }
+      }
+    ]
+  }
+}

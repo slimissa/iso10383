@@ -1,0 +1,50 @@
+{
+  "dependencies": [
+    {
+      "name": "urllib3",
+      "version": "1.26.4",
+      "vulns": [
+        {
+          "id": "PYSEC-2021-108",
+          "fix_versions": [
+            "1.26.5"
+          ],
+          "aliases": [
+            "GHSA-q2q7-5pp4-w6pg",
+            "CVE-2021-33503"
+          ],
+          "description": "An issue was discovered in urllib3 before 1.26.5. When provided with a URL containing many @ characters in the authority component, the authority regular expres"
+        },
+        {
+          "id": "PYSEC-2021-108",
+          "fix_versions": [
+            "1.26.5"
+          ],
+          "aliases": [
+            "GHSA-q2q7-5pp4-w6pg",
+            "CVE-2021-33503"
+          ],
+          "description": "### Impact  When provided with a URL containing many `@` characters in the authority component the authority regular expression exhibits catastrophic backtracki"
+        },
+        {
+          "id": "PYSEC-2023-192",
+          "fix_versions": [
+            "1.26.17",
+            "2.0.6"
+          ],
+          "aliases": [
+            "CVE-2023-43804",
+            "GHSA-v845-jxx5-vc9f"
+          ],
+          "description": "urllib3 doesn't treat the `Cookie` HTTP header special or provide any helpers for managing cookies over HTTP, that is the responsibility of the user. However, i"
+        }
+      ]
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "vulns": []
+    }
+  ],
+  "fixes": []
+}

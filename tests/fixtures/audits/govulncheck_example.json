@@ -1,0 +1,81 @@
+{
+  "config": {
+    "protocol_version": "v1.0.0",
+    "scanner_name": "govulncheck",
+    "scanner_version": "v1.11.0",
+    "db": "https://vuln.go.dev",
+    "go_version": "go1.27.5",
+    "scan_level": "symbol",
+    "scan_mode": "source"
+  }
+}
+{
+  "progress": {
+    "message": "Scanning your code and 1 packages across 1 dependent module for known vulnerabilities..."
+  }
+}
+{
+  "osv": {
+    "schema_version": "1.3.1",
+    "id": "GO-2099-0001",
+    "summary": "Example: request smuggling in net/http | chunked",
+    "aliases": [
+      "CVE-2099-0001"
+    ],
+    "affected": [
+      {
+        "package": {
+          "name": "stdlib",
+          "ecosystem": "Go"
+        }
+      }
+    ]
+  }
+}
+{
+  "finding": {
+    "osv": "GO-2099-0001",
+    "fixed_version": "v1.27.6",
+    "trace": [
+      {
+        "module": "stdlib",
+        "version": "v1.27.5",
+        "package": "net/http",
+        "function": "ReadRequest"
+      },
+      {
+        "module": "github.com/slimissa/iso10383/wrappers/go",
+        "package": "github.com/slimissa/iso10383/wrappers/go",
+        "function": "Load"
+      }
+    ]
+  }
+}
+{
+  "osv": {
+    "schema_version": "1.3.1",
+    "id": "GO-2099-0002",
+    "summary": "Example: imported, not called",
+    "affected": [
+      {
+        "package": {
+          "name": "stdlib",
+          "ecosystem": "Go"
+        }
+      }
+    ]
+  }
+}
+{
+  "finding": {
+    "osv": "GO-2099-0002",
+    "fixed_version": "v1.27.6",
+    "trace": [
+      {
+        "module": "stdlib",
+        "version": "v1.27.5",
+        "package": "crypto/tls"
+      }
+    ]
+  }
+}
