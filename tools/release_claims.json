@@ -2721,6 +2721,30 @@
     {
       "file": "README.md",
       "contains": "Every `uses:` in every workflow names a full 40-character commit SHA followed by its version comment"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- ADR 0016, `docs/decisions/0016-dependency-audits-and-lock.md`: the lock policy"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`wrappers/rust/Cargo.lock`, committed (it was gitignored)"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`.github/workflows/scheduled-audits.yml`: the three audits daily at 05:17 UTC"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`check-wrappers` tests each wrapper on its declared minimum and on the current version"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "Every action is pinned to a full commit SHA with a version comment"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "Tests: root 298 to 358, total 416 to 476, twenty-nine to thirty-five test files."
     }
   ]
 }
