@@ -1571,7 +1571,7 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "Thirteen ADRs, `0001` to `0013`, plus"
+      "contains": "Fourteen ADRs, `0001` to `0013` and `0016`, plus"
     },
     {
       "file": "docs/decisions/README.md",
@@ -1583,7 +1583,7 @@
     },
     {
       "file": "README.md",
-      "contains": "# Index of the thirteen ADRs: question, status, amendments"
+      "contains": "# Index of the fourteen ADRs (and two reserved numbers): question, status, amendments"
     },
     {
       "file": "README.md",
@@ -1591,7 +1591,7 @@
     },
     {
       "file": "README.md",
-      "contains": "│       └── 0013-sibling-drift-against-tags.md  # Drift checks against the latest release tag; revendor.py; weekly check"
+      "contains": "│       ├── 0013-sibling-drift-against-tags.md  # Drift checks against the latest release tag; revendor.py; weekly check"
     },
     {
       "file": "README.md",
@@ -1603,7 +1603,7 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "See the thirteen ADRs"
+      "contains": "See the fourteen ADRs"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1611,7 +1611,7 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "ADRs 0001–0009 and 0013 open"
+      "contains": "ADRs 0001–0009, 0013 and 0016 open"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1720,6 +1720,46 @@
     {
       "file": "README.md",
       "contains": "        └── check-refresh.yml            # 16th-18th: issue when no refresh.yml run succeeded since the 15th"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "absent": "Thirteen ADRs, `0001` to `0013`, plus"
+    },
+    {
+      "file": "README.md",
+      "absent": "# Index of the thirteen ADRs: question, status, amendments"
+    },
+    {
+      "file": "README.md",
+      "absent": "│       └── 0013-sibling-drift-against-tags.md  # Drift checks against the latest release tag; revendor.py; weekly check"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "See the thirteen ADRs"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "ADRs 0001–0009 and 0013 open"
+    },
+    {
+      "file": "README.md",
+      "contains": "│       └── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "| 0014 | SWIFT terms (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "| 0015 | LEI in scope (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "| 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | none |"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "    0016-dependency-audits-and-lock.md  ADR: audits, the Rust lock, CI versions."
     }
   ],
   "1.1.2": [
@@ -2275,6 +2315,18 @@
     },
     {
       "file": "tests/test_check_refresh_workflow.py"
+    },
+    {
+      "file": "docs/decisions/0016-dependency-audits-and-lock.md",
+      "contains": "### 1. The Rust lock is committed"
+    },
+    {
+      "file": "docs/decisions/0016-dependency-audits-and-lock.md",
+      "contains": "maintainer:** raise the minimums in v1.2.0 (a breaking change for"
+    },
+    {
+      "file": "docs/decisions/0016-dependency-audits-and-lock.md",
+      "contains": "### 5. What is deliberately not audited"
     }
   ]
 }
