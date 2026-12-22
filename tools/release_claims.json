@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-471"
+      "contains": "tests-476"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 353 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 358 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **471** |"
+      "contains": "| **Total** | | **476** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 471, the sum of this table"
+      "contains": "The Tests badge above reads 476, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "353 tests"
+      "contains": "358 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "471 across all five"
+      "contains": "476 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-four files in `tests/`"
+      "contains": "thirty-five files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 471: 353 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 476: 358 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`353 passed`"
+      "contains": "`358 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 353 root tests"
+      "contains": "Any of the 358 root tests"
     },
     {
       "file": "README.md",
@@ -1964,6 +1964,46 @@
     {
       "file": "README.md",
       "absent": "edition 2021 | `use iso10383_registry::Registry;`"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-471"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 353 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **471** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 471, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "353 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "471 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 471: 353 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`353 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 353 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-four files in `tests/`"
     }
   ],
   "1.1.2": [
@@ -2651,6 +2691,36 @@
     {
       "file": "README.md",
       "contains": "Python 3.9, Node 18 and Go 1.21 are past their end of life; whether to raise them is open for v1.2.0."
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "absent": "actions/checkout@v4"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "absent": "dtolnay/rust-toolchain@stable"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "cache: false   # no go.sum: nothing to key a cache on"
+    },
+    {
+      "file": "tests/test_ci_supply_chain.py"
+    },
+    {
+      "file": "tests/test_ci_matrix.py"
+    },
+    {
+      "file": "README.md",
+      "contains": "Every `uses:` in every workflow names a full 40-character commit SHA followed by its version comment"
     }
   ]
 }
