@@ -14,7 +14,8 @@ must match `VERSION`. CI enforces this with
 
 ## [Unreleased]
 
-Nothing yet.
+### Corrected
+- The [1.1.10] section omits the re-vendor it shipped (commit `17acefc`): ISO 3166 1.12.13 to 1.15.2 and Exchange Calendar 2.34.0 to 2.43.3, no change to the code or MIC sets. Its `vendored_from` line was also out of date at the tag: it says the committed Exchange Calendar meta "still names `calendar.json` until the next re-vendor", but at v1.1.10 the meta names `checksums.json` (`https://github.com/slimissa/exchange-calendar/blob/v2.43.3/checksums.json`).
 
 ## [1.1.10] - 2026-12-15
 
