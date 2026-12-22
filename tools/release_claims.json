@@ -2745,6 +2745,38 @@
     {
       "file": "CHANGELOG.md",
       "contains": "Tests: root 298 to 358, total 416 to 476, twenty-nine to thirty-five test files."
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "check-latest: true   # newest patch release, never the runner's cached one"
+    },
+    {
+      "file": ".github/workflows/scheduled-audits.yml",
+      "contains": "check-latest: true   # newest patch release, never the runner's cached one"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "absent": "686976e191b89faba57d3206551f0f330d8cb249"
+    },
+    {
+      "file": ".github/workflows/scheduled-audits.yml",
+      "absent": "686976e191b89faba57d3206551f0f330d8cb249"
+    },
+    {
+      "file": "docs/decisions/0016-dependency-audits-and-lock.md",
+      "contains": "## Amendment (2026-12-23) — the toolchain pin moved; audits use the newest Go patch"
+    },
+    {
+      "file": "README.md",
+      "contains": "or `# master` for `dtolnay/rust-toolchain`, whose every step sets `toolchain:`"
+    },
+    {
+      "file": "README.md",
+      "absent": "or `# stable` for `dtolnay/rust-toolchain`"
     }
   ]
 }

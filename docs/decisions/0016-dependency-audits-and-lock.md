@@ -230,6 +230,21 @@ version of its language, on a pinned runner image, `ubuntu-24.04`
 
 ---
 
+## Amendment (2026-12-23) — the toolchain pin moved; audits use the newest Go patch
+
+Two facts from the first CI run on 2026-12-22 (`validate` run 51195694850) change two points above.
+
+- **Go patch release.** `setup-go` with `go-version: "1.27"` used the runner's cached go1.27.4.
+  `govulncheck` then reported GO-2026-7038 (`encoding/json`, found in go1.27.4, fixed in go1.27.5),
+  reached from `LoadRegistryFromBytes` through `json.Unmarshal`. go1.27.5 was already published.
+  Every `setup-go` step now sets `check-latest: true`, so the audit reads the standard library of the
+  newest patch release. The finding concerns the Go toolchain that builds the wrapper, not this
+  repository's code: a consumer building the Go wrapper with go1.27.4 or older is affected.
+- **The `dtolnay/rust-toolchain` pin.** The risk recorded under "Not decided here" is closed: the
+  pin is now `d915a31d3cb64096b97269d1c7dd6373c82e7d31`, the head of the action's `master` branch on
+  2026-12-23, and every step that uses it sets `toolchain:` (`stable`, or the matrix version). A test
+  checks both.
+
 ## References
 
 - ISO 3166's return report of 2026-12-15, findings H1 and M1
