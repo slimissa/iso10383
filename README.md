@@ -964,7 +964,7 @@ The 18 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it r
 | Check | Where | What it catches |
 |-------|-------|-----------------|
 | Raw-to-curated parse | `fetch_swift_mic.py` (the refresh) | Unknown type or status values, bad self-reference, malformed dates, missing or unexpected columns, broken chains with `--strict` |
-| Refresh diff | `refresh_diff.py` (the refresh) | NEW / EXPIRED / CHANGED / REMOVED counts between two registry files (CHANGED watches six fields); a REMOVED count above 0 exits 1 and opens the refresh PR as a draft |
+| Refresh diff | `refresh_diff.py` (the refresh) | NEW / EXPIRED / CHANGED / REMOVED counts between two registry files (CHANGED counts MICs over every field; `last_update_date` and `last_validation_date` are reported on their own line, not counted); a REMOVED count above 0 exits 1 and opens the refresh PR as a draft |
 | Python wrapper suite | `pytest wrappers/python/tests -q`, in `check-wrappers` and inside gate 15 | The 31 Python wrapper tests |
 | SWIFT source health | `check-sources.yml`, weekly | SWIFT's file failing to download, or under 100,000 bytes (it opens an issue) |
 | Sibling drift | `check-siblings.yml`, weekly | A sibling's latest release tag adding or removing a code or MIC, changing its file format, or becoming unreachable (it opens a `Sibling drift: <sibling>` issue); a version-only lag only warns |
