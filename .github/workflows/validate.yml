@@ -111,6 +111,48 @@ jobs:
       - run: python3 tools/gen_iso3166_snapshot.py --check
       - run: python3 tools/gen_exchange_calendar_snapshot.py --check
 
+  audit:
+    # ADR 0016: dependency audits on every push, blocking. One matrix entry
+    # per tool, so one red audit does not hide another. Tool versions are
+    # pinned here; the daily run is scheduled-audits.yml.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [cargo-audit, govulncheck, pip-audit]
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.tool == 'cargo-audit'
+        uses: dtolnay/rust-toolchain@stable
+      - if: matrix.tool == 'cargo-audit'
+        uses: taiki-e/install-action@f7e5d7c961414b23f5b25b2da9294395d08513ad # v2.87.26
+        with:
+          tool: cargo-audit@0.23.0
+      - name: cargo audit (the committed Cargo.lock)
+        if: matrix.tool == 'cargo-audit'
+        working-directory: wrappers/rust
+        run: cargo audit
+      - if: matrix.tool == 'govulncheck'
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: govulncheck and go vet (the module and the standard library of this Go)
+        if: matrix.tool == 'govulncheck'
+        working-directory: wrappers/go
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          "$(go env GOPATH)/bin/govulncheck" ./...
+          go vet ./...
+      - if: matrix.tool == 'pip-audit'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pip-audit (requirements-dev.txt, resolved with its -c constraints.txt)
+        if: matrix.tool == 'pip-audit'
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit -r requirements-dev.txt --strict
+
   check-mojibake:
     runs-on: ubuntu-latest
     steps:

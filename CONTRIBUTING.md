@@ -188,12 +188,12 @@ Expected on a clean checkout:
 
 ```
 OK: 2904 MICs validated            # python3 tools/validate.py
-305 passed                          # python3 -m pytest tests/ -q
+309 passed                          # python3 -m pytest tests/ -q
 OK: 5 suite(s) passed, 0 skipped    # bash tools/check_cross_language.sh
 ```
 
-The root suite is 305 tests; the wrapper suites are 31 (Python), 29
-(JavaScript), 27 (Rust) and 31 (Go), for 423 across all five. A clean
+The root suite is 309 tests; the wrapper suites are 31 (Python), 29
+(JavaScript), 27 (Rust) and 31 (Go), for 427 across all five. A clean
 `check_cross_language.sh` run reports `0 skipped`; a skipped suite means
 a toolchain (`node`, `cargo`, `go`) is missing.
 
@@ -728,7 +728,7 @@ REMOVED:  0 (0 operating, 0 segment)
 5. **Open the PR.** The description should name the issue, explain
    the change, and include the output of the gate commands.
 
-6. **CI runs seven jobs.** See `.github/workflows/validate.yml`:
+6. **CI runs eight jobs.** See `.github/workflows/validate.yml`:
 
    | Job | Purpose |
    |-----|---------|
@@ -737,7 +737,14 @@ REMOVED:  0 (0 operating, 0 segment)
    | `check-cli` | CLI smoke test and CLI tests |
    | `check-wrappers` | Four-language matrix |
    | `check-cross-language` | Shared fixture across all four wrappers |
+   | `check-snapshots` | Both vendored snapshots reproduce from their pinned tags |
    | `check-mojibake` | Scans committed files for UTF-8 / Latin-1 corruption |
+   | `audit` | `cargo audit`, `govulncheck` and `go vet`, `pip-audit --strict` (ADR 0016) |
+
+   No wrapper may declare a third-party dependency without an audit:
+   `tests/test_no_dependencies.py` fails if `package.json`,
+   `pyproject.toml` or `go.mod` gains one. Add the audit in the same
+   commit, and update ADR 0016.
 
    A red CI is a signal, not an obstacle. Read the failing job's log
    and fix the underlying issue. Do not push a second commit that

@@ -102,7 +102,7 @@
     },
     {
       "file": "README.md",
-      "contains": "CI runs seven jobs"
+      "contains": "CI runs eight jobs"
     },
     {
       "file": "README.md",
@@ -133,7 +133,7 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "CI runs seven jobs"
+      "contains": "CI runs eight jobs"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-423"
+      "contains": "tests-427"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 305 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 309 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **423** |"
+      "contains": "| **Total** | | **427** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 423, the sum of this table"
+      "contains": "The Tests badge above reads 427, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "305 tests"
+      "contains": "309 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "423 across all five"
+      "contains": "427 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty files in `tests/`"
+      "contains": "thirty-one files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 423: 305 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 427: 309 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`305 passed`"
+      "contains": "`309 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 305 root tests"
+      "contains": "Any of the 309 root tests"
     },
     {
       "file": "README.md",
@@ -1804,6 +1804,54 @@
     {
       "file": "README.md",
       "absent": "| Rust | `(cd wrappers/rust && cargo test --quiet)` | 27 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "CI runs seven jobs"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "CI runs seven jobs"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-423"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 305 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **423** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 423, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "305 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "423 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 423: 305 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`305 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 305 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty files in `tests/`"
     }
   ],
   "1.1.2": [
@@ -2406,6 +2454,29 @@
     },
     {
       "file": "tests/test_rust_lock.py"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "tool: [cargo-audit, govulncheck, pip-audit]"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "tool: cargo-audit@0.23.0"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "go install golang.org/x/vuln/cmd/govulncheck@v1.11.0"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "pip-audit -r requirements-dev.txt --strict"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "go vet ./..."
+    },
+    {
+      "file": "tests/test_no_dependencies.py"
     }
   ]
 }
