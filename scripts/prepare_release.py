@@ -2,9 +2,13 @@
 """scripts/prepare_release.py: the CHANGELOG half of a release (closes RCP-25).
 Turns '## [Unreleased]' into '## [VERSION] - DATE', leaves a fresh empty [Unreleased],
 and adds the compare link. scripts/release.sh does everything else.
-Usage (repo root, on main): python3 scripts/prepare_release.py VERSION DATE [--prev X.Y.Z]
+Usage (repo root, on main): python3 scripts/prepare_release.py VERSION [DATE] [--prev X.Y.Z]
+DATE is the release day in UTC and defaults to today in UTC (date -u +%F): release.sh stops a
+real run when the [VERSION] heading date is not today in UTC.
 Refuses (writes nothing) if [Unreleased] is not the first '## [' heading, has no real content,
 contains a placeholder that release.sh would refuse, or if VERSION already has a section."""
+import argparse
+import datetime
 import re
 import sys
 from pathlib import Path
@@ -46,20 +50,32 @@ def prepare(text, version, date, prev=None):
     return out
 
 
+def utc_today():
+    return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
 def main(argv):
-    a = [x for x in argv if not x.startswith("--")]
-    if len(a) < 2:
-        print("usage: prepare_release.py VERSION DATE [--prev X.Y.Z]", file=sys.stderr)
-        return 2
-    prev = argv[argv.index("--prev") + 1] if "--prev" in argv else None
+    ap = argparse.ArgumentParser(
+        prog="prepare_release.py",
+        description="Turn '## [Unreleased]' into '## [VERSION] - DATE' in CHANGELOG.md.")
+    ap.add_argument("version", help="X.Y.Z")
+    ap.add_argument("date", nargs="?", default=None,
+                    help="release day, YYYY-MM-DD, in UTC; default: today in UTC (date -u +%%F). "
+                         "release.sh stops a real run when the heading date is not today in UTC.")
+    ap.add_argument("--prev", metavar="X.Y.Z", help="previous version for the compare link")
+    try:
+        args = ap.parse_args(argv)
+    except SystemExit as e:
+        return int(e.code or 0)
+    date = args.date or utc_today()
     p = Path("CHANGELOG.md")
     try:
-        new = prepare(p.read_text(encoding="utf-8"), a[0], a[1], prev)
+        new = prepare(p.read_text(encoding="utf-8"), args.version, date, args.prev)
     except ValueError as e:
         print("ABORT, nothing written:", e, file=sys.stderr)
         return 1
     p.write_text(new, encoding="utf-8")
-    print(f"ok: [{a[0]}] - {a[1]} created from [Unreleased]")
+    print(f"ok: [{args.version}] - {date} created from [Unreleased]")
     return 0
 
 

@@ -20,10 +20,27 @@ The schema has its own version, independent of the registry version:
 schema.json "version" must equal the README schema badge.
 
 Exit 0 if all agree, 1 otherwise.
+
+Release-day mode (scripts/release.sh, preconditions):
+
+  python3 tools/check_version_consistency.py \
+      --released-heading X.Y.Z --release-date YYYY-MM-DD
+
+checks only CHANGELOG.md: the "## [X.Y.Z] - YYYY-MM-DD" heading must
+exist, its date must be a real ISO date (not "TBD" or a placeholder),
+and it must equal --release-date, which release.sh passes as today in
+UTC (date -u +%F). v1.1.7's heading said 2026-11-12 and it was tagged
+2026-11-13; tools/gen_registry_release.py reads the release date from
+this heading. Exit 0 on a match, 1 on a missing section, a date that is
+not a date, or a different date, 2 on a bad --release-date or a missing
+CHANGELOG.md. This mode reads no other site and needs no third-party
+module.
 """
 
 from __future__ import annotations
 
+import argparse
+import datetime
 import json
 import re
 import sys
@@ -145,7 +162,60 @@ def _major(version: str | None) -> int | None:
         return None
 
 
-def main() -> int:
+def _iso_date(text: str) -> datetime.date | None:
+    """The date `text` names, if it is a real YYYY-MM-DD date; else None."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        return None
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def check_released_heading(version: str, release_date: str) -> int:
+    """Release-day mode: the [version] heading date equals release_date."""
+    if _iso_date(release_date) is None:
+        print(f"error: --release-date {release_date!r} is not a YYYY-MM-DD date",
+              file=sys.stderr)
+        return 2
+    path = ROOT / "CHANGELOG.md"
+    if not path.is_file():
+        print(f"error: {path.name} not found", file=sys.stderr)
+        return 2
+    text = path.read_text(encoding="utf-8")
+    m = re.search(rf"^## \[{re.escape(version)}\](.*)$", text, re.MULTILINE)
+    if m is None:
+        print(f"FAIL: CHANGELOG.md has no [{version}] section", file=sys.stderr)
+        return 1
+    heading = m.group(0).strip()
+    dm = re.fullmatch(r" - (\S+)", m.group(1).rstrip())
+    if dm is None or _iso_date(dm.group(1)) is None:
+        print(f"FAIL: {heading!r} does not end in a real date; expected "
+              f"'## [{version}] - YYYY-MM-DD'", file=sys.stderr)
+        return 1
+    if dm.group(1) != release_date:
+        print(f"FAIL: {heading!r} is dated {dm.group(1)}, but the release "
+              f"date (UTC) is {release_date}", file=sys.stderr)
+        return 1
+    print(f"OK: [{version}] - {release_date} is the release date (UTC)")
+    return 0
+
+
+def main(argv: list[str] | tuple[str, ...] = ()) -> int:
+    ap = argparse.ArgumentParser(
+        prog="check_version_consistency.py",
+        description="Verify every version site agrees. With --released-heading "
+                    "and --release-date, check only the CHANGELOG heading date.")
+    ap.add_argument("--released-heading", metavar="X.Y.Z",
+                    help="version whose CHANGELOG heading is checked")
+    ap.add_argument("--release-date", metavar="YYYY-MM-DD",
+                    help="the release day in UTC (date -u +%%F)")
+    args = ap.parse_args(list(argv))
+    if (args.released_heading is None) != (args.release_date is None):
+        ap.error("--released-heading and --release-date go together")
+    if args.released_heading is not None:
+        return check_released_heading(args.released_heading, args.release_date)
+
     readers = {
         "VERSION": read_version_file,
         "CHANGELOG.md": read_changelog_top,
@@ -223,4 +293,4 @@ def main() -> int:
     return 0
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

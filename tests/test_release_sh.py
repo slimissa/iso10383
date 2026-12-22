@@ -101,3 +101,64 @@ def test_closing_line(dry_run, last):
 def test_done_block_is_the_end_of_release_sh():
     assert RELEASE_SH.rstrip().endswith("fi")
     assert RELEASE_SH.count('echo "Released v$VERSION."') == 1
+
+
+# --- Release day = heading day (H2) ----------------------------------------
+
+def _utc_day(offset=0):
+    import datetime
+    return (datetime.datetime.now(datetime.timezone.utc).date()
+            + datetime.timedelta(days=offset)).isoformat()
+
+
+def _heading_tree(tmp_path, heading):
+    (tmp_path / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "check_version_consistency.py", tmp_path / "tools")
+    (tmp_path / "CHANGELOG.md").write_text(
+        f"# Changelog\n\n## [Unreleased]\n\nNothing yet.\n\n{heading}\n\n### Added\n- x\n",
+        encoding="utf-8")
+
+
+def _check_heading(tmp_path, dry_run):
+    script = (bash_function("check_heading_date")
+              + f'VERSION=9.9.9\nDRY_RUN="{dry_run}"\nRELEASE_DATE="$(date -u +%F)"\n'
+              + "check_heading_date\necho after")
+    return run_bash(script, cwd=tmp_path)
+
+
+def test_release_sh_sets_the_release_date_in_utc_before_any_write():
+    pre = RELEASE_SH.split('step "Preconditions"', 1)[1].split('step "Version sites"', 1)[0]
+    assert 'RELEASE_DATE="$(date -u +%F)"' in pre
+    assert pre.index('RELEASE_DATE="$(date -u +%F)"') < pre.index("\ncheck_heading_date\n")
+
+
+@pytest.mark.parametrize("dry_run", ["", "--dry-run"])
+def test_heading_dated_today_utc_passes(tmp_path, dry_run):
+    _heading_tree(tmp_path, f"## [9.9.9] - {_utc_day()}")
+    r = _check_heading(tmp_path, dry_run)
+    assert r.returncode == 0, r.stderr
+    assert f"OK: [9.9.9] - {_utc_day()} is the release date (UTC)" in r.stdout
+    assert r.stdout.rstrip().endswith("after")
+
+
+@pytest.mark.parametrize("heading", ["## [9.9.9] - {yesterday}", "## [9.9.9] - TBD"])
+def test_wrong_heading_stops_a_real_run(tmp_path, heading):
+    _heading_tree(tmp_path, heading.format(yesterday=_utc_day(-1)))
+    r = _check_heading(tmp_path, "")
+    assert r.returncode == 1
+    assert "after" not in r.stdout
+    assert f"FAIL: the [9.9.9] heading date must be today in UTC ({_utc_day()})" in r.stderr
+
+
+@pytest.mark.parametrize("heading", ["## [9.9.9] - {yesterday}", "## [9.9.9] - TBD"])
+def test_wrong_heading_warns_in_a_dry_run(tmp_path, heading):
+    _heading_tree(tmp_path, heading.format(yesterday=_utc_day(-1)))
+    r = _check_heading(tmp_path, "--dry-run")
+    assert r.returncode == 0, r.stderr
+    assert "WARN (a real run stops here): FAIL:" in r.stdout
+    assert r.stdout.rstrip().endswith("after")
+
+
+def test_missing_section_stops_before_the_date_check():
+    pre = RELEASE_SH.split('step "Preconditions"', 1)[1]
+    assert pre.index('FAIL: CHANGELOG.md has no [${VERSION}] section') < pre.index("\ncheck_heading_date\n")

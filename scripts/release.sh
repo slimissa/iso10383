@@ -125,6 +125,24 @@ ci_runs_jq() {
     echo ".[] | select(.headSha == \"$sha\" and .event == \"push\" and .workflowName == \"validate\") | \"\(.databaseId)|\(.status)|\(.conclusion // \"pending\")|\(.workflowName)\""
 }
 
+# check_heading_date: the CHANGELOG "## [$VERSION] - YYYY-MM-DD" heading must
+# carry RELEASE_DATE (today in UTC). A real run stops on a mismatch, a missing
+# or non-date heading, or a check that cannot run; a dry run warns and goes on.
+check_heading_date() {
+    local out rc=0
+    out="$(python3 tools/check_version_consistency.py \
+        --released-heading "$VERSION" --release-date "$RELEASE_DATE" 2>&1)" || rc=$?
+    if [[ "$rc" -eq 0 ]]; then
+        echo "  $out"
+    elif [[ "$DRY_RUN" == "--dry-run" ]]; then
+        echo "  WARN (a real run stops here): $out"
+    else
+        echo "$out" >&2
+        echo "FAIL: the [$VERSION] heading date must be today in UTC ($RELEASE_DATE)" >&2
+        exit 1
+    fi
+}
+
 # --- Preconditions ---------------------------------------------------------
 
 step "Preconditions"
@@ -171,6 +189,12 @@ echo "  tag v$VERSION is free (local and origin)"
 grep -q "## \[$VERSION\]" CHANGELOG.md \
     || { echo "FAIL: CHANGELOG.md has no [${VERSION}] section" >&2; exit 1; }
 echo "  CHANGELOG.md has [$VERSION]"
+
+# The heading date is the release day: today in UTC, the clock the tag and
+# the verification doc use. v1.1.7's heading said 2026-11-12 and it was
+# tagged 2026-11-13. A dry run may be run days ahead, so it warns.
+RELEASE_DATE="$(date -u +%F)"
+check_heading_date
 
 command -v gh >/dev/null 2>&1 || {
     echo "FAIL: gh CLI is required to poll CI before tagging" >&2

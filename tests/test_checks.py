@@ -304,3 +304,55 @@ def test_iso3166_fail_on_version_drift(monkeypatch, capsys):
     assert mod.main(["--strict", "--fail-on-version-drift"]) == 1
     assert "FAIL: version drift" in capsys.readouterr().err
     assert mod.main(["--strict"]) == 0
+
+
+# --- Release day = heading day (check_version_consistency.py release mode) ---
+
+def _changelog(tmp_path, monkeypatch, heading):
+    (tmp_path / "CHANGELOG.md").write_text(
+        f"# Changelog\n\n## [Unreleased]\n\nNothing yet.\n\n{heading}\n\n### Added\n- x\n\n"
+        "## [1.0.0] - 2026-01-01\n\n### Added\n- y\n", encoding="utf-8")
+    monkeypatch.setattr(check_version_consistency, "ROOT", tmp_path)
+
+
+def _released(version, date):
+    return check_version_consistency.main(
+        ["--released-heading", version, "--release-date", date])
+
+
+def test_release_heading_date_matches(tmp_path, monkeypatch, capsys):
+    _changelog(tmp_path, monkeypatch, "## [1.2.3] - 2027-01-15")
+    assert _released("1.2.3", "2027-01-15") == 0
+    assert "OK: [1.2.3] - 2027-01-15 is the release date (UTC)" in capsys.readouterr().out
+
+
+def test_release_heading_date_differs(tmp_path, monkeypatch, capsys):
+    """v1.1.7: heading 2026-11-12, tagged 2026-11-13."""
+    _changelog(tmp_path, monkeypatch, "## [1.1.7] - 2026-11-12")
+    assert _released("1.1.7", "2026-11-13") == 1
+    err = capsys.readouterr().err
+    assert "dated 2026-11-12" in err and "2026-11-13" in err
+
+
+@pytest.mark.parametrize("heading", [
+    "## [1.2.3] - TBD", "## [1.2.3] - YYYY-MM-DD", "## [1.2.3] - 2027-02-30",
+    "## [1.2.3]", "## [1.2.3] — 2027-01-15", "## [1.2.3] - 2027-01-15 (draft)",
+])
+def test_release_heading_without_a_real_date_fails(tmp_path, monkeypatch, capsys, heading):
+    _changelog(tmp_path, monkeypatch, heading)
+    assert _released("1.2.3", "2027-01-15") == 1
+    assert "does not end in a real date" in capsys.readouterr().err
+
+
+def test_release_heading_missing_section_fails(tmp_path, monkeypatch, capsys):
+    _changelog(tmp_path, monkeypatch, "## [1.2.3] - 2027-01-15")
+    assert _released("1.2.4", "2027-01-15") == 1
+    assert "has no [1.2.4] section" in capsys.readouterr().err
+
+
+def test_release_heading_needs_a_real_release_date(tmp_path, monkeypatch, capsys):
+    _changelog(tmp_path, monkeypatch, "## [1.2.3] - 2027-01-15")
+    assert _released("1.2.3", "TBD") == 2
+    with pytest.raises(SystemExit) as exc:
+        check_version_consistency.main(["--released-heading", "1.2.3"])
+    assert exc.value.code == 2

@@ -42,3 +42,18 @@ def test_prepare_refuses_existing_version_and_bad_arguments():
         pr.prepare(done, "1.1.4", "2026-11-09")
     with pytest.raises(ValueError):
         pr.prepare(BASE, "1.1", "2026-11-09")
+
+
+def test_date_defaults_to_the_utc_day_and_help_says_utc(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "CHANGELOG.md").write_text(BASE, encoding="utf-8")
+    monkeypatch.setattr(pr, "utc_today", lambda: "2027-01-15")
+    assert pr.main(["1.1.4", "--prev", "1.1.3"]) == 0
+    assert "## [1.1.4] - 2027-01-15" in (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert pr.main(["--help"]) == 0
+    assert "UTC" in capsys.readouterr().out
+
+
+def test_utc_today_is_the_utc_date():
+    import datetime
+    assert pr.utc_today() == datetime.datetime.now(datetime.timezone.utc).date().isoformat()
