@@ -100,6 +100,9 @@ impl Registry {
     }
 
     /// Parse a snapshot from a JSON string.
+    // `from_str` is public API (tests/registry.rs uses it); renaming it, or
+    // replacing it with `impl FromStr`, would change the crate's interface.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Result<Self, serde_json::Error> {
         let raw: Raw = serde_json::from_str(s)?;
         if raw.meta.version.is_empty() {

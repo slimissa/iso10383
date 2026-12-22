@@ -63,7 +63,7 @@ jobs:
             test: cd wrappers/javascript && node --test
           - lang: rust
             setup: "true"
-            test: cd wrappers/rust && cargo test --quiet
+            test: cd wrappers/rust && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked --quiet
           - lang: go
             setup: "true"
             test: cd wrappers/go && go test ./... -count=1

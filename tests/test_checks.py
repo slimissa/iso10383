@@ -356,3 +356,12 @@ def test_release_heading_needs_a_real_release_date(tmp_path, monkeypatch, capsys
     with pytest.raises(SystemExit) as exc:
         check_version_consistency.main(["--released-heading", "1.2.3"])
     assert exc.value.code == 2
+
+
+def test_version_consistency_fails_when_the_rust_lock_lags(monkeypatch, capsys):
+    """ADR 0016: the lock's own entry must follow Cargo.toml (--locked builds)."""
+    assert check_version_consistency.read_cargo_lock_self_version() == \
+        check_version_consistency.read_cargo_version()
+    monkeypatch.setattr(check_version_consistency, "read_cargo_lock_self_version", lambda: "0.0.0")
+    assert check_version_consistency.main() == 1
+    assert "Cargo.lock must exist and its iso10383-registry entry" in capsys.readouterr().err

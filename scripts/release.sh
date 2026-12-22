@@ -358,6 +358,15 @@ p.write_text(re.sub(r'^version\s*=\s*"[^"]+"', f'version = "{v}"',
                     p.read_text(encoding="utf-8"), count=1, flags=re.M),
              encoding="utf-8")
 
+# wrappers/rust/Cargo.lock -> the crate's own entry (ADR 0016: the lock is
+# committed and every build is --locked, so it must follow Cargo.toml)
+p = Path("wrappers/rust/Cargo.lock")
+text, n = re.subn(r'^(name = "iso10383-registry"\nversion = )"[^"]+"', rf'\g<1>"{v}"',
+                  p.read_text(encoding="utf-8"), count=1, flags=re.M)
+if n != 1:
+    raise SystemExit("FAIL: no iso10383-registry entry in wrappers/rust/Cargo.lock")
+p.write_text(text, encoding="utf-8")
+
 # README.md -> registry badge
 p = Path("README.md")
 p.write_text(re.sub(r'badge/registry-[0-9]+\.[0-9]+\.[0-9]+-',
@@ -424,6 +433,7 @@ RELEASE_PATHS=(
     wrappers/python/src/iso10383/__init__.py
     wrappers/javascript/package.json
     wrappers/rust/Cargo.toml
+    wrappers/rust/Cargo.lock
     README.md
     iso10383.csv
     iso10383.excel.csv

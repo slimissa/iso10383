@@ -77,7 +77,7 @@ fi
 
 if have cargo; then
     run "rust (cargo test)" \
-        bash -c 'cd wrappers/rust && cargo test --quiet'
+        bash -c 'cd wrappers/rust && cargo test --locked --quiet'
 else
     echo "=== rust (cargo test) ==="
     echo "    SKIP: cargo not installed"

@@ -707,7 +707,7 @@
     },
     {
       "file": "README.md",
-      "contains": "| Rust | `(cd wrappers/rust && cargo test --quiet)` | 27 |"
+      "contains": "| Rust | `(cd wrappers/rust && cargo test --locked --quiet)` | 27 |"
     },
     {
       "file": "README.md",
@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-416"
+      "contains": "tests-423"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 298 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 305 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **416** |"
+      "contains": "| **Total** | | **423** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 416, the sum of this table"
+      "contains": "The Tests badge above reads 423, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "298 tests"
+      "contains": "305 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "416 across all five"
+      "contains": "423 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "twenty-nine files in `tests/`"
+      "contains": "thirty files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 416: 298 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 423: 305 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`298 passed`"
+      "contains": "`305 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 298 root tests"
+      "contains": "Any of the 305 root tests"
     },
     {
       "file": "README.md",
@@ -1760,6 +1760,50 @@
     {
       "file": "CONTRIBUTING.md",
       "contains": "    0016-dependency-audits-and-lock.md  ADR: audits, the Rust lock, CI versions."
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-416"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 298 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **416** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 416, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "298 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "416 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 416: 298 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`298 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 298 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "twenty-nine files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Rust | `(cd wrappers/rust && cargo test --quiet)` | 27 |"
     }
   ],
   "1.1.2": [
@@ -2327,6 +2371,41 @@
     {
       "file": "docs/decisions/0016-dependency-audits-and-lock.md",
       "contains": "### 5. What is deliberately not audited"
+    },
+    {
+      "file": "wrappers/rust/Cargo.lock",
+      "contains": "name = \"serde_json\"\nversion = \"1.0.157\""
+    },
+    {
+      "file": "wrappers/rust/Cargo.toml",
+      "contains": "rust-version = \"1.71\""
+    },
+    {
+      "file": ".gitignore",
+      "absent": "\nwrappers/rust/Cargo.lock\n"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "    wrappers/rust/Cargo.toml\n    wrappers/rust/Cargo.lock\n"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "raise SystemExit(\"FAIL: no iso10383-registry entry in wrappers/rust/Cargo.lock\")"
+    },
+    {
+      "file": "tools/check_version_consistency.py",
+      "contains": "def read_cargo_lock_self_version() -> str | None:"
+    },
+    {
+      "file": "tools/check_cross_language.sh",
+      "contains": "cargo test --locked --quiet"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "cargo clippy --all-targets --locked -- -D warnings && cargo test --locked --quiet"
+    },
+    {
+      "file": "tests/test_rust_lock.py"
     }
   ]
 }

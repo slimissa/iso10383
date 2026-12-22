@@ -19,6 +19,11 @@ installed) is a failure, never a skip.
 The schema has its own version, independent of the registry version:
 schema.json "version" must equal the README schema badge.
 
+The Rust lock is not a site either: wrappers/rust/Cargo.lock is committed
+(ADR 0016), and its entry for the crate itself must carry the version in
+wrappers/rust/Cargo.toml, or every `cargo ... --locked` build fails.
+release.sh rewrites both in the version-sites step.
+
 Exit 0 if all agree, 1 otherwise.
 
 Release-day mode (scripts/release.sh, preconditions):
@@ -116,6 +121,16 @@ def read_cargo_version() -> str | None:
         return None
     m = re.search(r'^version\s*=\s*"([^"]+)"', p.read_text(encoding="utf-8"),
                   re.MULTILINE)
+    return m.group(1) if m else None
+
+
+def read_cargo_lock_self_version() -> str | None:
+    """The version of the iso10383-registry entry in wrappers/rust/Cargo.lock."""
+    p = ROOT / "wrappers" / "rust" / "Cargo.lock"
+    if not p.is_file():
+        return None
+    m = re.search(r'^name = "iso10383-registry"\nversion = "([^"]+)"',
+                  p.read_text(encoding="utf-8"), re.MULTILINE)
     return m.group(1) if m else None
 
 
@@ -274,6 +289,17 @@ def main(argv: list[str] | tuple[str, ...] = ()) -> int:
     if len(values) > 1:
         print(file=sys.stderr)
         print(f"FAIL: version mismatch: {sorted(values)}", file=sys.stderr)
+        failed = True
+
+    lock_v = read_cargo_lock_self_version()
+    crate_v = sites.get("wrappers/rust/Cargo.toml")
+    print()
+    print(f"Rust lock: wrappers/rust/Cargo.lock iso10383-registry {lock_v}, "
+          f"Cargo.toml {crate_v}")
+    if lock_v is None or lock_v != crate_v:
+        print("FAIL: wrappers/rust/Cargo.lock must exist and its "
+              "iso10383-registry entry must equal Cargo.toml's version",
+              file=sys.stderr)
         failed = True
 
     schema_v = read_schema_version()

@@ -329,3 +329,25 @@ def test_verification_hashes_start_after_v1_1_10_and_match():
         if v > (1, 1, 10):
             h = d.with_name(d.name + ".sha256").read_text(encoding="utf-8")
             assert h == f"{hashlib.sha256(d.read_bytes()).hexdigest()}  docs/{d.name}\n", d.name
+
+
+# --- The release bumps the Rust lock with Cargo.toml (ADR 0016) ------------
+
+def test_version_sites_bump_the_rust_lock_entry(tmp_path):
+    """Run release.sh's version-sites snippet on a copy of the tree."""
+    block = RELEASE_SH.split('step "Version sites"', 1)[1].split("# --- Regenerate", 1)[0]
+    snippet = "python3 - <<PY" + block.split("python3 - <<PY", 1)[1].split("\nPY\n", 1)[0] + "\nPY\n"
+    for rel in ("iso10383.json", "README.md", "wrappers/python/pyproject.toml",
+                "wrappers/python/src/iso10383/__init__.py", "wrappers/javascript/package.json",
+                "wrappers/rust/Cargo.toml", "wrappers/rust/Cargo.lock"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / rel, tmp_path / rel)
+    r = run_bash("VERSION=9.9.9\n" + snippet, cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    lock = (tmp_path / "wrappers/rust/Cargo.lock").read_text(encoding="utf-8")
+    assert 'name = "iso10383-registry"\nversion = "9.9.9"' in lock
+    assert re.search(r'(?m)^version = "9\.9\.9"$',
+                     (tmp_path / "wrappers/rust/Cargo.toml").read_text(encoding="utf-8"))
+    original = (ROOT / "wrappers/rust/Cargo.lock").read_text(encoding="utf-8")
+    assert len(lock.splitlines()) == len(original.splitlines())
+    assert "wrappers/rust/Cargo.lock" in RELEASE_SH.split("RELEASE_PATHS=(", 1)[1].split("\n)", 1)[0]

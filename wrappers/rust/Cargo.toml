@@ -2,6 +2,7 @@
 name = "iso10383-registry"
 version = "1.1.10"
 edition = "2021"
+rust-version = "1.71"
 license = "Apache-2.0"
 description = "ISO 10383 Market Identifier Codes - canonical, versioned, machine-readable registry"
 repository = "https://github.com/slimissa/iso10383"
