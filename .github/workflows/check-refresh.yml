@@ -1,0 +1,69 @@
+name: check-refresh
+
+# Missed-refresh alert. The monthly refresh (refresh.yml, cron "0 0 15 * *")
+# did not run on 2026-12-15: GitHub started no scheduled run, and the
+# maintainer dispatched it by hand at 11:22 UTC. Nothing alerted.
+#
+# On the 16th, 17th and 18th this looks for a successful refresh.yml run
+# created since the 15th at 00:00 UTC. If there is none, it opens one issue,
+# "Refresh did not run: YYYY-MM", or comments on it when it is already open,
+# with the dispatch command in the body (the issue pattern of
+# check-sources.yml). Dispatched by hand before the 15th, it checks the
+# previous month. It is not a per-push workflow: it does not run on push and
+# is not part of the release poll.
+
+on:
+  schedule:
+    - cron: "0 7 16-18 * *"     # 07:00 UTC on the 16th, 17th and 18th
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+jobs:
+  check-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for a successful refresh since the 15th
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$(date -u +%d)" -ge 15 ]; then
+            month="$(date -u +%Y-%m)"
+          else
+            month="$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m)"
+          fi
+          since="$month-15"
+          count=$(gh run list --workflow refresh.yml --created ">=$since" --status success \
+            --limit 50 --json databaseId --jq 'length')
+          echo "successful refresh.yml runs created since $since 00:00 UTC: $count"
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "since=$since" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue
+        if: steps.look.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MONTH: ${{ steps.look.outputs.month }}
+          SINCE: ${{ steps.look.outputs.since }}
+        run: |
+          title="Refresh did not run: $MONTH"
+          {
+            printf '%s\n\n' "No successful refresh.yml run was created since $SINCE 00:00 UTC. The scheduled run (cron \"0 0 15 * *\") did not start, or it failed."
+            printf '%s\n\n' "Dispatch the refresh by hand:"
+            printf '%s\n' '```' "gh workflow run refresh.yml --repo $GH_REPO" '```' ''
+            printf '%s\n' "Run: $RUN_URL"
+          } > "$RUNNER_TEMP/body.md"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi

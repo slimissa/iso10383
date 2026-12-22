@@ -442,9 +442,9 @@ run git push origin main
 
 # --- Poll CI --------------------------------------------------------------
 # Polls the push runs of validate.yml, the only per-push workflow, for the
-# release SHA. Scheduled workflows (refresh, check-sources, check-siblings)
-# can start on the same commit; selecting by headSha alone let any of them
-# decide the tag. When a second per-push workflow is added,
+# release SHA. Scheduled workflows (refresh, check-sources, check-siblings,
+# check-refresh) can start on the same commit; selecting by headSha alone
+# let any of them decide the tag. When a second per-push workflow is added,
 # port check_workflows_covered first: this poll sees only the runs that
 # exist when it polls, and cannot tell that an expected workflow has not
 # started yet.
