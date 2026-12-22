@@ -695,7 +695,7 @@
     },
     {
       "file": "README.md",
-      "contains": "1 | `use iso10383_registry::Registry;` | 27 |"
+      "contains": "Rust 1.71 (`rust-version`) | `use iso10383_registry::Registry;` | 27 |"
     },
     {
       "file": "README.md",
@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-466"
+      "contains": "tests-471"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 348 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 353 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **466** |"
+      "contains": "| **Total** | | **471** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 466, the sum of this table"
+      "contains": "The Tests badge above reads 471, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "348 tests"
+      "contains": "353 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "466 across all five"
+      "contains": "471 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-three files in `tests/`"
+      "contains": "thirty-four files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 466: 348 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 471: 353 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`348 passed`"
+      "contains": "`353 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 348 root tests"
+      "contains": "Any of the 353 root tests"
     },
     {
       "file": "README.md",
@@ -1916,6 +1916,54 @@
     {
       "file": "docs/RELEASE_PATTERN.md",
       "contains": "and neither does\n`scheduled-audits.yml`."
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-466"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 348 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **466** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 466, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "348 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "466 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 466: 348 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`348 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 348 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-three files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "1 | `use iso10383_registry::Registry;` | 27 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "edition 2021 | `use iso10383_registry::Registry;`"
     }
   ],
   "1.1.2": [
@@ -2514,7 +2562,11 @@
     },
     {
       "file": ".github/workflows/validate.yml",
-      "contains": "cargo clippy --all-targets --locked -- -D warnings && cargo test --locked --quiet"
+      "contains": "run: cargo clippy --all-targets --locked -- -D warnings"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "run: cargo test --locked --quiet"
     },
     {
       "file": "tests/test_rust_lock.py"
@@ -2563,6 +2615,42 @@
     },
     {
       "file": "tests/test_scheduled_audits_workflow.py"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- {lang: python, version: \"3.9\", tier: minimum}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- {lang: python, version: \"3.15\", tier: current}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- {lang: javascript, version: \"18\", tier: minimum}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- {lang: javascript, version: \"26\", tier: current}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- {lang: go, version: \"1.21\", tier: minimum}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- {lang: go, version: \"1.27\", tier: current}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- {lang: rust, version: \"1.71\", tier: minimum}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "absent": "ubuntu-latest"
+    },
+    {
+      "file": "README.md",
+      "contains": "Python 3.9, Node 18 and Go 1.21 are past their end of life; whether to raise them is open for v1.2.0."
     }
   ]
 }

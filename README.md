@@ -11,7 +11,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 [![Registry](https://img.shields.io/badge/registry-1.1.10-orange.svg)](./CHANGELOG.md)
 [![MICs](https://img.shields.io/badge/MICs-2904-blue.svg)](./iso10383.json)
 [![Wrappers](https://img.shields.io/badge/wrappers-4-purple.svg)](./wrappers/)
-[![Tests](https://img.shields.io/badge/tests-466-success.svg)](./tests/)
+[![Tests](https://img.shields.io/badge/tests-471-success.svg)](./tests/)
 
 ---
 
@@ -57,7 +57,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 | **Wrappers** | 4: Python, JavaScript, Rust, Go, each bundling a byte-identical copy of the JSON and passing the same 22-case fixture |
 | **Release gate** | 19 checks in [`scripts/release.sh`](./scripts/release.sh), after an interpreter preflight and a heading-date check |
 | **Manifest claims** | One list per released version plus a `doc-facts` list in [`tools/release_claims.json`](./tools/release_claims.json); the counts are in `registry_release.json` (`counts.claims`) |
-| **Tests** | 466: 348 root and 118 in the wrappers (31 + 29 + 27 + 31) |
+| **Tests** | 471: 353 root and 118 in the wrappers (31 + 29 + 27 + 31) |
 | **Version** | One version number at nine sites (the `VERSION` file; the badge above shows it); the schema is 1.0.0 |
 | **Source** | SWIFT's published `ISO10383_MIC.csv`, snapshot 2026-12-15, `sha256:1a5f43d6...` recorded in `meta.source_hash`. The source of truth is [`iso10383.json`](./iso10383.json), validated against [`schema.json`](./schema.json). |
 | **Around the data** | Five layers ([`docs/LAYERS.md`](./docs/LAYERS.md)); a CLI with nine subcommands; two vendored snapshots (ISO 3166 and Exchange Calendar, each pinned in its `.meta.json`); six CI workflows (one per push, five scheduled); a [`Makefile`](./Makefile) with `package`, `build-wheel`, `test`, `registry-release` and `revendor`; one example, [`examples/orders-5k`](./examples/orders-5k) |
@@ -82,7 +82,7 @@ Each command runs from a clone, prints one line, and is the source of the figure
 | Release-gate checks | `grep -c '^gate ' scripts/release.sh` | `18` |
 | Manifest claims in the file | `python3 -c "import json; d=json.load(open('tools/release_claims.json')); print(sum(len(v) for v in d.values() if isinstance(v, list)))"` | the value of `counts.claims.in_file` in `registry_release.json` |
 | Claims the current gate verifies | `python3 tools/check_release_claims.py "$(cat VERSION)" \| tail -1` | `all N claim(s) verified`, where N is `counts.claims.verified` in `registry_release.json` |
-| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `348 passed` |
+| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `353 passed` |
 | Version, nine sites | `python3 tools/check_version_consistency.py \| tail -1` | `OK: all sites agree on <VERSION>`, where `<VERSION>` is the contents of the `VERSION` file |
 | Layers | `grep -c '^## Layer' docs/LAYERS.md` | `5` |
 | CLI subcommands | `grep -c 'add_parser(' tools/iso10383_cli.py` | `9` |
@@ -869,8 +869,10 @@ Four wrappers, one contract. Each is verified against the shared fixture [`tests
 |----------|---------|--------|---------|--------|------:|
 | Python | `iso10383-registry` | [`wrappers/python`](./wrappers/python) | Python 3.9 | `from iso10383 import MICRegistry` | 31 |
 | JavaScript | `iso10383-registry` | [`wrappers/javascript`](./wrappers/javascript) | Node 18 | `const { MICRegistry } = require("./wrappers/javascript")` | 29 as `node --test` reports them (28 `test()` definitions plus the fixture-anchor module) |
-| Rust | `iso10383-registry` | [`wrappers/rust`](./wrappers/rust) | edition 2021 | `use iso10383_registry::Registry;` | 27 |
+| Rust | `iso10383-registry` | [`wrappers/rust`](./wrappers/rust) | Rust 1.71 (`rust-version`) | `use iso10383_registry::Registry;` | 27 |
 | Go | `github.com/slimissa/iso10383/wrappers/go` | [`wrappers/go`](./wrappers/go) | Go 1.21 | `import iso10383 "github.com/slimissa/iso10383/wrappers/go"` | 31 |
+
+CI runs each wrapper suite on the minimum in this table and on the current version of its language, on `ubuntu-24.04` ([ADR 0016](./docs/decisions/0016-dependency-audits-and-lock.md)). Python 3.9, Node 18 and Go 1.21 are past their end of life; whether to raise them is open for v1.2.0.
 
 Each wrapper has its own README with the full API. Python, JavaScript and Go have no runtime dependencies; the Rust crate depends on `serde` and `serde_json`.
 
@@ -942,7 +944,7 @@ The 19 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it r
 | 11 | SQL export drift | `export_sql.py --check` | Same, for the four SQL files |
 | 12 | Parquet export drift | `export_parquet.py --check` | Same, compared byte for byte (hence the `pyarrow==25.0.1` pin) |
 | 13 | Wrapper sync | `sync_wrappers.py --check` | A bundled copy that differs from `iso10383.json`, or a missing one (`--allow-missing` tolerates a missing copy; a stale one still fails) |
-| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 348 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
+| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 353 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
 | 15 | Cross-language | `check_cross_language.sh --strict` | A wrapper suite (Python, JavaScript, Rust or Go) that fails or cannot run; a skipped suite fails under `--strict` |
 | 16 | ISO 3166 snapshot reproduction | `gen_iso3166_snapshot.py --check` | A committed snapshot that differs byte for byte from the one its pinned upstream tag produces |
 | 17 | Exchange Calendar snapshot reproduction | `gen_exchange_calendar_snapshot.py --check` | Same, for the Exchange Calendar snapshot |
@@ -995,14 +997,14 @@ The release gate runs both (the claims as gate 6, the figure test inside gate 14
 
 | Suite | Command | Tests |
 |-------|---------|------:|
-| Root (Python) | `python3 -m pytest tests/ -q` | 348 |
+| Root (Python) | `python3 -m pytest tests/ -q` | 353 |
 | Python wrapper | `python3 -m pytest wrappers/python/tests -q` | 31 |
 | JavaScript | `(cd wrappers/javascript && node --test)` | 29 as `node --test` reports them (28 `test()` definitions plus the fixture-anchor module) |
 | Rust | `(cd wrappers/rust && cargo test --locked --quiet)` | 27 |
 | Go | `(cd wrappers/go && go test ./... -count=1)` | 31 |
-| **Total** | | **466** |
+| **Total** | | **471** |
 
-The Tests badge above reads 466, the sum of this table. The root suite is spread over thirty-three files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (18), `test_checks.py` (29), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (7), `test_self_reference.py` (5), `test_fixture.py` (3), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (12), `test_prepare_release.py` (8), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_release_sh.py` (29), `test_check_interpreter.py` (6), `test_check_changelog_vendors.py` (9), `test_refresh_diff.py` (5), `test_check_refresh_workflow.py` (5), `test_rust_lock.py` (5), `test_no_dependencies.py` (4), `test_audit_escalate.py` (35), `test_scheduled_audits_workflow.py` (4), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
+The Tests badge above reads 471, the sum of this table. The root suite is spread over thirty-four files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (18), `test_checks.py` (29), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (7), `test_self_reference.py` (5), `test_fixture.py` (3), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (12), `test_prepare_release.py` (8), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_release_sh.py` (29), `test_check_interpreter.py` (6), `test_check_changelog_vendors.py` (9), `test_refresh_diff.py` (5), `test_check_refresh_workflow.py` (5), `test_rust_lock.py` (5), `test_no_dependencies.py` (4), `test_audit_escalate.py` (35), `test_scheduled_audits_workflow.py` (4), `test_ci_matrix.py` (5), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
 
 ---
 
@@ -1028,8 +1030,8 @@ CI runs eight jobs on every push and pull request:
 | `validate-json` | `validate.py`, version consistency, registry and snapshot freshness, pending release claims (`--pending`: `doc-facts` and any version above `VERSION`), both `check_*_current.py --strict`, root `pytest` | The data, the version sites, the documentation claims |
 | `check-exports` | `export_csv.py`, `export_sql.py`, `export_parquet.py`, `sync_wrappers.py`, all with `--check` | A derived or bundled file that is stale |
 | `check-cli` | `iso10383_cli.py check`, `tests/test_cli.py` | The CLI against the data |
-| `check-wrappers` | Matrix of four (python, javascript, rust, go) | Each wrapper's own suite, on Node 22, Go 1.22, stable Rust and Python 3.12 |
-| `check-cross-language` | `check_cross_language.sh --strict`; needs `check-wrappers` | A skipped or failing suite |
+| `check-wrappers` | Matrix of eight: each wrapper on its declared minimum and on the current version, Python 3.9 and 3.15, Node 18 and 26, Go 1.21 and 1.27, Rust 1.71 and stable; clippy on stable | Each wrapper's own suite on every version it promises, and on today's (ADR 0016) |
+| `check-cross-language` | `check_cross_language.sh --strict` on Python 3.15, Node 26, Go 1.27 and stable Rust; needs `check-wrappers` | A skipped or failing suite |
 | `check-snapshots` | `gen_iso3166_snapshot.py --check`, `gen_exchange_calendar_snapshot.py --check`; needs `check-wrappers` | A vendored snapshot that no longer reproduces from its pinned tag |
 | `check-mojibake` | `check_mojibake.py` | Encoding corruption and unclosed fences in any text file |
 | `audit` | Matrix of three: `cargo audit` on the committed `wrappers/rust/Cargo.lock`; `govulncheck ./...` and `go vet ./...` in `wrappers/go`; `pip-audit -r requirements-dev.txt --strict` | A dependency, a development tool or the Go standard library with a known vulnerability (ADR 0016); the Rust wrapper entry of `check-wrappers` also runs `cargo clippy --all-targets --locked -- -D warnings` |

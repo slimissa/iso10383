@@ -188,12 +188,12 @@ Expected on a clean checkout:
 
 ```
 OK: 2904 MICs validated            # python3 tools/validate.py
-348 passed                          # python3 -m pytest tests/ -q
+353 passed                          # python3 -m pytest tests/ -q
 OK: 5 suite(s) passed, 0 skipped    # bash tools/check_cross_language.sh
 ```
 
-The root suite is 348 tests; the wrapper suites are 31 (Python), 29
-(JavaScript), 27 (Rust) and 31 (Go), for 466 across all five. A clean
+The root suite is 353 tests; the wrapper suites are 31 (Python), 29
+(JavaScript), 27 (Rust) and 31 (Go), for 471 across all five. A clean
 `check_cross_language.sh` run reports `0 skipped`; a skipped suite means
 a toolchain (`node`, `cargo`, `go`) is missing.
 
@@ -735,7 +735,7 @@ REMOVED:  0 (0 operating, 0 segment)
    | `validate-json` | Validator, version consistency, freshness, root tests |
    | `check-exports` | Three export `--check` modes plus `sync_wrappers --check` |
    | `check-cli` | CLI smoke test and CLI tests |
-   | `check-wrappers` | Four-language matrix |
+   | `check-wrappers` | Each wrapper on its declared minimum and the current version (eight entries) |
    | `check-cross-language` | Shared fixture across all four wrappers |
    | `check-snapshots` | Both vendored snapshots reproduce from their pinned tags |
    | `check-mojibake` | Scans committed files for UTF-8 / Latin-1 corruption |

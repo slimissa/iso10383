@@ -9,7 +9,7 @@ on:
 
 jobs:
   validate-json:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +26,7 @@ jobs:
       - run: python3 -m pytest tests/ -q
 
   check-exports:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,7 +39,7 @@ jobs:
       - run: python3 tools/sync_wrappers.py --check
 
   check-cli:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,59 +50,85 @@ jobs:
       - run: python3 -m pytest tests/test_cli.py -q
 
   check-wrappers:
-    runs-on: ubuntu-latest
+    # ADR 0016: each wrapper suite on its declared minimum and on the current
+    # version of its language (checked 2026-12-22 against python.org, the
+    # Node.js release table and go.dev/doc/devel/release). The minimums are
+    # the ones the manifests declare; Python 3.9, Node 18 and Go 1.21 are
+    # past end of life and stay tested until the maintainer decides (ADR 0016).
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - lang: python
-            setup: pip install -e wrappers/python pytest
-            test: python3 -m pytest wrappers/python/tests -q
-          - lang: javascript
-            setup: "true"
-            test: cd wrappers/javascript && node --test
-          - lang: rust
-            setup: "true"
-            test: cd wrappers/rust && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked --quiet
-          - lang: go
-            setup: "true"
-            test: cd wrappers/go && go test ./... -count=1
+          - {lang: python, version: "3.9", tier: minimum}
+          - {lang: python, version: "3.15", tier: current}
+          - {lang: javascript, version: "18", tier: minimum}
+          - {lang: javascript, version: "26", tier: current}
+          - {lang: go, version: "1.21", tier: minimum}
+          - {lang: go, version: "1.27", tier: current}
+          - {lang: rust, version: "1.71", tier: minimum}
+          - {lang: rust, version: stable, tier: current}
+    name: check-wrappers (${{ matrix.lang }} ${{ matrix.version }}, ${{ matrix.tier }})
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - if: matrix.lang == 'python'
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
+          python-version: ${{ matrix.version }}
+      - if: matrix.lang == 'python'
+        run: |
+          pip install -e wrappers/python pytest
+          python3 -m pytest wrappers/python/tests -q
+      - if: matrix.lang == 'javascript'
+        uses: actions/setup-node@v4
         with:
-          node-version: "22"
-      - uses: actions/setup-go@v5
+          node-version: ${{ matrix.version }}
+      - if: matrix.lang == 'javascript'
+        working-directory: wrappers/javascript
+        run: node --test
+      - if: matrix.lang == 'go'
+        uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
-      - uses: dtolnay/rust-toolchain@stable
-      - run: ${{ matrix.setup }}
-      - run: ${{ matrix.test }}
+          go-version: ${{ matrix.version }}
+      - if: matrix.lang == 'go'
+        working-directory: wrappers/go
+        run: go test ./... -count=1
+      - if: matrix.lang == 'rust'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ matrix.version }}
+          components: clippy
+      - if: matrix.lang == 'rust' && matrix.tier == 'current'
+        working-directory: wrappers/rust
+        # Lints change between toolchains: clippy runs on stable only.
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - if: matrix.lang == 'rust'
+        working-directory: wrappers/rust
+        run: cargo test --locked --quiet
 
   check-cross-language:
+    # One current version of each language (ADR 0016); the matrix above
+    # covers the minimums.
     needs: check-wrappers
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.15"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version: "1.27"
       - uses: dtolnay/rust-toolchain@stable
       - run: pip install -e wrappers/python pytest
       - run: bash tools/check_cross_language.sh --strict
     
   check-snapshots:
     needs: check-wrappers
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -115,7 +141,7 @@ jobs:
     # ADR 0016: dependency audits on every push, blocking. One matrix entry
     # per tool, so one red audit does not hide another. Tool versions are
     # pinned here; the daily run is scheduled-audits.yml.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -154,7 +180,7 @@ jobs:
           pip-audit -r requirements-dev.txt --strict
 
   check-mojibake:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
