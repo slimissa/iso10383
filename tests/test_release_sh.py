@@ -286,8 +286,9 @@ def test_write_doc_hash_is_sha256sum_format(tmp_path):
     doc.write_text("# v9.9.9 verification\n\nReleased: 2027-01-15T10:00:00Z\n", encoding="utf-8")
     r = run_bash(bash_function("write_doc_hash") + 'write_doc_hash "docs/v9.9.9-verification.md"\n'
                  "sha256sum -c docs/v9.9.9-verification.md.sha256", cwd=tmp_path)
-    assert r.returncode == 0, r.stderr
-    assert r.stdout.strip() == "docs/v9.9.9-verification.md: OK"
+    # The exit code of `sha256sum -c` is the check. Its message is translated
+    # (French locale: "Réussi", not "OK"), so it is never compared.
+    assert r.returncode == 0, r.stdout + r.stderr
     import hashlib
     line = (tmp_path / "docs" / "v9.9.9-verification.md.sha256").read_text(encoding="utf-8")
     assert line == f"{hashlib.sha256(doc.read_bytes()).hexdigest()}  docs/v9.9.9-verification.md\n"

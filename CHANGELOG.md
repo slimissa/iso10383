@@ -32,6 +32,10 @@ must match `VERSION`. CI enforces this with
 - `scripts/prepare_release.py`'s date argument is optional and defaults to today in UTC; `--help` says so.
 - README, CONTRIBUTING, `docs/AUDIT.md` and `docs/RELEASE_PATTERN.md`: 19 gates, five workflows (four scheduled), the claims CI checks, the preflight, the hash and the errata convention. Tests: root 227 to 298, total 345 to 416, twenty-four to twenty-nine test files.
 
+### Fixed
+
+- `tests/test_release_sh.py::test_write_doc_hash_is_sha256sum_format` compared the message of `sha256sum -c`, which is translated (a French locale prints `Réussi`, not `OK`), so the suite failed on a non-English machine and would have stopped `release.sh` at its pytest gate. The test now checks the exit code and the `.sha256` file's content only.
+
 ### Corrected
 - The [1.1.10] section omits the re-vendor it shipped (commit `17acefc`): ISO 3166 1.12.13 to 1.15.2 and Exchange Calendar 2.34.0 to 2.43.3, no change to the code or MIC sets. Its `vendored_from` line was also out of date at the tag: it says the committed Exchange Calendar meta "still names `calendar.json` until the next re-vendor", but at v1.1.10 the meta names `checksums.json` (`https://github.com/slimissa/exchange-calendar/blob/v2.43.3/checksums.json`).
 
