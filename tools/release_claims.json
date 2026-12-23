@@ -3541,6 +3541,50 @@
     {
       "file": "CHANGELOG.md",
       "contains": "It now hashes `schema.json`, listed in the manifest and not touched by a refresh."
+    },
+    {
+      "file": "docs/decisions/0017-dates-and-point-in-time.md",
+      "contains": "# 0017 — What the dates mean, and what \"valid on date D\" answers"
+    },
+    {
+      "file": "docs/decisions/0017-dates-and-point-in-time.md",
+      "contains": "**Status:** Accepted"
+    },
+    {
+      "file": "docs/decisions/0017-dates-and-point-in-time.md",
+      "contains": "### 3. \"Valid on date D\" is a half-open interval on the latest snapshot"
+    },
+    {
+      "file": "docs/decisions/0017-dates-and-point-in-time.md",
+      "contains": "    valid_on(mic, date) -> bool | None"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "| 0017 | [What do the dates mean, and what does \"valid on date D\" answer?](./0017-dates-and-point-in-time.md) | Accepted | none |"
+    },
+    {
+      "file": "README.md",
+      "contains": "`status` answers one question only: what SWIFT's file said on `meta.source_snapshot`, not whether a MIC is valid today or on another date."
+    },
+    {
+      "file": "README.md",
+      "contains": "A MIC is valid on date D when `creation_date ≤ D < expiration_date` on the latest snapshot"
+    },
+    {
+      "file": "README.md",
+      "contains": "a `valid_on` function is planned for v1.2.0 (ADR 0017)."
+    },
+    {
+      "file": "README.md",
+      "absent": "`status` describes the snapshot; for a point-in-time question, compare the date with the point in time."
+    },
+    {
+      "file": "docs/source_format.md",
+      "contains": "[ADR 0017](decisions/0017-dates-and-point-in-time.md)"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- ADR 0017, what the dates mean and what \"valid on date D\" answers."
     }
   ]
 }

@@ -35,6 +35,7 @@ must match `VERSION`. CI enforces this with
 - `tools/check_refresh.py`: the missed-refresh decision of `check-refresh.yml` (the month checked, the window from the 15th at 00:00 UTC, ok or missed, the issue title and body), until now inline shell that had never run. A ten-case decision table runs through it and through the old shell, which agree on every case.
 - `tools/check_consumers.py` and `consumer-watch.yml` (Tuesday 06:43 UTC, and dispatch): each registry in `tools/consumers.json`, read at its latest release tag, is `CURRENT`, `BEHIND_FIELDS_CHANGED`, `BEHIND_FIELDS_SAME`, `REVIEW_DUE`, `INTEGRITY_FAIL` or `UNREADABLE`, with qlf-sentinel's CC-2 keys and `vendored_from` reported as notes. One `Consumer lag: <name>` issue per consumer, label `consumer-watch`. Against Exchange Calendar v2.44.0: `CURRENT`, integrity OK, a CC-2 note for `vendored_at` and a convention note for `vendored_from`.
 - Tests: `tests/test_readme_write.py` (22), `tests/test_check_refresh.py` (26), `tests/test_check_consumers.py` (23), `tests/test_consumer_watch_workflow.py` (5), and new cases in `test_readme_examples.py` (+1) and `test_check_refresh_workflow.py` (+1).
+- ADR 0017, what the dates mean and what "valid on date D" answers. Dates are published as is, including those after the snapshot date. `status` is what SWIFT's file said on `meta.source_snapshot`, nothing more. A MIC is valid on D when `creation_date ≤ D < expiration_date` on the latest snapshot, a null `expiration_date` meaning open-ended: iso10383's convention, since SWIFT's factsheet and FAQ do not say whether the expiry date is the last valid day. The ADR lists what that answer does not cover, and names the v1.2.0 API: `valid_on(mic, date) -> bool | None` in the four wrappers and `iso10383 valid-on MIC YYYY-MM-DD`, with one cross-language case set on the boundary days. No code ships in this release.
 
 ### Changed
 - Every `setup-go` step sets `check-latest: true`. The first CI audit ran on the runner's cached go1.27.4 and reported GO-2026-7038 (`encoding/json`, fixed in go1.27.5, already published); the audit now reads the newest patch release. Consumers building the Go wrapper should use go1.27.5 or newer.
@@ -61,6 +62,7 @@ must match `VERSION`. CI enforces this with
 - README examples are named by the hash of their code, their text without the output the check compares, so a rewritten output keeps its name; text and JSON blocks are named by ordinal.
 - `tools/audit_escalate.py`: the one-issue rule is `issue_action()`, used by `decide()` and by `check_consumers.py`.
 - README: seven workflows, six scheduled; the consumer watch in section 22 and in the workflow table; the refresh section names the `create-pull-request` version the workflow pins (v8.1.4; it said v6). CONTRIBUTING: the refresh runbook after a data change, and adding a consumer. Tests: root 443 to 521, total 561 to 639, thirty-eight to forty-two test files.
+- README: the dates paragraph says what `status` answers and what "valid on D" is, and links ADR 0017; the ADR index, the tree and CONTRIBUTING count fifteen ADRs. `docs/source_format.md` points to ADR 0017 for date semantics.
 
 ### Fixed
 

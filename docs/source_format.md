@@ -62,6 +62,8 @@ Mapping to JSON field names (from `v1.0.0-decisions.md`):
 | EXPIRY DATE | `expiration_date` |
 | COMMENTS | `note` |
 
+What the dates and `status` mean, and how "valid on date D" is computed from them: [ADR 0017](decisions/0017-dates-and-point-in-time.md).
+
 ## OPRT/SGMT value set
 
 ```text
