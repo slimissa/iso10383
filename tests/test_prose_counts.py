@@ -20,7 +20,9 @@ docs/LAYERS.md, every `<number> <noun>` with a noun these counts use
 (digits, or one to twenty in words, any case, up to two of the words
 in ADJECTIVES between) is either classified by CLASSIFY and must equal
 its count, or is in ALLOWLIST with the reason it means something else.
-An allowlist entry that matches nothing fails.
+Two phrasings have their own pattern: the ADR index's "Two more numbers,
+... are reserved" and the README workflow table's "<n>, below" for
+validate.yml's jobs. An allowlist entry that matches nothing fails.
 """
 import ast
 import glob
@@ -49,6 +51,9 @@ OCCURRENCE = re.compile(
 # The ADR index says "Two more numbers, `0014` and `0015`, are reserved".
 RESERVED_SENTENCE = re.compile(r"(?P<n>" + "|".join(WORDS) + r") more numbers, [^.]*?, are reserved",
                                re.I)
+# The README's workflow table gives validate.yml's jobs as "eight, below".
+VALIDATE_ROW = re.compile(r"\| \*\*`validate\.yml`\*\* \|[^|\n]*\| (?P<n>" + "|".join(WORDS)
+                          + r"), below \|", re.I)
 
 
 def value(word):
@@ -145,6 +150,8 @@ def occurrences(text):
             out.append((n, m.group(0), m.group("n"), m.group("mid"), m.group("noun")))
         for m in RESERVED_SENTENCE.finditer(line):
             out.append((n, m.group(0), m.group("n"), "", "reserved"))
+        for m in VALIDATE_ROW.finditer(line):
+            out.append((n, m.group("n") + ", below", m.group("n"), "", "jobs"))
     return out
 
 
@@ -184,7 +191,7 @@ def test_derived_counts():
 def test_every_count_in_the_prose_equals_the_tree():
     failures, checked = check(TEXTS, COUNTS)
     assert failures == []
-    assert len(checked) == 41, [c[:3] for c in checked]
+    assert len(checked) == 42, [c[:3] for c in checked]
 
 
 def test_every_kind_is_checked_at_least_once():
@@ -204,6 +211,8 @@ def test_allowlist_reasons_are_written():
     ("Six workflows in", "Five workflows in", "'Five workflows' says 5 workflows; the tree has 6"),
     ("All nine flat exports", "All ten flat exports", "'ten flat exports' says 10 flat exports"),
     ("| 19 checks in", "| 18 checks in", "'18 checks' says 18 gates; the tree has 19"),
+    ("manual dispatch | eight, below |", "manual dispatch | seven, below |",
+     "'seven, below' says 7 jobs; the tree has 8"),
 ])
 def test_a_wrong_count_fails(old, new, message):
     texts = dict(TEXTS)

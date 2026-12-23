@@ -22,6 +22,9 @@ rules and the source discipline if nothing else.
   - [Add an export format](#add-an-export-format)
   - [Add a wrapper method](#add-a-wrapper-method)
   - [Add a test](#add-a-test)
+  - [Add or change a README example](#add-or-change-a-readme-example)
+  - [Name a path in the docs](#name-a-path-in-the-docs)
+  - [Counts are derived](#counts-are-derived)
   - [Re-vendor a sibling snapshot](#re-vendor-a-sibling-snapshot)
 - [The monthly refresh](#the-monthly-refresh)
 - [Cutting a release](#cutting-a-release)
@@ -188,12 +191,12 @@ Expected on a clean checkout:
 
 ```
 OK: 2904 MICs validated            # python3 tools/validate.py
-442 passed                          # python3 -m pytest tests/ -q
+443 passed                          # python3 -m pytest tests/ -q
 OK: 5 suite(s) passed, 0 skipped    # bash tools/check_cross_language.sh
 ```
 
-The root suite is 442 tests; the wrapper suites are 31 (Python), 29
-(JavaScript), 27 (Rust) and 31 (Go), for 560 across all five. A clean
+The root suite is 443 tests; the wrapper suites are 31 (Python), 29
+(JavaScript), 27 (Rust) and 31 (Go), for 561 across all five. A clean
 `check_cross_language.sh` run reports `0 skipped`; a skipped suite means
 a toolchain (`node`, `cargo`, `go`) is missing.
 
@@ -441,8 +444,8 @@ added to all four.
 
 ### Add a test
 
-The test suite has eight files at the root, plus per-wrapper
-suites.
+The root suite has one or more files per area (the README's Tests
+section lists them all), plus per-wrapper suites. The usual places:
 
 | Change | Test file |
 |--------|-----------|
@@ -459,6 +462,58 @@ Follow the fixture-anchor rule: no test hardcodes a MIC, a count,
 or a country code. Every expected value reads from
 `tests/cross_language_consistency.json` or from `iso10383.json`
 itself. If the fixture changes, the anchors change with it.
+
+### Add or change a README example
+
+`tools/check_readme_examples.py` runs every fenced block of
+`README.md` that can run; `tests/test_readme_examples.py` runs it
+under pytest. A block is named `<language>-<hash>`, the first eight
+hex digits of the SHA-256 of its text, so editing a block renames it.
+
+1. Write the block. In Python, put each printed line after its
+   `print(...)` as `# text`, or on `# ` lines right below it with no
+   blank line between. In JavaScript, Go and Rust, put it as
+   `// text` on the print line.
+2. Run `python3 tools/check_readme_examples.py --list`. The new name
+   shows as `UNPLANNED`, and the old one fails as no longer in
+   `README.md`.
+3. In `PLAN`, replace the old name with the new one, or add the block
+   with its kind. A block that cannot run in CI (an install, a
+   download, a release step, a placeholder) gets the kind `skip` and
+   the reason.
+4. Run `python3 tools/check_readme_examples.py`, and
+   `--lang js --lang go --lang rust` where those toolchains are
+   installed (CI runs them with `--strict`, where a missing toolchain
+   fails). The output is compared exactly: change the README to what
+   the code prints, never the comparison.
+
+The orders-5k block is `analyze.py`'s output byte for byte, with
+its final empty line. After a data change, regenerate it with
+`cd examples/orders-5k && python3 generate_facts.py && python3 analyze.py`.
+
+### Name a path in the docs
+
+`tests/test_docs_paths.py` checks that every repository path named
+in backticks in `README.md`, this file and `docs/` (not the
+verification documents or the audit notes) exists: paths under
+`tools/`, `tests/`, `scripts/`, `docs/`, `wrappers/`, `.github/`,
+`examples/` and the other directories the test lists. A path
+that does not exist goes in its `ALLOWLIST` as (path, file, reason),
+the reason one of `hypothetical example`, `stated as absent`,
+`sibling repository` (name the sibling in the same sentence),
+`placeholder` or `written ADR text`. The test fails when an entry's
+path appears or its file stops naming it: remove the entry then.
+
+### Counts are derived
+
+`tests/test_prose_counts.py` counts the workflows, the CI jobs, the
+written and reserved ADRs, the release gates, the wrappers and the
+flat exports from the tree. Every such count written in `README.md`,
+this file, `docs/decisions/README.md` or `docs/LAYERS.md`, in digits
+or in words, must agree. A commit that adds a job, a workflow, an ADR
+or a gate changes every sentence the test names, in the same commit.
+A phrase that counts something else (a test count, an ISO number)
+goes in its `ALLOWLIST` with the reason.
 
 ### Re-vendor a sibling snapshot
 
@@ -732,11 +787,11 @@ REMOVED:  0 (0 operating, 0 segment)
 
    | Job | Purpose |
    |-----|---------|
-   | `validate-json` | Validator, version consistency, freshness, root tests |
+   | `validate-json` | Validator, version consistency, freshness, README examples, root tests |
    | `check-exports` | Three export `--check` modes plus `sync_wrappers --check` |
    | `check-cli` | CLI smoke test and CLI tests |
    | `check-wrappers` | Each wrapper on its declared minimum and the current version (eight entries) |
-   | `check-cross-language` | Shared fixture across all four wrappers |
+   | `check-cross-language` | Shared fixture across all four wrappers; the README's JavaScript, Go and Rust quickstarts |
    | `check-snapshots` | Both vendored snapshots reproduce from their pinned tags |
    | `check-mojibake` | Scans committed files for UTF-8 / Latin-1 corruption |
    | `audit` | `cargo audit`, `govulncheck` and `go vet`, `pip-audit --strict` (ADR 0016) |

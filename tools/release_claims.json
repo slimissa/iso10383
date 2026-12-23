@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-560"
+      "contains": "tests-561"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 442 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 443 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **560** |"
+      "contains": "| **Total** | | **561** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 560, the sum of this table"
+      "contains": "The Tests badge above reads 561, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "442 tests"
+      "contains": "443 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "560 across all five"
+      "contains": "561 across all five"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 560: 442 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 561: 443 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`442 passed`"
+      "contains": "`443 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 442 root tests"
+      "contains": "Any of the 443 root tests"
     },
     {
       "file": "README.md",
@@ -2180,6 +2180,42 @@
     {
       "file": "README.md",
       "absent": "thirty-seven files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-560"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 442 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **560** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 560, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "442 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "560 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 560: 442 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`442 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 442 root tests"
     }
   ],
   "1.1.2": [
@@ -2953,6 +2989,210 @@
     {
       "file": "README.md",
       "absent": "or `# stable` for `dtolnay/rust-toolchain`"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "print(m.group(1).strip() if m else \"\")"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "byte for byte (body %d bytes, section %d bytes)"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "[dry-run] tag message ($(wc -c < \"$TAG_MSG_FILE\") bytes), in full:"
+    },
+    {
+      "file": "tests/test_release_sh.py",
+      "contains": "def test_tag_message_is_the_whole_section_over_10000_characters(tmp_path):"
+    },
+    {
+      "file": "tests/test_release_sh.py",
+      "contains": "def test_tag_message_keeps_heading_lines_in_the_git_read_back(tmp_path):"
+    },
+    {
+      "file": "tests/test_release_sh.py",
+      "contains": "def test_the_byte_check_refuses_the_old_code_before_tagging(tmp_path):"
+    },
+    {
+      "file": "tools/check_readme_examples.py",
+      "contains": "RUST_RUN = [\"cargo\", \"run\", \"--locked\", \"--quiet\"]"
+    },
+    {
+      "file": "tools/check_readme_examples.py",
+      "contains": "(\" (--strict: a skip fails)\" if args.strict else \"\")"
+    },
+    {
+      "file": "tools/check_readme_examples.py",
+      "contains": "f\"tools/check_readme_examples.py PLAN\" for b in blocks if b.name not in plan]"
+    },
+    {
+      "file": "tests/test_readme_examples.py",
+      "contains": "def test_a_new_block_that_is_neither_run_nor_listed_fails():"
+    },
+    {
+      "file": "tests/test_readme_examples.py",
+      "contains": "def test_a_missing_toolchain_is_a_skip_and_fails_under_strict(tmp_path, lang, toolchain):"
+    },
+    {
+      "file": "tests/test_docs_paths.py",
+      "contains": "def test_an_allowlisted_path_that_now_exists_fails(tmp_path):"
+    },
+    {
+      "file": "tests/test_docs_paths.py",
+      "contains": "def test_an_allowlisted_path_no_longer_named_fails(tmp_path):"
+    },
+    {
+      "file": "tests/test_prose_counts.py",
+      "contains": "\"'seven jobs' says 7 jobs; the tree has 8\""
+    },
+    {
+      "file": "tests/test_prose_counts.py",
+      "contains": "def test_a_stale_allowlist_entry_fails():"
+    },
+    {
+      "file": "requirements-dev.txt",
+      "contains": "\npandas==3.0.5\n"
+    },
+    {
+      "file": "constraints.txt",
+      "contains": "\npandas==3.0.5\n"
+    },
+    {
+      "file": "tests/test_check_interpreter.py",
+      "contains": "[\"jsonschema\", \"pandas\", \"pyarrow\", \"pytest\", \"pyyaml\"]"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "run: pip install -c constraints.txt jsonschema pandas pyarrow pytest pyyaml"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- run: python3 tools/check_readme_examples.py --strict\n      - run: python3 -m pytest tests/ -q"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- run: python3 tools/check_readme_examples.py --lang js --lang go --lang rust --strict"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "--deselect tests/test_readme_examples.py"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "python3 -m pytest tests/test_readme_figures.py tests/test_readme_examples.py -q > /tmp/figs.txt 2>&1"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7"
+    },
+    {
+      "file": ".github/workflows/scheduled-audits.yml",
+      "contains": "taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "absent": "f7e5d7c961414b23f5b25b2da9294395d08513ad"
+    },
+    {
+      "file": ".github/workflows/scheduled-audits.yml",
+      "absent": "f7e5d7c961414b23f5b25b2da9294395d08513ad"
+    },
+    {
+      "file": "tests/test_ci_supply_chain.py",
+      "contains": "\"taiki-e/install-action\": (\"4fead11d320dd82fe0017341561c0da863a5896b\", \"v2.91.7\"),"
+    },
+    {
+      "file": "README.md",
+      "contains": "| push to `main`, pull requests to `main`, manual dispatch | eight, below |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| push to `main`, pull requests to `main`, manual dispatch | seven, below |"
+    },
+    {
+      "file": "README.md",
+      "contains": "### Defences against README drift"
+    },
+    {
+      "file": "README.md",
+      "absent": "### Two layers against README drift"
+    },
+    {
+      "file": "README.md",
+      "contains": "the README examples (`check_readme_examples.py --strict`), root `pytest`"
+    },
+    {
+      "file": "README.md",
+      "contains": "(`check_readme_examples.py --lang js --lang go --lang rust --strict`); needs `check-wrappers`"
+    },
+    {
+      "file": "README.md",
+      "contains": "`pandas` is pinned there too (3.0.5) and is in `requirements-dev.txt`"
+    },
+    {
+      "file": "README.md",
+      "contains": "--deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py`."
+    },
+    {
+      "file": "README.md",
+      "contains": "the message is `Release v<version>`, a blank line and the whole `CHANGELOG.md` section, never cut"
+    },
+    {
+      "file": "README.md",
+      "contains": "the join's other side, iso10383.parquet, is 204,066 bytes, shared by every table"
+    },
+    {
+      "file": "README.md",
+      "absent": "iso10383.parquet, is 204,065 bytes"
+    },
+    {
+      "file": "README.md",
+      "contains": "$ iso10383 lookup XNYS | head -4\n"
+    },
+    {
+      "file": "README.md",
+      "absent": "$ iso10383 lookup XNYS | head -6\n"
+    },
+    {
+      "file": "README.md",
+      "contains": "and `tests/test_readme_examples.py` runs each block and compares its output with the text here."
+    },
+    {
+      "file": "README.md",
+      "contains": "├── constraints.txt                      # Output-affecting pins (pandas==3.0.5, pyarrow==25.0.1)"
+    },
+    {
+      "file": "README.md",
+      "contains": "│   ├── check_readme_examples.py         # Runs the README's code blocks and compares their output (--lang, --strict)"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### Add or change a README example"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### Name a path in the docs"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### Counts are derived"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "The test suite has eight files at the root"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- `scripts/release.sh` cut the tag message at 4,000 characters (`[:4000]`)."
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- `taiki-e/install-action` v2.87.26 to v2.91.7 (`4fead11`, a lightweight tag)"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- `pandas==3.0.5` joins `requirements-dev.txt` and `constraints.txt`"
     }
   ]
 }

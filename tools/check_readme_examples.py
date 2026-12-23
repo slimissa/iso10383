@@ -171,7 +171,7 @@ PLAN: dict[str, tuple[str, str]] = {
     "bash-4b69febb": ("skip", "placeholder: raw/MIC_YYYYMMDD.csv names a cached raw file"),
     "bash-98019c16": ("skip", "release: release.sh with a <version> placeholder"),
     "bash-313d05ba": ("shell-expect", "registry_release.json's tag and a file hash"),
-    "text-6310b668": ("skip", "a directory overview, not a command or its output"),
+    "text-c46158a7": ("skip", "a directory overview, not a command or its output"),
 }
 
 # Expected stdout for shell-expect blocks. "<version>" is VERSION.

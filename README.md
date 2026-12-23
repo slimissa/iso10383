@@ -11,7 +11,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 [![Registry](https://img.shields.io/badge/registry-1.1.10-orange.svg)](./CHANGELOG.md)
 [![MICs](https://img.shields.io/badge/MICs-2904-blue.svg)](./iso10383.json)
 [![Wrappers](https://img.shields.io/badge/wrappers-4-purple.svg)](./wrappers/)
-[![Tests](https://img.shields.io/badge/tests-560-success.svg)](./tests/)
+[![Tests](https://img.shields.io/badge/tests-561-success.svg)](./tests/)
 
 ---
 
@@ -57,7 +57,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 | **Wrappers** | 4: Python, JavaScript, Rust, Go, each bundling a byte-identical copy of the JSON and passing the same 22-case fixture |
 | **Release gate** | 19 checks in [`scripts/release.sh`](./scripts/release.sh), after an interpreter preflight and a heading-date check |
 | **Manifest claims** | One list per released version plus a `doc-facts` list in [`tools/release_claims.json`](./tools/release_claims.json); the counts are in `registry_release.json` (`counts.claims`) |
-| **Tests** | 560: 442 root and 118 in the wrappers (31 + 29 + 27 + 31) |
+| **Tests** | 561: 443 root and 118 in the wrappers (31 + 29 + 27 + 31) |
 | **Version** | One version number at nine sites (the `VERSION` file; the badge above shows it); the schema is 1.0.0 |
 | **Source** | SWIFT's published `ISO10383_MIC.csv`, snapshot 2026-12-15, `sha256:1a5f43d6...` recorded in `meta.source_hash`. The source of truth is [`iso10383.json`](./iso10383.json), validated against [`schema.json`](./schema.json). |
 | **Around the data** | Five layers ([`docs/LAYERS.md`](./docs/LAYERS.md)); a CLI with nine subcommands; two vendored snapshots (ISO 3166 and Exchange Calendar, each pinned in its `.meta.json`); six CI workflows (one per push, five scheduled); a [`Makefile`](./Makefile) with `package`, `build-wheel`, `test`, `registry-release` and `revendor`; one example, [`examples/orders-5k`](./examples/orders-5k) |
@@ -82,7 +82,7 @@ Each command runs from a clone, prints one line, and is the source of the figure
 | Release-gate checks | `grep -c '^gate ' scripts/release.sh` | `18` |
 | Manifest claims in the file | `python3 -c "import json; d=json.load(open('tools/release_claims.json')); print(sum(len(v) for v in d.values() if isinstance(v, list)))"` | the value of `counts.claims.in_file` in `registry_release.json` |
 | Claims the current gate verifies | `python3 tools/check_release_claims.py "$(cat VERSION)" \| tail -1` | `all N claim(s) verified`, where N is `counts.claims.verified` in `registry_release.json` |
-| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `442 passed` |
+| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `443 passed` |
 | Version, nine sites | `python3 tools/check_version_consistency.py \| tail -1` | `OK: all sites agree on <VERSION>`, where `<VERSION>` is the contents of the `VERSION` file |
 | Layers | `grep -c '^## Layer' docs/LAYERS.md` | `5` |
 | CLI subcommands | `grep -c 'add_parser(' tools/iso10383_cli.py` | `9` |
@@ -687,7 +687,7 @@ Gate 18 (`gen_registry_release.py --check`) therefore compares `snapshot_sha256`
 
 ## 10. Worked example: a venue tree in ten commands
 
-A reproducible session: a shell pass against the CLI and a pandas read of the Parquet, then a runnable example that puts a number on the join argument. Every output below was produced from the committed files at snapshot 2026-12-15 (pandas 3.0.5, pyarrow 25.0.1). Run the first two parts from the repository root; the CLI is written `iso10383` for `python3 tools/iso10383_cli.py`.
+A reproducible session: a shell pass against the CLI and a pandas read of the Parquet, then a runnable example that puts a number on the join argument. Every output below was produced from the committed files at snapshot 2026-12-15 (pandas 3.0.5, pyarrow 25.0.1), and `tests/test_readme_examples.py` runs each block and compares its output with the text here. Run the first two parts from the repository root; the CLI is written `iso10383` for `python3 tools/iso10383_cli.py`.
 
 ### In the shell
 
@@ -946,7 +946,7 @@ The 19 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it r
 | 11 | SQL export drift | `export_sql.py --check` | Same, for the four SQL files |
 | 12 | Parquet export drift | `export_parquet.py --check` | Same, compared byte for byte (hence the `pyarrow==25.0.1` pin) |
 | 13 | Wrapper sync | `sync_wrappers.py --check` | A bundled copy that differs from `iso10383.json`, or a missing one (`--allow-missing` tolerates a missing copy; a stale one still fails) |
-| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 442 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
+| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 443 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
 | 15 | Cross-language | `check_cross_language.sh --strict` | A wrapper suite (Python, JavaScript, Rust or Go) that fails or cannot run; a skipped suite fails under `--strict` |
 | 16 | ISO 3166 snapshot reproduction | `gen_iso3166_snapshot.py --check` | A committed snapshot that differs byte for byte from the one its pinned upstream tag produces |
 | 17 | Exchange Calendar snapshot reproduction | `gen_exchange_calendar_snapshot.py --check` | Same, for the Exchange Calendar snapshot |
@@ -986,27 +986,30 @@ Cross-registry validation has been blocking by default since v1.0.1 (D6, D17): a
 
 [`tools/release_claims.json`](./tools/release_claims.json) holds machine-checkable claims, each of the form `{file, contains}` or `{file, absent}`, in one list per released version plus a `doc-facts` list. `check_release_claims.py <version>` verifies the `doc-facts` set plus that version's set and exits non-zero if any claim is false; the release gate runs it for the version being released. On push, CI (the `validate-json` job, and the refresh's advisory docs check) runs `check_release_claims.py --pending`: the `doc-facts` set plus the set of every version key greater than `VERSION`, if any. A released version's set is a release-time snapshot of its tag and is not checked on later trees, so a change between releases to a fact it pins, such as a re-vendor, does not turn `main` red ([`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md) invariant 6: the claims check is gate-only by design). The counts of each set are in `registry_release.json` (`counts.claims`), not in this prose. The claims exist to stop classes of drift from coming back: a version string or count that disagrees with the tree, a tool name that no longer exists, mojibake, an unclosed code fence, a snapshot that disagrees with its meta, and the stale phrases a past audit removed (for example a wrong dialect label for the generic SQL file). Claims describe state, not intent ([`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md) rule 6c).
 
-### Two layers against README drift
+### Defences against README drift
 
-The README is defended twice, because the two defences catch different failures.
+The README is defended in five ways, because each catches a different failure.
 
 - **Claims pin text.** `tools/release_claims.json` holds `{file, contains}` and `{file, absent}` claims, most of them about this README, `CONTRIBUTING.md` and `docs/`. A claim catches a phrase that disappeared or a stale phrase that came back. It cannot know whether a number is right.
-- **A test pins figures to the data.** `tests/test_readme_figures.py` recomputes the counts, the status split, the hierarchy figures, the LEI and date columns and the test counts from `iso10383.json` and `tests/test_counts.json`, and fails with every mismatch listed at once. It checks 31 strings (`python3 -m pytest tests/test_readme_figures.py -q`). It does not check every number in this file: the per-field null counts, the category counts, the worked-example outputs and the orders-5k output are not in its list, so they were measured by hand for this version and are dated.
+- **A test pins figures to the data.** `tests/test_readme_figures.py` recomputes the counts, the status split, the hierarchy figures, the LEI and date columns and the test counts from `iso10383.json` and `tests/test_counts.json`, and fails with every mismatch listed at once. It checks 31 strings (`python3 -m pytest tests/test_readme_figures.py -q`). It does not check every number in this file: the per-field null counts and the category counts are not in its list, so they were measured by hand for this version and are dated. The worked-example and orders-5k outputs are checked by the examples test.
+- **The examples run.** `tools/check_readme_examples.py` (in pytest, `tests/test_readme_examples.py`) runs every fenced block that can run and compares what it prints with the README: the quickstarts in all four languages, the pandas, pyarrow and SQL blocks, the CLI session, the JSON records against `iso10383.json`, and the orders-5k output, run twice and byte-identical. Each block is named by its language and a hash of its text, and a new block must be run or listed with a reason, so no example goes stale unseen.
+- **Paths exist.** `tests/test_docs_paths.py`: every repository path named in backticks here, in `CONTRIBUTING.md` and in `docs/` (under `tools/`, `tests/`, `scripts/`, `docs/`, `wrappers/`, `.github/`, `examples/` and the other directories the test lists) exists, or is in an allowlist with its reason.
+- **Counts are derived.** `tests/test_prose_counts.py` counts the workflows, the CI jobs, the written and reserved ADRs, the release gates, the wrappers and the flat exports from the tree, and every such count written here, in `CONTRIBUTING.md`, in the ADR index and in `docs/LAYERS.md` must agree.
 
-The release gate runs both (the claims as gate 6, the figure test inside gate 14). The monthly refresh runs the figure test as an advisory step only ([Continuous integration](#14-continuous-integration)).
+The release gate runs them all (the claims as gate 6, the tests inside gate 14). The monthly refresh runs the figure and examples tests as an advisory step only ([Continuous integration](#14-continuous-integration)).
 
 ### Tests
 
 | Suite | Command | Tests |
 |-------|---------|------:|
-| Root (Python) | `python3 -m pytest tests/ -q` | 442 |
+| Root (Python) | `python3 -m pytest tests/ -q` | 443 |
 | Python wrapper | `python3 -m pytest wrappers/python/tests -q` | 31 |
 | JavaScript | `(cd wrappers/javascript && node --test)` | 29 as `node --test` reports them (28 `test()` definitions plus the fixture-anchor module) |
 | Rust | `(cd wrappers/rust && cargo test --locked --quiet)` | 27 |
 | Go | `(cd wrappers/go && go test ./... -count=1)` | 31 |
-| **Total** | | **560** |
+| **Total** | | **561** |
 
-The Tests badge above reads 560, the sum of this table. The root suite is spread over thirty-eight files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (18), `test_checks.py` (29), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (7), `test_self_reference.py` (5), `test_fixture.py` (3), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (12), `test_prepare_release.py` (8), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_release_sh.py` (36), `test_check_interpreter.py` (6), `test_check_changelog_vendors.py` (9), `test_refresh_diff.py` (5), `test_check_refresh_workflow.py` (5), `test_rust_lock.py` (5), `test_no_dependencies.py` (4), `test_audit_escalate.py` (35), `test_scheduled_audits_workflow.py` (4), `test_ci_matrix.py` (5), `test_ci_supply_chain.py` (5), `test_readme_examples.py` (46), `test_docs_paths.py` (19), `test_prose_counts.py` (12), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
+The Tests badge above reads 561, the sum of this table. The root suite is spread over thirty-eight files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (18), `test_checks.py` (29), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (7), `test_self_reference.py` (5), `test_fixture.py` (3), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (12), `test_prepare_release.py` (8), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_release_sh.py` (36), `test_check_interpreter.py` (6), `test_check_changelog_vendors.py` (9), `test_refresh_diff.py` (5), `test_check_refresh_workflow.py` (5), `test_rust_lock.py` (5), `test_no_dependencies.py` (4), `test_audit_escalate.py` (35), `test_scheduled_audits_workflow.py` (4), `test_ci_matrix.py` (5), `test_ci_supply_chain.py` (5), `test_readme_examples.py` (46), `test_docs_paths.py` (19), `test_prose_counts.py` (13), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
 
 ---
 
@@ -1016,7 +1019,7 @@ Six workflows in [`.github/workflows`](./.github/workflows), one per push and fi
 
 | Workflow | Runs on | Jobs | Protects against |
 |----------|---------|------|------------------|
-| **`validate.yml`** | push to `main`, pull requests to `main`, manual dispatch | seven, below | A stale derived file, a failing validator, a drifting wrapper, a snapshot that no longer reproduces, a corrupted text file |
+| **`validate.yml`** | push to `main`, pull requests to `main`, manual dispatch | eight, below | A stale derived file, a failing validator, a drifting wrapper, a snapshot that no longer reproduces, a corrupted text file |
 | **`refresh.yml`** | 00:00 UTC on the 15th of every month, manual dispatch | one: download, parse, diff, regenerate, validate, open a pull request | A registry that silently falls behind SWIFT |
 | **`check-sources.yml`** | 06:00 UTC every Monday, manual dispatch | one: fetch SWIFT's file; on failure open an issue | SWIFT's file moving, vanishing or shrinking between refreshes |
 | **`check-siblings.yml`** | 06:30 UTC every Monday, manual dispatch | one per sibling: `check_iso3166_current.py --strict` and `check_exchange_calendar_current.py --strict` against the sibling's latest release tag; on failure open or comment on a `Sibling drift: <sibling>` issue | A sibling that adds or removes a code or MIC, changes its file format or becomes unreachable, left unnoticed until the next push or release |
@@ -1031,16 +1034,16 @@ CI runs eight jobs on every push and pull request:
 
 | Job | What runs | What it guards |
 |-----|-----------|----------------|
-| `validate-json` | `validate.py`, version consistency, registry and snapshot freshness, pending release claims (`--pending`: `doc-facts` and any version above `VERSION`), both `check_*_current.py --strict`, root `pytest` | The data, the version sites, the documentation claims |
+| `validate-json` | `validate.py`, version consistency, registry and snapshot freshness, pending release claims (`--pending`: `doc-facts` and any version above `VERSION`), both `check_*_current.py --strict`, the README examples (`check_readme_examples.py --strict`), root `pytest` | The data, the version sites, the documentation claims, the README examples |
 | `check-exports` | `export_csv.py`, `export_sql.py`, `export_parquet.py`, `sync_wrappers.py`, all with `--check` | A derived or bundled file that is stale |
 | `check-cli` | `iso10383_cli.py check`, `tests/test_cli.py` | The CLI against the data |
 | `check-wrappers` | Matrix of eight: each wrapper on its declared minimum and on the current version, Python 3.9 and 3.15, Node 18 and 26, Go 1.21 and 1.27, Rust 1.71 and stable; clippy on stable | Each wrapper's own suite on every version it promises, and on today's (ADR 0016) |
-| `check-cross-language` | `check_cross_language.sh --strict` on Python 3.15, Node 26, Go 1.27 and stable Rust; needs `check-wrappers` | A skipped or failing suite |
+| `check-cross-language` | `check_cross_language.sh --strict` on Python 3.15, Node 26, Go 1.27 and stable Rust, then the README's JavaScript, Go and Rust quickstarts (`check_readme_examples.py --lang js --lang go --lang rust --strict`); needs `check-wrappers` | A skipped or failing suite; a quickstart that no longer runs or prints what the README says |
 | `check-snapshots` | `gen_iso3166_snapshot.py --check`, `gen_exchange_calendar_snapshot.py --check`; needs `check-wrappers` | A vendored snapshot that no longer reproduces from its pinned tag |
 | `check-mojibake` | `check_mojibake.py` | Encoding corruption and unclosed fences in any text file |
 | `audit` | Matrix of three: `cargo audit` on the committed `wrappers/rust/Cargo.lock`; `govulncheck ./...` and `go vet ./...` in `wrappers/go`; `pip-audit -r requirements-dev.txt --strict` | A dependency, a development tool or the Go standard library with a known vulnerability (ADR 0016); the Rust wrapper entry of `check-wrappers` also runs `cargo clippy --all-targets --locked -- -D warnings` |
 
-Every job that installs `pyarrow` installs with `-c constraints.txt`. [ADR 0006](./docs/decisions/0006-ci-toolchain-parity.md) records why the local gate and CI run the same toolchain.
+Every job that installs `pyarrow` installs with `-c constraints.txt`. `pandas` is pinned there too (3.0.5) and is in `requirements-dev.txt`: the README examples print pandas output, and it is compared exactly. [ADR 0006](./docs/decisions/0006-ci-toolchain-parity.md) records why the local gate and CI run the same toolchain.
 
 ### Refreshing the data
 
@@ -1050,9 +1053,9 @@ SWIFT publishes the MIC file on the **second Monday of each month**; modificatio
 
 [`refresh.yml`](./.github/workflows/refresh.yml) runs at 00:00 UTC on the 15th and on manual dispatch. It downloads the current file to `raw/MIC_new.csv`, copies the old registry aside, parses the new file into `iso10383.json` (`--version` from `VERSION`, `--snapshot-date` today), diffs old against new with `refresh_diff.py`, regenerates the exports and bundles, validates, runs an advisory docs check, and opens a pull request with `peter-evans/create-pull-request@v6`. Nothing merges on its own.
 
-- **The Validate step deselects the figure test.** A refresh always changes the counts, so the step runs `validate.py`, `check_version_consistency.py` and `pytest tests/` with `--deselect tests/test_readme_figures.py::test_readme_figures_match_data`.
-- **The docs check is advisory.** The next step runs the figure test and the claims check, prints their tails and exits 0 whatever they report. Only the figure test's result feeds the pull request.
-- **The pull request is a draft in two cases:** `refresh_diff.py` exits 1 (`REMOVED > 0`), or the figure test fails. In the second case the body carries a warning that the README figures are stale and must be fixed before a release. A human converts a draft to ready after reading the removed MICs in the workflow log and correcting the figures.
+- **The Validate step deselects the figure test and the examples test.** A refresh always changes the counts, and the README examples print counts too, so the step runs `validate.py`, `check_version_consistency.py` and `pytest tests/` with `--deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py`.
+- **The docs check is advisory.** The next step runs the figure test, the examples test and the claims check, prints their tails and exits 0 whatever they report. Only the two tests' result feeds the pull request.
+- **The pull request is a draft in two cases:** `refresh_diff.py` exits 1 (`REMOVED > 0`), or the figure test or the examples test fails. In the second case the body carries a warning that the README figures or examples are stale and must be fixed before a release. A human converts a draft to ready after reading the removed MICs in the workflow log and correcting the figures.
 - **Repository setting.** `create-pull-request` with the default token needs "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General. This tree cannot show whether it is enabled; it is a setting of the GitHub repository, not a file.
 
 A draft pull request whose CI is green is therefore expected: the figure test is deselected in the refresh run and enforced later, at the release gate. The history of the `REMOVED > 0` guard, including the 2026-10-10 defect fix, is in [ADR 0003](./docs/decisions/0003-monthly-refresh.md) and [ADR 0011](./docs/decisions/0011-reprocessing.md). The registry is a monthly batch, not a stream.
@@ -1128,7 +1131,7 @@ The script conforms to [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md), t
    19. `python3 tools/check_changelog_vendors.py --version "$VERSION"`
 
 6. **Commit and push** (`Release v<version>`), then **poll the push runs of `validate.yml` for the release SHA** (`gh run list --workflow validate.yml --event push`, filtered again on `headSha`, `event` and `workflowName`, so a scheduled workflow on the same commit cannot decide the tag) every 15 seconds for up to 600 seconds. It continues only when every run has completed with success; a failure or a timeout exits 1 before the tag exists.
-7. **Tag** only on green: the message is the `CHANGELOG.md` section (first line `Release v<version>`), checked for a header, a body and placeholders, then `git tag -a -F ... --cleanup=verbatim`. The recorded message is read back with `git for-each-ref` and compared with the file; on a mismatch the local tag is deleted and nothing is pushed. Then `git push origin "v<version>"`.
+7. **Tag** only on green: the message is `Release v<version>`, a blank line and the whole `CHANGELOG.md` section, never cut, checked for a header, a body and placeholders, and compared byte for byte with the section read again from `CHANGELOG.md` (a dry run prints it in full), then `git tag -a -F ... --cleanup=verbatim`. The recorded message is read back with `git for-each-ref` and compared with the file; on a mismatch the local tag is deleted and nothing is pushed. Then `git push origin "v<version>"`.
 8. **Verification document.** Writes `docs/v<version>-verification.md` with the commit SHA, the tag object SHA, and the exit code of every gate from `GATE_LOG`, so a gate added to the script cannot be missing from the document, and `docs/v<version>-verification.md.sha256` in `sha256sum` format (`sha256sum -c docs/v<version>-verification.md.sha256` from the repository root). Both are staged by name in one commit. A dry run ends with `Dry run complete: nothing released.`, never `Released`.
 
 Tags are immutable ([ADR 0005](./docs/decisions/0005-tag-discipline.md)). A verification document exists per release: [`v1.0.0`](./docs/v1.0.0-verification.md), [`v1.0.1`](./docs/v1.0.1-verification.md), [`v1.0.2`](./docs/v1.0.2-verification.md), [`v1.0.3`](./docs/v1.0.3-verification.md), [`v1.0.4`](./docs/v1.0.4-verification.md), [`v1.0.5`](./docs/v1.0.5-verification.md), [`v1.1.0`](./docs/v1.1.0-verification.md), [`v1.1.1`](./docs/v1.1.1-verification.md), [`v1.1.2`](./docs/v1.1.2-verification.md), [`v1.1.3`](./docs/v1.1.3-verification.md), [`v1.1.4`](./docs/v1.1.4-verification.md), [`v1.1.5`](./docs/v1.1.5-verification.md), [`v1.1.6`](./docs/v1.1.6-verification.md). The gate's `pyarrow` and toolchain requirements are the ones in [Flat exports](#comparison-semantics-and-the-build-pin).
@@ -1202,8 +1205,8 @@ iso10383/
 ├── SECURITY.md                          # How to report a vulnerability; the two data-integrity mechanisms
 ├── CONTRIBUTING.md                      # The four rules, source discipline, change workflows
 ├── LICENSE                              # Apache 2.0
-├── constraints.txt                      # Output-affecting pins (pyarrow==25.0.1)
-├── requirements-dev.txt                 # jsonschema, pyarrow, pytest, pyyaml; applies constraints.txt
+├── constraints.txt                      # Output-affecting pins (pandas==3.0.5, pyarrow==25.0.1)
+├── requirements-dev.txt                 # jsonschema, pandas, pyarrow, pytest, pyyaml; applies constraints.txt
 ├── .gitattributes                       # LF endings for text exports; parquet is binary
 ├── .gitignore                           # raw/, caches, .venv, rust target and lockfile
 ├── Makefile                             # package, build-wheel, test, registry-release, revendor
@@ -1248,6 +1251,7 @@ iso10383/
 │   ├── audit_escalate.py                # Scheduled audits: upsert, close or leave one issue per tool (ADR 0016)
 │   ├── release_claims.json              # {file, contains|absent} claims, one list per release plus doc-facts
 │   ├── check_mojibake.py                # Encoding corruption and unclosed fences
+│   ├── check_readme_examples.py         # Runs the README's code blocks and compares their output (--lang, --strict)
 │   ├── check_iso3166_current.py         # Snapshot vs ISO 3166 at its latest release tag (--strict)
 │   ├── check_exchange_calendar_current.py  # Snapshot vs Exchange Calendar at its latest release tag (--strict)
 │   ├── sibling_tags.py                  # Latest vX.Y.Z tag of a sibling (git ls-remote), shared by the drift checks
@@ -1299,6 +1303,9 @@ iso10383/
 │   ├── test_release_sh.py               # release.sh run in bash: CI-poll filter, heading date, TOOL ERROR, preflight, doc hash, closing line
 │   ├── test_revendor.py                 # revendor.py offline: every field, --check writes nothing, cadence, make target
 │   ├── test_readme_figures.py           # Figures the README states against iso10383.json and test_counts.json
+│   ├── test_readme_examples.py          # The README's code blocks run and print what the README says
+│   ├── test_docs_paths.py               # Backticked paths in the docs exist, or are allowlisted with a reason
+│   ├── test_prose_counts.py             # Counts of workflows, jobs, ADRs, gates, wrappers, exports derived from the tree
 │   ├── test_scripts.py                  # release.sh and verification-doc properties
 │   ├── test_self_reference.py           # Operating self-reference, chain termination
 │   ├── test_sibling_tags.py             # Drift checks read the latest release tag; tag parsing; format changes fail clearly
