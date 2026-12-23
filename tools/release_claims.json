@@ -508,7 +508,7 @@
     },
     {
       "file": ".github/workflows/refresh.yml",
-      "contains": "pip install -c constraints.txt jsonschema pyarrow pytest"
+      "contains": "pip install -c constraints.txt jsonschema pandas pyarrow pytest"
     },
     {
       "file": "README.md",
@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-483"
+      "contains": "tests-529"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 365 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 411 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **483** |"
+      "contains": "| **Total** | | **529** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 483, the sum of this table"
+      "contains": "The Tests badge above reads 529, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "365 tests"
+      "contains": "411 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "483 across all five"
+      "contains": "529 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-five files in `tests/`"
+      "contains": "thirty-six files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 483: 365 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 529: 411 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`365 passed`"
+      "contains": "`411 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 365 root tests"
+      "contains": "Any of the 411 root tests"
     },
     {
       "file": "README.md",
@@ -2056,6 +2056,50 @@
     {
       "file": "README.md",
       "absent": "Any of the 358 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-483"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 365 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **483** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 483, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "365 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "483 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 483: 365 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`365 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 365 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-five files in `tests/`"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "absent": "pip install -c constraints.txt jsonschema pyarrow pytest"
     }
   ],
   "1.1.2": [

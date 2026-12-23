@@ -14,7 +14,7 @@ import check_interpreter as ci  # noqa: E402
 
 def test_requirement_names_come_from_requirements_dev():
     names = ci.requirement_names((ROOT / "requirements-dev.txt").read_text(encoding="utf-8"))
-    assert names == ["jsonschema", "pyarrow", "pytest", "pyyaml"]
+    assert names == ["jsonschema", "pandas", "pyarrow", "pytest", "pyyaml"]
 
 
 def test_requirement_names_skip_options_comments_and_markers():

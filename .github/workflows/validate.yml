@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-      - run: pip install -c constraints.txt jsonschema pyarrow pytest pyyaml
+      - run: pip install -c constraints.txt jsonschema pandas pyarrow pytest pyyaml
       - run: python3 tools/validate.py
       - run: python3 tools/check_version_consistency.py
       - run: python3 tools/check_registry_freshness.py
@@ -23,6 +23,7 @@ jobs:
       - run: python3 tools/check_release_claims.py --pending
       - run: python3 tools/check_iso3166_current.py --strict
       - run: python3 tools/check_exchange_calendar_current.py --strict
+      - run: python3 tools/check_readme_examples.py --strict
       - run: python3 -m pytest tests/ -q
 
   check-exports:
@@ -131,6 +132,7 @@ jobs:
           toolchain: stable
       - run: pip install -e wrappers/python pytest
       - run: bash tools/check_cross_language.sh --strict
+      - run: python3 tools/check_readme_examples.py --lang js --lang go --lang rust --strict
     
   check-snapshots:
     needs: check-wrappers

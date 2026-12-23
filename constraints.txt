@@ -3,4 +3,7 @@
 # a committed artifact install with -c constraints.txt; jobs that don't
 # touch output bytes don't need this file.
 
+# pandas formats the output the README examples print, which
+# tests/test_readme_examples.py compares with the README text.
+pandas==3.0.5
 pyarrow==25.0.1
