@@ -1755,7 +1755,7 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "| 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | none |"
+      "contains": "| 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | Amendments: 2026-12-23 (the toolchain pin and the Go patch release); 2026-12-23 (the v1.2.0 plans move to v1.3.0) |"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -2800,7 +2800,7 @@
       "contains": "def test_vendored_from_names_the_file_upstream_sha256_hashes(tree):"
     }
   ],
-  "1.1.11": [
+  "1.2.0": [
     {
       "file": "scripts/release.sh",
       "contains": "RUNS=$(gh run list --workflow validate.yml --event push --limit 30"
@@ -3098,7 +3098,7 @@
     },
     {
       "file": "README.md",
-      "contains": "Python 3.9, Node 18 and Go 1.21 are past their end of life; whether to raise them is open for v1.2.0."
+      "contains": "Python 3.9, Node 18 and Go 1.21 are past their end of life; whether to raise them is open for v1.3.0."
     },
     {
       "file": ".github/workflows/validate.yml",
@@ -3560,7 +3560,7 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "| 0017 | [What do the dates mean, and what does \"valid on date D\" answer?](./0017-dates-and-point-in-time.md) | Accepted | none |"
+      "contains": "| 0017 | [What do the dates mean, and what does \"valid on date D\" answer?](./0017-dates-and-point-in-time.md) | Accepted | Amendment 2026-12-23: `valid_on` targets v1.3.0 |"
     },
     {
       "file": "README.md",
@@ -3572,7 +3572,7 @@
     },
     {
       "file": "README.md",
-      "contains": "a `valid_on` function is planned for v1.2.0 (ADR 0017)."
+      "contains": "a `valid_on` function is planned for v1.3.0 (ADR 0017)."
     },
     {
       "file": "README.md",
@@ -3585,6 +3585,22 @@
     {
       "file": "CHANGELOG.md",
       "contains": "- ADR 0017, what the dates mean and what \"valid on date D\" answers."
+    },
+    {
+      "file": "docs/decisions/0016-dependency-audits-and-lock.md",
+      "contains": "## Amendment (2026-12-23) — the v1.2.0 plans move to v1.3.0"
+    },
+    {
+      "file": "docs/decisions/0017-dates-and-point-in-time.md",
+      "contains": "## Amendment (2026-12-23) — `valid_on` targets v1.3.0"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- **This release is 1.2.0, not 1.1.11.**"
+    },
+    {
+      "file": "README.md",
+      "absent": "planned for v1.2.0 (ADR 0017)"
     }
   ]
 }

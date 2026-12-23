@@ -244,6 +244,10 @@ Any of:
 
 ---
 
+## Amendment (2026-12-23) — `valid_on` targets v1.3.0
+
+The release that follows v1.1.10 is versioned **1.2.0**, under the versioning policy in README §Versioning and CONTRIBUTING (new MICs and new tooling are a minor release). This ADR itself ships in 1.2.0. The function it decides on (decision 5, "Scope chosen for v1.2.0", and every later mention of v1.2.0 as the release that implements `valid_on`) now targets **v1.3.0**. The definition, the boundaries and the contract are unchanged.
+
 ## References
 
 - SWIFT, ISO 10383 MIC Release 2.0 Factsheet (v2), field descriptions:

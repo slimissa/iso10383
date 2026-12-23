@@ -245,6 +245,10 @@ Two facts from the first CI run on 2026-12-22 (`validate` run 51195694850) chang
   2026-12-23, and every step that uses it sets `toolchain:` (`stable`, or the matrix version). A test
   checks both.
 
+## Amendment (2026-12-23) — the v1.2.0 plans move to v1.3.0
+
+The release that follows v1.1.10 is versioned **1.2.0**, under the versioning policy in README §Versioning and CONTRIBUTING (new MICs and new tooling are a minor release). Raising the declared minimum versions, which this ADR assigns to v1.2.0 under "Not decided here" and "Reopening triggers", now targets **v1.3.0**. Nothing else in this ADR changes.
+
 ## References
 
 - ISO 3166's return report of 2026-12-15, findings H1 and M1

@@ -22,8 +22,8 @@ written yet. Start here to find which one answers a question.
 | 0013 | [What do the sibling drift checks compare against, and how is a sibling re-vendored?](./0013-sibling-drift-against-tags.md) | Accepted | none |
 | 0014 | SWIFT terms (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |
 | 0015 | LEI in scope (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |
-| 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | none |
-| 0017 | [What do the dates mean, and what does "valid on date D" answer?](./0017-dates-and-point-in-time.md) | Accepted | none |
+| 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | Amendments: 2026-12-23 (the toolchain pin and the Go patch release); 2026-12-23 (the v1.2.0 plans move to v1.3.0) |
+| 0017 | [What do the dates mean, and what does "valid on date D" answer?](./0017-dates-and-point-in-time.md) | Accepted | Amendment 2026-12-23: `valid_on` targets v1.3.0 |
 
 The Status column copies each ADR's own `**Status:**` header; a reserved
 number has no file, and its row says so. No ADR is
