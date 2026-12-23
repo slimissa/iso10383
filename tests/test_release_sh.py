@@ -351,3 +351,124 @@ def test_version_sites_bump_the_rust_lock_entry(tmp_path):
     original = (ROOT / "wrappers/rust/Cargo.lock").read_text(encoding="utf-8")
     assert len(lock.splitlines()) == len(original.splitlines())
     assert "wrappers/rust/Cargo.lock" in RELEASE_SH.split("RELEASE_PATHS=(", 1)[1].split("\n)", 1)[0]
+
+
+# --- The tag message is the whole CHANGELOG section (G1) -------------------
+
+def _tag_block():
+    """release.sh from `step "Tag v$VERSION"` up to the tag push."""
+    block = RELEASE_SH.split('step "Tag v$VERSION"\n', 1)[1]
+    return block.split('run git push origin "v$VERSION"\n', 1)[0]
+
+
+def _tag_repo(tmp_path, section):
+    """A one-commit repository whose CHANGELOG has a [9.9.9] section."""
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+               GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+    (tmp_path / "CHANGELOG.md").write_text(
+        "# Changelog\n\n## [Unreleased]\n\n## [9.9.9] - 2026-01-01\n\n"
+        + section + "\n\n## [9.9.8] - 2025-12-01\n\n### Added\n- older\n",
+        encoding="utf-8", newline="")
+    for cmd in (["git", "init", "-q", "-b", "main"], ["git", "add", "CHANGELOG.md"],
+                ["git", "commit", "-q", "-m", "c"]):
+        subprocess.run(cmd, cwd=tmp_path, env=env, check=True)
+    return env
+
+
+def _run_function():
+    """release.sh's run(): echo under --dry-run, execute otherwise."""
+    m = re.search(r"^run\(\)\s+\{\n.*?^\}\n", RELEASE_SH, re.S | re.M)
+    assert m, "run() not found in release.sh"
+    return m.group(0)
+
+
+def _run_tag_block(tmp_path, env, block=None, dry_run=""):
+    script = (f'VERSION=9.9.9\nDRY_RUN="{dry_run}"\n'
+              + 'step() { echo "=== $* ==="; }\n' + _run_function()
+              + (block if block is not None else _tag_block()) + "echo after\n")
+    return run_bash(script, cwd=tmp_path, env=env)
+
+
+def _recorded(tmp_path, env):
+    r = subprocess.run(["git", "for-each-ref", "--format=%(contents)", "refs/tags/v9.9.9"],
+                       cwd=tmp_path, env=env, capture_output=True, check=True)
+    return r.stdout.decode("utf-8")
+
+
+def _long_section():
+    """Over 10,000 characters, with headings, non-ASCII text and '#' lines."""
+    items = "".join(f"- item {i:03d}: ISO 10383 MIC é ü, `tools/x_{i}.py`.\n" for i in range(250))
+    return ("### Added\n" + items + "\n### Changed\n- # not a comment, kept\n"
+            "\n### Corrected\n- last line of the section")
+
+
+# The tag code before G1 cut the section at 4,000 characters.
+OLD_PRINT = 'print((m.group(1).strip() if m else "")[:4000])\n'
+NEW_PRINT = 'print(m.group(1).strip() if m else "")\n'
+
+
+def test_release_sh_no_longer_cuts_the_tag_message():
+    assert "[:4000]" not in RELEASE_SH
+    assert RELEASE_SH.count(NEW_PRINT) == 1
+
+
+def test_tag_message_is_the_whole_section_over_10000_characters(tmp_path):
+    section = _long_section()
+    assert len(section) > 10_000
+    env = _tag_repo(tmp_path, section)
+    r = _run_tag_block(tmp_path, env)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.rstrip().endswith("after")
+    recorded = _recorded(tmp_path, env)
+    assert recorded == f"Release v9.9.9\n\n{section}\n\n"  # for-each-ref adds one newline
+    assert recorded.rstrip("\n").splitlines()[-1] == "- last line of the section"
+
+
+def test_tag_message_keeps_heading_lines_in_the_git_read_back(tmp_path):
+    section = "### Added\n- a\n\n### Fixed\n- b\n\n### Corrected\n- c"
+    env = _tag_repo(tmp_path, section)
+    r = _run_tag_block(tmp_path, env)
+    assert r.returncode == 0, r.stderr
+    recorded = _recorded(tmp_path, env).splitlines()
+    assert [l for l in recorded if l.startswith("### ")] == ["### Added", "### Fixed", "### Corrected"]
+
+
+def test_old_tag_code_truncates_the_long_section(tmp_path):
+    """The pre-G1 code without the new check: the tag loses everything past 4,000."""
+    section = _long_section()
+    env = _tag_repo(tmp_path, section)
+    block = _tag_block().replace(NEW_PRINT, OLD_PRINT)
+    check = block.index('if ! python3 - "$VERSION" "$TAG_MSG_FILE"')
+    block = block[:check] + block[block.index('run git tag -a "v$VERSION"'):]
+    r = _run_tag_block(tmp_path, env, block)
+    assert r.returncode == 0, r.stderr  # the old read-back compares the file, so it passed
+    body = _recorded(tmp_path, env).split("\n\n", 1)[1]
+    assert len(body.rstrip("\n")) == 4000
+    assert body.rstrip("\n") != section
+
+
+def test_the_byte_check_refuses_the_old_code_before_tagging(tmp_path):
+    section = _long_section()
+    env = _tag_repo(tmp_path, section)
+    r = _run_tag_block(tmp_path, env, _tag_block().replace(NEW_PRINT, OLD_PRINT))
+    assert r.returncode == 1
+    assert "after" not in r.stdout
+    assert "FAIL: the tag message body is not the CHANGELOG.md [9.9.9] section byte for byte" in r.stderr
+    assert _recorded(tmp_path, env) == ""  # no tag was created
+
+
+def test_byte_check_runs_before_the_tag_and_after_the_message_is_written():
+    block = _tag_block()
+    assert (block.index('> "$TAG_MSG_FILE"') < block.index('if ! python3 - "$VERSION" "$TAG_MSG_FILE"')
+            < block.index('run git tag -a "v$VERSION"') < block.index("RECORDED="))
+
+
+def test_dry_run_prints_the_whole_tag_message(tmp_path):
+    section = _long_section()
+    env = _tag_repo(tmp_path, section)
+    r = _run_tag_block(tmp_path, env, dry_run="--dry-run")
+    assert r.returncode == 0, r.stderr
+    printed = [l[6:] for l in r.stdout.splitlines() if l.startswith("    | ")]
+    assert "\n".join(printed) == f"Release v9.9.9\n\n{section}"
+    assert _recorded(tmp_path, env) == ""

@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-476"
+      "contains": "tests-483"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 358 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 365 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **476** |"
+      "contains": "| **Total** | | **483** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 476, the sum of this table"
+      "contains": "The Tests badge above reads 483, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "358 tests"
+      "contains": "365 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "476 across all five"
+      "contains": "483 across all five"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 476: 358 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 483: 365 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`358 passed`"
+      "contains": "`365 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 358 root tests"
+      "contains": "Any of the 365 root tests"
     },
     {
       "file": "README.md",
@@ -2004,6 +2004,58 @@
     {
       "file": "README.md",
       "absent": "thirty-four files in `tests/`"
+    },
+    {
+      "file": "scripts/release.sh",
+      "absent": "[:4000]"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`git for-each-ref --format='%(contents)' refs/tags/v1.1.10` prints 4,019 characters"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "`git cat-file tag v1.1.10` prints 4,149 bytes, the tag object's header lines included"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- The annotated tag messages of v1.0.0–v1.0.4 lack every `###`\n  heading line: git's default message cleanup removed them before\n  `--cleanup=verbatim` (`8abd5bc`, 2026-10-17, in v1.0.5)."
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-476"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 358 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **476** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 476, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "358 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "476 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 476: 358 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`358 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 358 root tests"
     }
   ],
   "1.1.2": [

@@ -77,6 +77,7 @@ must match `VERSION`. CI enforces this with
 
 ### Corrected
 - The [1.1.8] entry says "README, CONTRIBUTING and the number-pinning claims updated to these figures". No figure changed in v1.1.8 (its counts equal v1.1.7's): the README diff from v1.1.7 to v1.1.8 is the version badge only, CONTRIBUTING is unchanged, and the only claims added are the `"1.1.8"` release list. The entry also omits the ISO 3166 re-vendor from 1.12.5 to 1.12.7 (commit `ee843f2`).
+- The annotated tag `v1.1.10` holds only the first 4,000 characters of this section, which had 5,061 when it was tagged: `scripts/release.sh` cut the tag message at 4,000 characters (`[:4000]`). `git for-each-ref --format='%(contents)' refs/tags/v1.1.10` prints 4,019 characters (the line `Release v1.1.10`, a blank line, the 4,000 characters and two newlines, one of them added by `for-each-ref`); `git cat-file tag v1.1.10` prints 4,149 bytes, the tag object's header lines included. This section is the full text; the tag is not moved.
 
 ## [1.1.9] - 2026-11-24
 
@@ -427,6 +428,13 @@ must match `VERSION`. CI enforces this with
 
 - None. Registry data, schema, CLI, and wrapper APIs unchanged
   from v1.0.3.
+
+### Corrected
+
+- The annotated tag messages of v1.0.0–v1.0.4 lack every `###`
+  heading line: git's default message cleanup removed them before
+  `--cleanup=verbatim` (`8abd5bc`, 2026-10-17, in v1.0.5). The
+  CHANGELOG sections are the full text; no tag is moved.
   
 ## [1.0.3] - 2026-09-28
 

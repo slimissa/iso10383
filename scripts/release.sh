@@ -546,7 +546,7 @@ TAG_MSG="$(python3 - <<PY
 import re
 text = open("CHANGELOG.md", encoding="utf-8").read()
 m = re.search(r"## \[$VERSION\][^\n]*\n(.*?)(?=\n## |\Z)", text, re.S)
-print((m.group(1).strip() if m else "")[:4000])
+print(m.group(1).strip() if m else "")
 PY
 )"
 [[ -n "$TAG_MSG" ]] || {
@@ -564,6 +564,36 @@ printf 'Release v%s\n\n%s\n' "$VERSION" "$TAG_MSG" > "$TAG_MSG_FILE"
 if grep -qE '\[(TODO|TBD|PASTE|N|M|K|J)\]' "$TAG_MSG_FILE"; then
     echo "FAIL: tag message contains a placeholder" >&2
     exit 1
+fi
+# The body after "Release vX.Y.Z" and the blank line must be the
+# CHANGELOG section byte for byte (the section as written, without
+# surrounding blank lines, then one newline). The section is read again
+# here, independently of the code above, so a cut or a rewrite fails.
+if ! python3 - "$VERSION" "$TAG_MSG_FILE" <<'PY'
+import re
+import sys
+
+version, msg_path = sys.argv[1], sys.argv[2]
+with open("CHANGELOG.md", encoding="utf-8", newline="") as f:
+    text = f.read()
+m = re.search(r"## \[" + re.escape(version) + r"\][^\n]*\n(.*?)(?=\n## |\Z)", text, re.S)
+section = (m.group(1).strip() if m else "").encode("utf-8")
+with open(msg_path, "rb") as f:
+    msg = f.read()
+header = ("Release v%s\n\n" % version).encode("utf-8")
+body = msg[len(header):] if msg.startswith(header) else b""
+if body != section + b"\n":
+    sys.exit("FAIL: the tag message body is not the CHANGELOG.md [%s] section "
+             "byte for byte (body %d bytes, section %d bytes)"
+             % (version, len(body), len(section) + 1))
+PY
+then
+    rm -f "$TAG_MSG_FILE"
+    exit 1
+fi
+if [[ "$DRY_RUN" == "--dry-run" ]]; then
+    echo "[dry-run] tag message ($(wc -c < "$TAG_MSG_FILE") bytes), in full:"
+    sed 's/^/    | /' "$TAG_MSG_FILE"
 fi
 run git tag -a "v$VERSION" -F "$TAG_MSG_FILE" --cleanup=verbatim
 
