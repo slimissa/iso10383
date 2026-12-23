@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-529"
+      "contains": "tests-548"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 411 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 430 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **529** |"
+      "contains": "| **Total** | | **548** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 529, the sum of this table"
+      "contains": "The Tests badge above reads 548, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "411 tests"
+      "contains": "430 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "529 across all five"
+      "contains": "548 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-six files in `tests/`"
+      "contains": "thirty-seven files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 529: 411 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 548: 430 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`411 passed`"
+      "contains": "`430 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 411 root tests"
+      "contains": "Any of the 430 root tests"
     },
     {
       "file": "README.md",
@@ -2100,6 +2100,46 @@
     {
       "file": ".github/workflows/refresh.yml",
       "absent": "pip install -c constraints.txt jsonschema pyarrow pytest"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-529"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 411 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **529** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 529, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "411 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "529 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 529: 411 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`411 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 411 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-six files in `tests/`"
     }
   ],
   "1.1.2": [
