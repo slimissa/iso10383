@@ -1,8 +1,8 @@
 -- ISO 10383 MIC registry export
 -- dialect: generic
 -- version: 1.1.10
--- updated: 2026-12-15
--- source_snapshot: 2026-12-15
+-- updated: 2026-12-23
+-- source_snapshot: 2026-12-23
 -- source_hash: sha256:1a5f43d602ffc0b5c8bdced4e83f0e8d5445a4c0b118300a50f2ab3030a4682c
 
 -- market_categories lookup
