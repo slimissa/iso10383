@@ -9,8 +9,9 @@ name: check-refresh
 # "Refresh did not run: YYYY-MM", or comments on it when it is already open,
 # with the dispatch command in the body (the issue pattern of
 # check-sources.yml). Dispatched by hand before the 15th, it checks the
-# previous month. It is not a per-push workflow: it does not run on push and
-# is not part of the release poll.
+# previous month. The decision is tools/check_refresh.py's; this file only
+# makes the gh calls. It is not a per-push workflow: it does not run on push
+# and is not part of the release poll.
 
 on:
   schedule:
@@ -26,44 +27,33 @@ jobs:
   check-refresh:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The month, the window and the decision are tools/check_refresh.py's,
+      # tested in tests/test_check_refresh.py; this step only lists the runs.
       - name: Look for a successful refresh since the 15th
         id: look
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$(date -u +%d)" -ge 15 ]; then
-            month="$(date -u +%Y-%m)"
-          else
-            month="$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m)"
-          fi
-          since="$month-15"
-          count=$(gh run list --workflow refresh.yml --created ">=$since" --status success \
-            --limit 50 --json databaseId --jq 'length')
-          echo "successful refresh.yml runs created since $since 00:00 UTC: $count"
-          echo "month=$month" >> "$GITHUB_OUTPUT"
-          echo "since=$since" >> "$GITHUB_OUTPUT"
-          echo "count=$count" >> "$GITHUB_OUTPUT"
+          since="$(python3 tools/check_refresh.py since)"
+          gh run list --workflow refresh.yml --created ">=$since" --limit 50 \
+            --json databaseId,createdAt,conclusion,status > "$RUNNER_TEMP/runs.json"
+          python3 tools/check_refresh.py decide --runs "$RUNNER_TEMP/runs.json" \
+            --repo "$GH_REPO" --run-url "$RUN_URL" --body-out "$RUNNER_TEMP/body.md" >> "$GITHUB_OUTPUT"
 
       - name: Open an issue
-        if: steps.look.outputs.count == '0'
+        if: steps.look.outputs.decision == 'missed'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          MONTH: ${{ steps.look.outputs.month }}
-          SINCE: ${{ steps.look.outputs.since }}
+          TITLE: ${{ steps.look.outputs.title }}
         run: |
-          title="Refresh did not run: $MONTH"
-          {
-            printf '%s\n\n' "No successful refresh.yml run was created since $SINCE 00:00 UTC. The scheduled run (cron \"0 0 15 * *\") did not start, or it failed."
-            printf '%s\n\n' "Dispatch the refresh by hand:"
-            printf '%s\n' '```' "gh workflow run refresh.yml --repo $GH_REPO" '```' ''
-            printf '%s\n' "Run: $RUN_URL"
-          } > "$RUNNER_TEMP/body.md"
-          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
             gh issue comment "$number" --body-file "$RUNNER_TEMP/body.md"
           else
-            gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
           fi

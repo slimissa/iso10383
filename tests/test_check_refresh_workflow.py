@@ -43,18 +43,30 @@ def test_permissions_are_exactly_actions_read_contents_read_issues_write():
 def test_looks_for_a_successful_refresh_run_since_the_15th():
     (look,) = [s for s in _steps() if s.get("id") == "look"]
     run = look["run"]
-    assert 'gh run list --workflow refresh.yml --created ">=$since" --status success' in run
-    assert 'since="$month-15"' in run
+    # The month and the window come from the tool; the step only lists runs.
+    assert 'since="$(python3 tools/check_refresh.py since)"' in run
+    assert 'gh run list --workflow refresh.yml --created ">=$since" --limit 50' in run
+    assert "--json databaseId,createdAt,conclusion,status" in run
+    assert 'python3 tools/check_refresh.py decide --runs "$RUNNER_TEMP/runs.json"' in run
+    assert '>> "$GITHUB_OUTPUT"' in run and "RUN_URL" in look["env"]
+    assert (ROOT / "tools" / "check_refresh.py").is_file()
     assert (ROOT / ".github" / "workflows" / "refresh.yml").is_file()
+
+
+def test_checks_out_the_repository_before_running_the_tool():
+    steps = _steps()
+    assert steps[0]["uses"].startswith("actions/checkout@")
+    assert [s.get("id") for s in steps].index("look") > 0
 
 
 def test_opens_or_comments_on_one_issue_per_month_with_the_dispatch_command():
     (issue,) = [s for s in _steps() if "gh issue" in s.get("run", "")]
-    assert issue["if"] == "steps.look.outputs.count == '0'"
+    assert issue["if"] == "steps.look.outputs.decision == 'missed'"
+    assert issue["env"]["TITLE"] == "${{ steps.look.outputs.title }}"
     run = issue["run"]
-    assert 'title="Refresh did not run: $MONTH"' in run
-    for cmd in ('gh issue list --state open --search "\\"$title\\" in:title"',
-                "gh issue comment", "gh issue create",
-                "gh workflow run refresh.yml --repo $GH_REPO"):
+    for cmd in ('gh issue list --state open --search "\\"$TITLE\\" in:title"',
+                'gh issue comment "$number" --body-file "$RUNNER_TEMP/body.md"',
+                'gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"'):
         assert cmd in run, cmd
-    assert "RUN_URL" in issue["env"] and "$RUN_URL" in run
+    # The title and the body, with the dispatch command, are rendered by the
+    # tool: tests/test_check_refresh.py.

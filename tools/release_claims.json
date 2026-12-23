@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-584"
+      "contains": "tests-611"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 466 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 493 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **584** |"
+      "contains": "| **Total** | | **611** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 584, the sum of this table"
+      "contains": "The Tests badge above reads 611, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "466 tests"
+      "contains": "493 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "584 across all five"
+      "contains": "611 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-nine files in `tests/`"
+      "contains": "forty files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 584: 466 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 611: 493 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`466 passed`"
+      "contains": "`493 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 466 root tests"
+      "contains": "Any of the 493 root tests"
     },
     {
       "file": "README.md",
@@ -2256,6 +2256,46 @@
     {
       "file": "README.md",
       "absent": "thirty-eight files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-584"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 466 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **584** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 584, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "466 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "584 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 584: 466 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`466 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 466 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-nine files in `tests/`"
     }
   ],
   "1.1.2": [
@@ -2746,12 +2786,20 @@
       "contains": "cron: \"0 7 16-18 * *\""
     },
     {
-      "file": ".github/workflows/check-refresh.yml",
-      "contains": "title=\"Refresh did not run: $MONTH\""
+      "file": "tools/check_refresh.py",
+      "contains": "return f\"Refresh did not run: {month}\""
     },
     {
       "file": ".github/workflows/check-refresh.yml",
-      "contains": "gh workflow run refresh.yml --repo $GH_REPO"
+      "absent": "title=\"Refresh did not run: $MONTH\""
+    },
+    {
+      "file": "tools/check_refresh.py",
+      "contains": "f\"gh workflow run refresh.yml --repo {repo}\\n\""
+    },
+    {
+      "file": ".github/workflows/check-refresh.yml",
+      "absent": "gh workflow run refresh.yml --repo $GH_REPO"
     },
     {
       "file": ".github/workflows/check-refresh.yml",
