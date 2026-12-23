@@ -4,10 +4,14 @@
 Every fenced block in README.md is found by parsing (an opening line
 of three backticks and a language, a closing line of three backticks)
 and named `<language>-<hash>`, where <hash> is the first 8 hex digits
-of the SHA-256 of the block's text. PLAN below lists every block by
-that name: how it is checked, or why it is not run. A block that is
-not in PLAN, or a name in PLAN that is no longer in the README, fails.
-Editing a block changes its name, so PLAN is updated with it.
+of the SHA-256 of the block's code: its text without the output the
+check compares (code_text), so regenerating an output does not rename
+the block. Blocks that are all output (`text`, `json`) have no code and
+are named `<language>-<n>`, their ordinal among the blocks of that
+language. PLAN below lists every block by name: how it is checked, or
+why it is not run. A block that is not in PLAN, or a name in PLAN that
+is no longer in the README, fails. Editing a block's code changes its
+name, so PLAN is updated with it.
 
 What "checked" means, per kind:
 
@@ -59,11 +63,25 @@ Groups (--lang): python (every kind that needs only Python), js, go,
 rust. A group whose toolchain (node, go, cargo) is not on PATH is
 skipped with its reason; under --strict a skip is a failure.
 
+--write rewrites, in README.md, the output of every block the check
+compares (the python, session, sql, json, orders-5k, javascript, go and
+rust kinds), from the same parsers, so that the check passes after it
+with no further edit. It writes output text only: never a code line, a
+fence, prose, or a block that is not compared (skip, shell; shell-expect
+keeps its expected lines in EXPECT, here). It refuses, and then writes
+nothing at all, when a block cannot be run or mapped back, when two
+orders-5k runs differ, or when an output holds an absolute path the
+code does not contain, a temporary name, a timestamp or today's date
+(unless the date is in the code or in iso10383.json's meta). The
+monthly refresh runs it after regenerating the exports.
+
     python3 tools/check_readme_examples.py [--lang L ...] [--strict]
+    python3 tools/check_readme_examples.py --write [--lang L ...] [--strict]
     python3 tools/check_readme_examples.py --list
 
-Exit codes: 0 every check passed; 1 a check failed, a block is
-unplanned or stale, or (with --strict) a group was skipped.
+Exit codes: 0 every check passed (with --write: written, or nothing to
+write); 1 a check failed, a block is unplanned or stale, --write
+refused, or (with --strict) a group was skipped.
 """
 
 from __future__ import annotations
@@ -89,15 +107,25 @@ FENCE_OPEN = re.compile(r"```([A-Za-z0-9_+-]*)[ \t]*")
 FENCE_CLOSE = re.compile(r"```[ \t]*")
 
 
+# Languages whose blocks are all output (the orders-5k text, the JSON
+# records): they have no code to hash, so they are named by language and
+# their ordinal among the blocks of that language.
+OUTPUT_ONLY = {"text", "json"}
+
+
 @dataclass(frozen=True)
 class Block:
     lang: str
     text: str   # the lines between the fences, each ending in "\n"
     line: int   # 1-based line of the opening fence
+    ordinal: int = 1   # 1-based, among the README's blocks of the same language
 
     @property
     def name(self) -> str:
-        digest = hashlib.sha256(self.text.encode("utf-8")).hexdigest()[:8]
+        if self.lang in OUTPUT_ONLY:
+            return f"{self.lang}-{self.ordinal}"
+        code = code_text(self.lang, self.text)
+        digest = hashlib.sha256(code.encode("utf-8")).hexdigest()[:8]
         return f"{self.lang}-{digest}"
 
 
@@ -116,7 +144,9 @@ def parse_blocks(text: str) -> list[Block]:
         if j == len(lines):
             raise ValueError(f"README.md:{i + 1}: fence is never closed")
         body = "".join(line + "\n" for line in lines[i + 1:j])
-        blocks.append(Block(m.group(1) or "plain", body, i + 1))
+        lang = m.group(1) or "plain"
+        ordinal = 1 + sum(b.lang == lang for b in blocks)
+        blocks.append(Block(lang, body, i + 1, ordinal))
         i = j + 1
     return blocks
 
@@ -132,11 +162,11 @@ PLAN: dict[str, tuple[str, str]] = {
     "bash-bd9e6c78": ("skip", "install: clones the repository from GitHub (network)"),
     "bash-7e8d812d": ("skip", "download: fetches release files with curl (network)"),
     "bash-9c8641c5": ("skip", "install: pip install of the Python wrapper"),
-    "python-29cc77fa": ("python", "the Python quickstart"),
-    "javascript-5ad146a4": ("javascript", "the JavaScript quickstart"),
+    "python-1785ac99": ("python", "the Python quickstart"),
+    "javascript-6d625172": ("javascript", "the JavaScript quickstart"),
     "toml-c87704a3": ("rust-manifest", "the scratch crate's [dependencies], for the Rust quickstart"),
-    "rust-c94e4de4": ("rust", "the Rust quickstart"),
-    "go-97219288": ("go", "the Go quickstart"),
+    "rust-39605a0c": ("rust", "the Rust quickstart"),
+    "go-818dbce1": ("go", "the Go quickstart"),
     "bash-1f6cf42b": ("skip", "install: loads the dumps into PostgreSQL, MySQL and the sqlite3 "
                       "CLI, none of which CI has; the sql blocks load iso10383.sqlite.sql"),
     "python-7beabf9a": ("python", "reads iso10383.parquet with pandas; prints nothing"),
@@ -144,23 +174,23 @@ PLAN: dict[str, tuple[str, str]] = {
     "bash-34951571": ("skip", "release: make targets that rewrite the exports and build "
                       "packages; CI runs each step (check-exports, the wheel build)"),
     # Section 6, the registry file.
-    "json-bf2b6c5f": ("json", "the meta object against iso10383.json"),
-    "json-0f0bdaef": ("json", "the XNYS record against iso10383.json"),
-    "json-30a74acd": ("json", "the XTKS record against iso10383.json"),
-    "json-58a7be4f": ("json", "the XJAS record, keys shown, against iso10383.json"),
+    "json-1": ("json", "the meta object against iso10383.json"),
+    "json-2": ("json", "the XNYS record against iso10383.json"),
+    "json-3": ("json", "the XTKS record against iso10383.json"),
+    "json-4": ("json", "the XJAS record, keys shown, against iso10383.json"),
     # Section 7 and 8, the hierarchy and the flat exports.
-    "python-3cb2de67": ("python", "the root of every MIC, with pandas"),
-    "sql-e54ca0c6": ("sql", "chains of two hops or more; the eight rows are compared"),
+    "python-8a222fb7": ("python", "the root of every MIC, with pandas"),
+    "sql-f81c5f7b": ("sql", "chains of two hops or more; the eight rows are compared"),
     "sql-cd812fe6": ("sql", "two queries, each returns rows"),
-    "python-1488d9dc": ("python", "the CSV export's shape, with pandas"),
-    "python-7cb866d4": ("python", "the Parquet metadata, with pyarrow"),
+    "python-c93fcf34": ("python", "the CSV export's shape, with pandas"),
+    "python-71540317": ("python", "the Parquet metadata, with pyarrow"),
     # Section 9 and 10, the CLI and the worked example.
-    "bash-d1280597": ("session", "the CLI session, compared exactly"),
-    "python-6c7b79a8": ("python", "the worked example, part 1"),
-    "python-c050ffec": ("python", "after:python-6c7b79a8; the worked example, part 2, uses its df"),
+    "bash-fefd1df8": ("session", "the CLI session, compared exactly"),
+    "python-8f341229": ("python", "the worked example, part 1"),
+    "python-7038b86c": ("python", "after:python-8f341229; the worked example, part 2, uses its df"),
     "bash-997193d8": ("orders-5k-command", "its second line runs (the orders-5k check); the "
                       "first line's pip install is not run (install)"),
-    "text-e1223cd4": ("orders-5k-output", "analyze.py's stdout, compared exactly"),
+    "text-1": ("orders-5k-output", "analyze.py's stdout, compared exactly"),
     "bash-9c4190ab": ("skip", "a cookbook of separate commands with the `iso10383` entry point, "
                       "a `$MIC` placeholder and xargs; the session block runs the same "
                       "subcommands and compares their output"),
@@ -171,7 +201,7 @@ PLAN: dict[str, tuple[str, str]] = {
     "bash-4b69febb": ("skip", "placeholder: raw/MIC_YYYYMMDD.csv names a cached raw file"),
     "bash-98019c16": ("skip", "release: release.sh with a <version> placeholder"),
     "bash-313d05ba": ("shell-expect", "registry_release.json's tag and a file hash"),
-    "text-c46158a7": ("skip", "a directory overview, not a command or its output"),
+    "text-2": ("skip", "a directory overview, not a command or its output"),
 }
 
 # Expected stdout for shell-expect blocks. "<version>" is VERSION.
@@ -191,6 +221,10 @@ TOOLCHAIN = {"js": ["node"], "go": ["go"], "rust": ["cargo"]}
 
 class CheckFailed(Exception):
     pass
+
+
+class Refused(Exception):
+    """--write will not write this block (nothing is written)."""
 
 
 def version() -> str:
@@ -229,17 +263,32 @@ def _run(cmd, *, cwd=ROOT, env=None, stdin=None, timeout=600) -> subprocess.Comp
 
 # --- python -----------------------------------------------------------------
 
-PRINT_COMMENT = re.compile(r"^(print|console\.log|println!|fmt\.Println)\(.*\)[;]?\s{2,}(#|//)\s?(.*)$")
+TRAILING = re.compile(r"^(.*\))[;]?(\s{2,})(#|//)\s?(.*)$")
 
 
-def expected_prints(text: str, comment: str) -> list[list[str] | None]:
-    """One entry per print line: its expected lines, or None."""
+@dataclass(frozen=True)
+class Site:
+    """One print call: where it is, and the output the README gives for it."""
+    first: int                 # line index of the call's first line
+    last: int                  # line index of the call's last line
+    marker: int | None         # column of the trailing `#` or `//` on `last`, if any
+    cont_end: int              # one past the last `# ` line under the call (python)
+    want: list[str] | None     # its expected lines, None if it has none
+
+
+def print_sites(text: str, comment: str) -> list[Site]:
+    """Every print call of a block, with its expected output.
+
+    The single parser for both the check and --write. A trailing comment
+    on the call's last line (two spaces or more, then the marker) is its
+    first expected line; in Python, `#` lines right under the call are the
+    following ones.
+    """
     lines = text.splitlines()
     out, i = [], 0
     starts = ("print(",) if comment == "#" else ("console.log(", "println!(", "fmt.Println(")
     while i < len(lines):
-        s = lines[i].strip()
-        if not s.startswith(starts):
+        if not lines[i].strip().startswith(starts):
             i += 1
             continue
         # A call may span lines: it ends where its parentheses balance.
@@ -250,15 +299,89 @@ def expected_prints(text: str, comment: str) -> list[list[str] | None]:
             j += 1
             if depth <= 0 or j == len(lines):
                 break
-        m = PRINT_COMMENT.match(s if j == i + 1 else s.split("(")[0] + "(" + lines[j - 1].strip())
-        want = [m.group(3)] if m else []
+        last = j - 1
+        m = TRAILING.match(lines[last])
+        marker = m.start(3) if m and m.group(3) == comment else None
+        want = [m.group(4)] if marker is not None else []
         if comment == "#":
             while j < len(lines) and lines[j].startswith("#"):
                 want.append(lines[j][2:] if lines[j].startswith("# ") else lines[j][1:])
                 j += 1
-        out.append(want or None)
+        out.append(Site(i, last, marker, j, want or None))
         i = j
     return out
+
+
+def expected_prints(text: str, comment: str) -> list[list[str] | None]:
+    """One entry per print call: its expected lines, or None."""
+    return [site.want for site in print_sites(text, comment)]
+
+
+def _strip_sites(text: str, comment: str) -> str:
+    """The block without its expected output: what the block's name hashes."""
+    lines = text.splitlines()
+    keep, drop = list(lines), set()
+    for site in print_sites(text, comment):
+        if site.marker is not None:
+            keep[site.last] = lines[site.last][:site.marker].rstrip()
+        drop.update(range(site.last + 1, site.cont_end))
+    return "".join(line + "\n" for i, line in enumerate(keep) if i not in drop)
+
+
+def _comment_line(marker: str, line: str) -> str:
+    return f"{marker} {line}" if line else marker
+
+
+def render_sites(text: str, comment: str, outputs: list[list[str] | None]) -> str:
+    """The block with each site's expected output replaced by `outputs`.
+
+    None leaves a site as it is. A site that had a trailing comment keeps
+    its first line there, at the same column, and the rest below; a site
+    that had only lines below keeps that form. Only Python has lines below.
+    """
+    lines = text.splitlines()
+    sites = print_sites(text, comment)
+    if len(outputs) != len(sites):
+        raise Refused(f"{len(outputs)} outputs for {len(sites)} print calls")
+    new, pos = [], 0
+    for site, out in zip(sites, outputs):
+        new += lines[pos:site.last]
+        if out is None:
+            new += lines[site.last:site.cont_end]
+        else:
+            below = list(out)
+            if site.marker is not None:
+                first = below.pop(0) if below else ""
+                new.append(lines[site.last][:site.marker] + _comment_line(comment, first))
+            else:
+                new.append(lines[site.last])
+            if below and comment != "#":
+                raise Refused(f"line {site.last + 1}: {len(out)} lines for a one-line `{comment}` comment")
+            new += [_comment_line(comment, line) for line in below]
+        pos = site.cont_end
+    new += lines[pos:]
+    return "".join(line + "\n" for line in new)
+
+
+def sql_code(text: str) -> str:
+    """The block without its trailing `-- A|B|C` result lines."""
+    lines = text.splitlines()
+    while lines and lines[-1].startswith("--") and "|" in lines[-1]:
+        lines.pop()
+    return "".join(line + "\n" for line in lines)
+
+
+def code_text(lang: str, text: str) -> str:
+    """The block without the output the tool compares (and --write rewrites)."""
+    if lang == "python":
+        return _strip_sites(text, "#")
+    if lang in ("javascript", "go", "rust"):
+        return _strip_sites(text, "//")
+    if lang == "bash" and any(line.startswith("$ ") for line in text.splitlines()):
+        return "".join(line + "\n" for line in text.splitlines() if line.startswith("$ "))
+    if lang == "sql":
+        return sql_code(text)
+    return text
 
 
 SUBSTITUTE = {"the contents of VERSION, as bytes": lambda: repr(version().encode("utf-8"))}
@@ -274,17 +397,42 @@ def python_expected(block: Block) -> str:
     return "".join(line + "\n" for line in lines)
 
 
+# Runs the chain's blocks in one namespace. Each block's stdout is kept,
+# and so is each print call's own output, which --write maps back to the
+# block's print calls.
 DRIVER = r"""
-import contextlib, io, json, sys
+import builtins, contextlib, io, json, sys
 ns = {"__name__": "__main__"}
+calls = []
+def _print(*args, **kwargs):
+    if kwargs.get("file") not in (None, sys.stdout):
+        return builtins.print(*args, **kwargs)
+    one = io.StringIO()
+    builtins.print(*args, **dict(kwargs, file=one))
+    calls.append(one.getvalue())
+    sys.stdout.write(one.getvalue())
+ns["print"] = _print
 outs = []
+real = sys.stdout
 for label, src in json.loads(sys.stdin.read()):
     buf = io.StringIO()
+    calls = []
     with contextlib.redirect_stdout(buf):
         exec(compile(src, label, "exec"), ns)
-    outs.append(buf.getvalue())
-sys.stdout.write(json.dumps(outs))
+    outs.append({"stdout": buf.getvalue(), "calls": calls})
+real.write(json.dumps(outs))
 """
+
+
+def run_python_chain(chain: list[Block]) -> list[dict]:
+    """[{"stdout": ..., "calls": [...]}] per block of the chain."""
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "wrappers" / "python" / "src"),
+               PYTHONDONTWRITEBYTECODE="1")
+    payload = json.dumps([[f"README.md:{b.line}", b.text] for b in chain])
+    r = _run([sys.executable, "-c", DRIVER], env=env, stdin=payload)
+    if r.returncode != 0:
+        raise CheckFailed(f"README.md:{chain[0].line} {chain[0].name}: raised\n{r.stderr[-2000:]}")
+    return json.loads(r.stdout)
 
 
 def python_chain(blocks: list[Block], plan: dict = PLAN) -> list[list[Block]]:
@@ -304,14 +452,8 @@ def python_chain(blocks: list[Block], plan: dict = PLAN) -> list[list[Block]]:
 
 
 def check_python_chain(chain: list[Block]) -> None:
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "wrappers" / "python" / "src"),
-               PYTHONDONTWRITEBYTECODE="1")
-    payload = json.dumps([[f"README.md:{b.line}", b.text] for b in chain])
-    r = _run([sys.executable, "-c", DRIVER], env=env, stdin=payload)
-    if r.returncode != 0:
-        raise CheckFailed(f"README.md:{chain[0].line} {chain[0].name}: raised\n{r.stderr[-2000:]}")
-    for b, got in zip(chain, json.loads(r.stdout)):
-        _compare(b, python_expected(b), got)
+    for b, got in zip(chain, run_python_chain(chain)):
+        _compare(b, python_expected(b), got["stdout"])
 
 
 # --- session, shell ---------------------------------------------------------
@@ -495,11 +637,15 @@ def _compare_lines(block: Block, got: str) -> None:
         raise CheckFailed(f"README.md:{block.line} {block.name}: output differs\n" + "\n".join(bad))
 
 
-def check_javascript(block: Block) -> None:
+def run_javascript(block: Block) -> str:
     r = _run(["node", "-"], stdin=block.text)
     if r.returncode != 0:
         raise CheckFailed(f"README.md:{block.line} {block.name}: exit {r.returncode}\n{r.stderr}")
-    _compare_lines(block, r.stdout)
+    return r.stdout
+
+
+def check_javascript(block: Block) -> None:
+    _compare_lines(block, run_javascript(block))
 
 
 # --locked, as every Rust build in CI (ADR 0016): the scratch crate's
@@ -518,6 +664,10 @@ def scratch_lock(lock: str) -> str:
 
 
 def check_rust(manifest: Block, block: Block) -> None:
+    _compare_lines(block, run_rust(manifest, block))
+
+
+def run_rust(manifest: Block, block: Block) -> str:
     deps = manifest.text.replace('path = "wrappers/rust"',
                                  'path = ' + json.dumps(str(ROOT / "wrappers" / "rust")))
     if deps == manifest.text:
@@ -537,7 +687,7 @@ def check_rust(manifest: Block, block: Block) -> None:
         r = _run(RUST_RUN, cwd=crate, env=env)
     if r.returncode != 0:
         raise CheckFailed(f"README.md:{block.line} {block.name}: exit {r.returncode}\n{r.stderr[-3000:]}")
-    _compare_lines(block, r.stdout)
+    return r.stdout
 
 
 def go_program(block: Block) -> tuple[str, str]:
@@ -558,6 +708,10 @@ def go_program(block: Block) -> tuple[str, str]:
 
 
 def check_go(block: Block) -> None:
+    _compare_lines(block, run_go(block))
+
+
+def run_go(block: Block) -> str:
     gomod, main = go_program(block)
     with tempfile.TemporaryDirectory(prefix="readme-go-") as tmp:
         (Path(tmp) / "go.mod").write_text(gomod, encoding="utf-8")
@@ -566,7 +720,287 @@ def check_go(block: Block) -> None:
         r = _run(["go", "run", "."], cwd=tmp, env=env)
     if r.returncode != 0:
         raise CheckFailed(f"README.md:{block.line} {block.name}: exit {r.returncode}\n{r.stderr[-3000:]}")
-    _compare_lines(block, r.stdout)
+    return r.stdout
+
+
+# --- --write ----------------------------------------------------------------
+#
+# --write runs what the check runs, through the same parsers (print_sites,
+# session_steps, sql_statements, the JSON keys check_json compares,
+# compare_orders), and puts what came out where the check reads it. Code
+# lines, prose and blocks of the kinds below that have no output in the
+# README are never written: skip and shell (nothing compared),
+# shell-expect (its expected lines are EXPECT, in this file),
+# orders-5k-command, rust-manifest.
+
+DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+STAMP = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
+ABS_PATH = re.compile(r"(?<![\w.:/~-])/[\w.-]+(?:/[\w.-]*)*")
+TEMP_NAME = re.compile(r"\btmp[a-z0-9_]{6,}\b|\breadme-(?:py|rust|go)-\w+|\borders-5k-[a-z0-9_]{6,}\b")
+
+
+def _today() -> set[str]:
+    import datetime as dt
+    return {dt.datetime.now(dt.timezone.utc).date().isoformat(), dt.date.today().isoformat()}
+
+
+def registry_dates() -> set[str]:
+    meta = json.loads((ROOT / "iso10383.json").read_text(encoding="utf-8"))["meta"]
+    return {v for v in meta.values() if isinstance(v, str) and DATE.fullmatch(v)}
+
+
+def leaks(output: str, code: str, today: set[str] | None = None) -> list[str]:
+    """What in an output must not be written into the README.
+
+    An absolute path that the code does not itself contain (the session's
+    `/nonexistent.json` is in its command), a temporary file name, a
+    timestamp, or today's date, unless the date is in the code or is one
+    of iso10383.json's meta dates (on refresh day the snapshot date is
+    today).
+    """
+    found = [f"absolute path {x}" for x in sorted(set(ABS_PATH.findall(output))) if x not in code]
+    found += [f"temporary name {x}" for x in sorted(set(TEMP_NAME.findall(output)))]
+    found += [f"timestamp {x}" for x in sorted(set(STAMP.findall(output)))]
+    allowed = registry_dates() | set(DATE.findall(code))
+    found += [f"today's date {x}" for x in sorted(set(DATE.findall(output)) & (today or _today()))
+              if x not in allowed]
+    return found
+
+
+def _guard(block: Block, output: str, code: str | None = None) -> None:
+    bad = leaks(output, block.text if code is None else code)
+    if bad:
+        raise Refused(f"README.md:{block.line} {block.name}: output contains " + "; ".join(bad))
+
+
+def _lines_of(block: Block, out: str) -> list[str]:
+    if out and not out.endswith("\n"):
+        raise Refused(f"README.md:{block.line} {block.name}: output does not end with a newline")
+    return out[:-1].split("\n") if out else []
+
+
+def write_python_chain(chain: list[Block]) -> list[tuple[Block, str]]:
+    edits = []
+    for b, res in zip(chain, run_python_chain(chain)):
+        sites, calls = print_sites(b.text, "#"), res["calls"]
+        if "".join(calls) != res["stdout"]:
+            raise Refused(f"README.md:{b.line} {b.name}: writes to stdout outside print(); "
+                          "its output cannot be mapped to its print calls")
+        if len(calls) != len(sites):
+            raise Refused(f"README.md:{b.line} {b.name}: {len(calls)} print calls ran, "
+                          f"{len(sites)} are written")
+        _guard(b, res["stdout"])
+        outs = []
+        for site, call in zip(sites, calls):
+            got = _lines_of(b, call)
+            want = site.want or []
+            if any(w in SUBSTITUTE for w in want):
+                # A placeholder such as "the contents of VERSION, as bytes"
+                # stays while it still describes the output.
+                if len(want) != len(got) or any(
+                        w in SUBSTITUTE and SUBSTITUTE[w]() != g for w, g in zip(want, got)):
+                    raise Refused(f"README.md:{b.line} {b.name}: the placeholder no longer "
+                                  "describes the output")
+                got = [w if w in SUBSTITUTE else g for w, g in zip(want, got)]
+            outs.append(got)
+        new = render_sites(b.text, "#", outs)
+        if new != b.text:
+            edits.append((b, new))
+    return edits
+
+
+def write_session(block: Block) -> list[tuple[Block, str]]:
+    env, lines, new, outs, i = _bash_env(), block.text.splitlines(), [], [], 0
+    while i < len(lines):
+        line = lines[i]
+        new.append(line)
+        i += 1
+        if not line.startswith("$ "):
+            continue
+        r = _run(["bash", "-c", CLI_FUNCTION + "{ " + line[2:] + "\n} 2>&1"], env=env)
+        out = _lines_of(block, r.stdout)
+        if "" in out:
+            raise Refused(f"README.md:{block.line} {block.name}: `{line}` prints an empty line, "
+                          "which would end its output in the session")
+        _guard(block, r.stdout, line)
+        new += out
+        outs.append(r.stdout)
+        while i < len(lines) and lines[i] != "":
+            i += 1
+    text = "".join(x + "\n" for x in new)
+    if [want for _, want in session_steps(text)] != outs:   # the check's own reading
+        raise Refused(f"README.md:{block.line} {block.name}: the rewritten session does not read back")
+    return [(block, text)] if text != block.text else []
+
+
+def write_sql(block: Block) -> list[tuple[Block, str]]:
+    stmts, want = sql_statements(block.text)
+    if not want:
+        return []
+    db = sqlite3.connect(":memory:")
+    db.executescript((ROOT / "iso10383.sqlite.sql").read_text(encoding="utf-8"))
+    rows = []
+    for st in stmts:
+        rows = ["|".join(str(v) for v in r) for r in db.execute(st).fetchall()]
+    if not rows:
+        raise Refused(f"README.md:{block.line} {block.name}: the query returns no rows")
+    tail = [l for l in block.text.splitlines()[len(sql_code(block.text).splitlines()):]]
+    per_line = max(1, len([r for r in tail[0][2:].split(",") if r.strip()]))
+    chunks = [rows[k:k + per_line] for k in range(0, len(rows), per_line)]
+    out = ["-- " + ", ".join(c) + ("," if k < len(chunks) - 1 else "") for k, c in enumerate(chunks)]
+    text = sql_code(block.text) + "".join(x + "\n" for x in out)
+    _guard(block, "\n".join(rows), sql_code(block.text))
+    if sql_statements(text)[1] != rows:
+        raise Refused(f"README.md:{block.line} {block.name}: the rewritten rows do not read back")
+    return [(block, text)] if text != block.text else []
+
+
+def _replace_leaf(text: str, key: str, old, new, block: Block) -> str:
+    pat = re.compile(re.escape(json.dumps(key)) + r"(\s*:\s*)" + re.escape(json.dumps(old, ensure_ascii=False)))
+    hits = pat.findall(text)
+    if len(hits) != 1:
+        raise Refused(f"README.md:{block.line} {block.name}: {key}: {old!r} is not written once "
+                      "in the block; it cannot be replaced in place")
+    return pat.sub(lambda m: json.dumps(key) + m.group(1) + json.dumps(new, ensure_ascii=False), text)
+
+
+def _replace_values(text: str, shown: dict, current: dict, block: Block, where: str) -> str:
+    for key, old in shown.items():
+        if key not in current:
+            raise Refused(f"README.md:{block.line} {block.name}: {where}{key} is no longer in iso10383.json")
+        new = current[key]
+        if isinstance(old, dict) and isinstance(new, dict):
+            if set(new) - set(old):
+                raise Refused(f"README.md:{block.line} {block.name}: {where}{key} has new keys "
+                              f"{sorted(set(new) - set(old))}; write them by hand")
+            text = _replace_values(text, old, new, block, f"{where}{key}.")
+        elif old != new:
+            text = _replace_leaf(text, key, old, new, block)
+    return text
+
+
+def write_json(block: Block) -> list[tuple[Block, str]]:
+    shown = json.loads(block.text)
+    reg = json.loads((ROOT / "iso10383.json").read_text(encoding="utf-8"))
+    if "mic" in shown:
+        entry = next((m for m in reg["mics"] if m["mic"] == shown["mic"]), None)
+        if entry is None:
+            raise Refused(f"README.md:{block.line} {block.name}: {shown['mic']} is no longer in iso10383.json")
+        text = _replace_values(block.text, shown, entry, block, "")
+    else:
+        meta = dict(shown["meta"])
+        current = dict(reg["meta"])
+        if meta.get("version") == "<the contents of VERSION>":
+            current["version"] = meta["version"]   # the placeholder stays
+        text = _replace_values(block.text, meta, current, block, "meta.")
+    _guard(block, text, "")
+    probe = Block(block.lang, text, block.line, block.ordinal)
+    try:
+        check_json(probe)
+    except CheckFailed as e:
+        raise Refused(f"the rewritten block does not pass the check: {e}") from e
+    return [(block, text)] if text != block.text else []
+
+
+def write_orders(cmd_block: Block, out_block: Block) -> list[tuple[Block, str]]:
+    command = orders_command(cmd_block)
+    run1, run2 = run_orders(command), run_orders(command)
+    probe = Block(out_block.lang, run1[0], out_block.line, out_block.ordinal)
+    try:
+        compare_orders(probe, run1, run2)   # the G rule: two runs, byte-identical
+    except CheckFailed as e:
+        raise Refused(f"orders-5k: not written: {e}") from e
+    _guard(out_block, run1[0], "")
+    return [(out_block, run1[0])] if run1[0] != out_block.text else []
+
+
+def _write_lines(block: Block, out: str) -> list[tuple[Block, str]]:
+    sites, got = print_sites(block.text, "//"), _lines_of(block, out)
+    if len(got) != len(sites):
+        raise Refused(f"README.md:{block.line} {block.name}: {len(got)} lines printed, "
+                      f"{len(sites)} print calls")
+    _guard(block, out)
+    new = render_sites(block.text, "//", [[g] if s.want is not None else None
+                                          for s, g in zip(sites, got)])
+    return [(block, new)] if new != block.text else []
+
+
+def writes_for(group: str, blocks: list[Block], plan: dict = PLAN):
+    """(label, callable returning edits) for every block of a group that --write can write."""
+    by_kind: dict[str, list[Block]] = {}
+    for b in blocks:
+        by_kind.setdefault(plan[b.name][0], []).append(b)
+    one = lambda k: by_kind[k][0] if len(by_kind.get(k, [])) == 1 else None
+    out = []
+    if group == "python":
+        for chain in python_chain(blocks, plan):
+            out.append(("python " + " + ".join(b.name for b in chain), lambda c=chain: write_python_chain(c)))
+        out += [(b.name, lambda b=b: write_session(b)) for b in by_kind.get("session", [])]
+        out += [(b.name, lambda b=b: write_sql(b)) for b in by_kind.get("sql", [])]
+        out += [(b.name, lambda b=b: write_json(b)) for b in by_kind.get("json", [])]
+        cmd, res = one("orders-5k-command"), one("orders-5k-output")
+        if cmd and res:
+            out.append((f"orders-5k {res.name}", lambda: write_orders(cmd, res)))
+    elif group == "js":
+        out += [(b.name, lambda b=b: _write_lines(b, run_javascript(b))) for b in by_kind.get("javascript", [])]
+    elif group == "rust":
+        man, src = one("rust-manifest"), one("rust")
+        if man and src:
+            out.append((src.name, lambda: _write_lines(src, run_rust(man, src))))
+    elif group == "go":
+        out += [(b.name, lambda b=b: _write_lines(b, run_go(b))) for b in by_kind.get("go", [])]
+    return out
+
+
+def apply_edits(readme: str, edits: list[tuple[Block, str]]) -> str:
+    """README text with each block's body replaced; fences and prose untouched."""
+    lines = readme.splitlines(keepends=True)
+    for block, new in sorted(edits, key=lambda e: -e[0].line):
+        start = block.line   # the body starts on the line after the fence
+        end = start + len(block.text.splitlines())
+        if "".join(lines[start:end]) != block.text:
+            raise Refused(f"README.md:{block.line} {block.name}: the block moved")
+        lines[start:end] = new.splitlines(keepends=True)
+    return "".join(lines)
+
+
+def write(groups: list[str], strict: bool, blocks: list[Block]) -> int:
+    """--write: regenerate every compared output, or refuse and write nothing."""
+    edits, refusals, skipped = [], [], 0
+    for group in groups:
+        why = missing_toolchain(group)
+        if why:
+            skipped += 1
+            print(f"SKIP {group}: {why}" + (" (--strict: a skip fails)" if strict else ""))
+            continue
+        for label, make in writes_for(group, blocks):
+            try:
+                got = make()
+            except (Refused, CheckFailed, subprocess.TimeoutExpired, sqlite3.Error,
+                    json.JSONDecodeError, OSError) as e:
+                refusals.append(f"{label}: {e}")
+                print(f"REFUSE {label}: {e}")
+                continue
+            edits += got
+            print(("write " if got else "same  ") + label)
+    if refusals or (skipped and strict):
+        print(f"nothing written: {len(refusals)} refused, {skipped} skipped")
+        return 1
+    if not edits:
+        print("nothing to write: every compared output matches")
+        return 0
+    text = README.read_text(encoding="utf-8")
+    new = apply_edits(text, edits)
+    after = parse_blocks(new)
+    if [b.name for b in after] != [b.name for b in blocks] or [
+            code_text(b.lang, b.text) for b in after if b.lang not in OUTPUT_ONLY] != [
+            code_text(b.lang, b.text) for b in blocks if b.lang not in OUTPUT_ONLY]:
+        print("REFUSE: a code line would change; nothing written")
+        return 1
+    README.write_text(new, encoding="utf-8")
+    print(f"wrote {len(edits)} block(s): " + ", ".join(f"{b.name} (README.md:{b.line})"
+                                                    for b, _ in sorted(edits, key=lambda e: e[0].line)))
+    return 0
 
 
 # --- driver -----------------------------------------------------------------
@@ -619,7 +1053,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="group to run (repeatable; default: python)")
     ap.add_argument("--strict", action="store_true", help="a skipped group fails")
     ap.add_argument("--list", action="store_true", help="print every block and its plan")
+    ap.add_argument("--write", action="store_true",
+                    help="rewrite, in README.md, the outputs the check compares")
     args = ap.parse_args(argv)
+    if args.write and args.list:
+        ap.error("--write and --list do not combine")
 
     blocks = parse_blocks(README.read_text(encoding="utf-8"))
     problems = plan_problems(blocks)
@@ -631,6 +1069,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: {p}")
     if args.list or problems:
         return 1 if problems else 0
+    if args.write:
+        return write(args.lang or ["python"], args.strict, blocks)
 
     failed = skipped = 0
     for group in args.lang or ["python"]:

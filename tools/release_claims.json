@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-561"
+      "contains": "tests-584"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 443 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 466 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **561** |"
+      "contains": "| **Total** | | **584** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 561, the sum of this table"
+      "contains": "The Tests badge above reads 584, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "443 tests"
+      "contains": "466 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "561 across all five"
+      "contains": "584 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-eight files in `tests/`"
+      "contains": "thirty-nine files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 561: 443 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 584: 466 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`443 passed`"
+      "contains": "`466 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 443 root tests"
+      "contains": "Any of the 466 root tests"
     },
     {
       "file": "README.md",
@@ -2216,6 +2216,46 @@
     {
       "file": "README.md",
       "absent": "Any of the 442 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-561"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 443 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **561** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 561, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "443 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "561 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 561: 443 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`443 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 443 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-eight files in `tests/`"
     }
   ],
   "1.1.2": [

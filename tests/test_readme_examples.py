@@ -56,12 +56,23 @@ def test_a_plan_entry_for_a_removed_block_fails():
     assert problems == [f"PLAN names {BLOCKS[0].name}, which is no longer a block in README.md"]
 
 
-def test_blocks_are_named_by_language_and_content_hash():
-    b = cre.parse_blocks("text\n```sql\nSELECT 1;\n```\n\n```\nplain\n```\n")
-    assert [(x.lang, x.line, x.text) for x in b] == [("sql", 2, "SELECT 1;\n"), ("plain", 6, "plain\n")]
+def test_blocks_are_named_by_language_and_the_hash_of_their_code():
+    b = cre.parse_blocks("text\n```sql\nSELECT 1;\n-- 1\n```\n\n```\nplain\n```\n")
+    assert [(x.lang, x.line, x.text) for x in b] == [("sql", 2, "SELECT 1;\n-- 1\n"), ("plain", 7, "plain\n")]
     import hashlib
-    assert b[0].name == "sql-" + hashlib.sha256(b"SELECT 1;\n").hexdigest()[:8]
+    assert b[0].name == "sql-" + hashlib.sha256(b"SELECT 1;\n-- 1\n").hexdigest()[:8]
     assert cre.Block("sql", "SELECT 2;\n", 2).name != b[0].name
+    # The output the check compares is not part of the name, so --write
+    # can rewrite it without renaming the block.
+    assert cre.Block("sql", "SELECT 1;\n-- A|1, B|2\n", 2).name == cre.Block("sql", "SELECT 1;\n-- C|3\n", 2).name
+    assert cre.Block("python", "print(1)  # 1\n", 1).name == cre.Block("python", "print(1)  # 2\n", 1).name
+    assert cre.Block("python", "print(1)  # 1\n", 1).name != cre.Block("python", "print(2)  # 1\n", 1).name
+    assert cre.Block("bash", "$ a\nout\n", 1).name == cre.Block("bash", "$ a\nother\n", 1).name
+
+
+def test_output_only_blocks_are_named_by_language_and_ordinal():
+    b = cre.parse_blocks("```json\n{}\n```\n```text\nx\n```\n```json\n[]\n```\n")
+    assert [x.name for x in b] == ["json-1", "text-1", "json-2"]
 
 
 def test_an_unclosed_fence_is_an_error():
