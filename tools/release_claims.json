@@ -1571,7 +1571,7 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "Fourteen ADRs, `0001` to `0013` and `0016`, plus"
+      "contains": "Fifteen ADRs, `0001` to `0013`, `0016` and `0017`, plus"
     },
     {
       "file": "docs/decisions/README.md",
@@ -1583,7 +1583,7 @@
     },
     {
       "file": "README.md",
-      "contains": "# Index of the fourteen ADRs (and two reserved numbers): question, status, amendments"
+      "contains": "# Index of the fifteen ADRs (and two reserved numbers): question, status, amendments"
     },
     {
       "file": "README.md",
@@ -1603,7 +1603,7 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "See the fourteen ADRs"
+      "contains": "See the fifteen ADRs"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1743,7 +1743,7 @@
     },
     {
       "file": "README.md",
-      "contains": "│       └── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)"
+      "contains": "│       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)"
     },
     {
       "file": "docs/decisions/README.md",
@@ -2388,6 +2388,22 @@
     {
       "file": "README.md",
       "absent": "        └── scheduled-audits.yml         # Daily 05:17 UTC: cargo audit, govulncheck, pip-audit; one issue per failing tool"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "absent": "Fourteen ADRs, `0001` to `0013` and `0016`, plus"
+    },
+    {
+      "file": "README.md",
+      "absent": "# Index of the fourteen ADRs (and two reserved numbers): question, status, amendments"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "See the fourteen ADRs"
+    },
+    {
+      "file": "README.md",
+      "absent": "│       └── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)"
     }
   ],
   "1.1.2": [

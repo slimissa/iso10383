@@ -937,7 +937,7 @@ Describe corruption in prose. Do not embed it.
 ## What this document does not cover
 
 - **How the type system works.** See `docs/action_types.md`.
-- **Why each architectural decision was made.** See the fourteen ADRs
+- **Why each architectural decision was made.** See the fifteen ADRs
   in `docs/decisions/` and the D-register in
   `docs/decisions/v1.0.0-decisions.md`.
   **ADR section headers vary by ADR.** ADRs 0001–0009, 0013 and 0016 open

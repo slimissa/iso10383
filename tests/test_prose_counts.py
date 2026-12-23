@@ -184,7 +184,7 @@ COUNTS = derived()
 def test_derived_counts():
     # Pinned so a change in the tree is seen here as well as in the prose.
     assert COUNTS == {"workflows": 7, "per-push workflows": 1, "scheduled workflows": 6,
-                      "jobs": 8, "written ADRs": 14, "reserved ADRs": 2, "gates": 19,
+                      "jobs": 8, "written ADRs": 15, "reserved ADRs": 2, "gates": 19,
                       "wrappers": 4, "flat exports": 9}
 
 

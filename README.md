@@ -1396,7 +1396,7 @@ iso10383/
 │   ├── v1.1.5-verification.md          # Gate record for v1.1.5
 │   ├── v1.1.6-verification.md          # Gate record for v1.1.6
 │   └── decisions/
-│       ├── README.md                    # Index of the fourteen ADRs (and two reserved numbers): question, status, amendments
+│       ├── README.md                    # Index of the fifteen ADRs (and two reserved numbers): question, status, amendments
 │       ├── v1.0.0-decisions.md          # D1 to D17, each with a status
 │       ├── 0001-source-format.md        # What SWIFT's file is
 │       ├── 0002-operating-segment-model.md  # One array, self-reference, multi-level
@@ -1411,7 +1411,8 @@ iso10383/
 │       ├── 0011-reprocessing.md         # Monthly batch; no general reprocessing
 │       ├── 0012-agent-read-surface.md   # What a future agent may read
 │       ├── 0013-sibling-drift-against-tags.md  # Drift checks against the latest release tag; revendor.py; weekly check
-│       └── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)
+│       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)
+│       └── 0017-dates-and-point-in-time.md     # What the dates mean; "valid on date D" as a half-open interval (v1.2.0)
 │
 └── .github/
     └── workflows/

@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Fourteen ADRs, `0001` to `0013` and `0016`, plus the register of locked decisions made
+Fifteen ADRs, `0001` to `0013`, `0016` and `0017`, plus the register of locked decisions made
 before v1.0.0. Two more numbers, `0014` and `0015`, are reserved: reports cite
 them, and they are listed below so that no new ADR takes them, but they are not
 written yet. Start here to find which one answers a question.
@@ -23,6 +23,7 @@ written yet. Start here to find which one answers a question.
 | 0014 | SWIFT terms (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |
 | 0015 | LEI in scope (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |
 | 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | none |
+| 0017 | [What do the dates mean, and what does "valid on date D" answer?](./0017-dates-and-point-in-time.md) | Accepted | none |
 
 The Status column copies each ADR's own `**Status:**` header; a reserved
 number has no file, and its row says so. No ADR is
