@@ -140,13 +140,24 @@ def test_orders_files_that_differ_are_refused(monkeypatch):
     ("since 2026-12-23\n", "--since 2026-12-23", []),
 ])
 def test_leaks(output, code, expect):
-    assert cre.leaks(output, code, today={"2026-12-23"}) == expect
+    # Both dates injected: a refresh sets meta.source_snapshot to the run date,
+    # so reading iso10383.json here made this case pass or fail with the day
+    # (refresh run 51407471965, 2026-12-23).
+    assert cre.leaks(output, code, today={"2026-12-23"}, allowed=set()) == expect
 
 
-def test_todays_date_is_allowed_when_it_is_the_snapshot_date():
-    # On refresh day the SWIFT snapshot date is today.
-    snapshot = sorted(cre.registry_dates())[0]
-    assert cre.leaks(f"registry snapshot {snapshot}\n", "", today={snapshot}) == []
+def test_todays_date_is_allowed_when_it_is_the_snapshot_date(monkeypatch):
+    # On refresh day the snapshot date is today.
+    assert cre.leaks("registry snapshot 2027-01-15\n", "", today={"2027-01-15"},
+                     allowed={"2027-01-15"}) == []
+    # By default the allowed dates are iso10383.json's meta dates ...
+    monkeypatch.setattr(cre, "registry_dates", lambda: {"2027-01-15"})
+    assert cre.leaks("registry snapshot 2027-01-15\n", "", today={"2027-01-15"}) == []
+    # ... and an explicit set replaces them: the failing case of refresh run
+    # 51407471965, where the tree's snapshot date was the date tested.
+    monkeypatch.setattr(cre, "registry_dates", lambda: {"2026-12-23"})
+    assert cre.leaks("as of 2026-12-23\n", "", today={"2026-12-23"}, allowed=set()) == [
+        "today's date 2026-12-23"]
 
 
 def test_a_refusal_writes_nothing(tmp_path, monkeypatch, capsys):

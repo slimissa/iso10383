@@ -750,19 +750,22 @@ def registry_dates() -> set[str]:
     return {v for v in meta.values() if isinstance(v, str) and DATE.fullmatch(v)}
 
 
-def leaks(output: str, code: str, today: set[str] | None = None) -> list[str]:
+def leaks(output: str, code: str, today: set[str] | None = None,
+          allowed: set[str] | None = None) -> list[str]:
     """What in an output must not be written into the README.
 
     An absolute path that the code does not itself contain (the session's
     `/nonexistent.json` is in its command), a temporary file name, a
     timestamp, or today's date, unless the date is in the code or is one
     of iso10383.json's meta dates (on refresh day the snapshot date is
-    today).
+    today). `today` and `allowed` (the meta dates) default to the clock and
+    to iso10383.json; tests pass both, so no result depends on the date or
+    on the data in the tree.
     """
     found = [f"absolute path {x}" for x in sorted(set(ABS_PATH.findall(output))) if x not in code]
     found += [f"temporary name {x}" for x in sorted(set(TEMP_NAME.findall(output)))]
     found += [f"timestamp {x}" for x in sorted(set(STAMP.findall(output)))]
-    allowed = registry_dates() | set(DATE.findall(code))
+    allowed = (registry_dates() if allowed is None else set(allowed)) | set(DATE.findall(code))
     found += [f"today's date {x}" for x in sorted(set(DATE.findall(output)) & (today or _today()))
               if x not in allowed]
     return found
