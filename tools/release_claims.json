@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-548"
+      "contains": "tests-560"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 430 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 442 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **548** |"
+      "contains": "| **Total** | | **560** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 548, the sum of this table"
+      "contains": "The Tests badge above reads 560, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "430 tests"
+      "contains": "442 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "548 across all five"
+      "contains": "560 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "thirty-seven files in `tests/`"
+      "contains": "thirty-eight files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 548: 430 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 560: 442 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`430 passed`"
+      "contains": "`442 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 430 root tests"
+      "contains": "Any of the 442 root tests"
     },
     {
       "file": "README.md",
@@ -2140,6 +2140,46 @@
     {
       "file": "README.md",
       "absent": "thirty-six files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-548"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 430 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **548** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 548, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "430 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "548 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 548: 430 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`430 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 430 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "thirty-seven files in `tests/`"
     }
   ],
   "1.1.2": [
