@@ -992,7 +992,7 @@ The README is defended in five ways, because each catches a different failure.
 
 - **Claims pin text.** `tools/release_claims.json` holds `{file, contains}` and `{file, absent}` claims, most of them about this README, `CONTRIBUTING.md` and `docs/`. A claim catches a phrase that disappeared or a stale phrase that came back. It cannot know whether a number is right.
 - **A test pins figures to the data.** `tests/test_readme_figures.py` recomputes the counts, the status split, the hierarchy figures, the LEI and date columns and the test counts from `iso10383.json` and `tests/test_counts.json`, and fails with every mismatch listed at once. It checks 31 strings (`python3 -m pytest tests/test_readme_figures.py -q`). It does not check every number in this file: the per-field null counts and the category counts are not in its list, so they were measured by hand for this version and are dated. The worked-example and orders-5k outputs are checked by the examples test.
-- **The examples run.** `tools/check_readme_examples.py` (in pytest, `tests/test_readme_examples.py`) runs every fenced block that can run and compares what it prints with the README: the quickstarts in all four languages, the pandas, pyarrow and SQL blocks, the CLI session, the JSON records against `iso10383.json`, and the orders-5k output, run twice and byte-identical. Each block is named by its language and a hash of its text, and a new block must be run or listed with a reason, so no example goes stale unseen.
+- **The examples run.** `tools/check_readme_examples.py` (in pytest, `tests/test_readme_examples.py`) runs every fenced block that can run and compares what it prints with the README: the quickstarts in all four languages, the pandas, pyarrow and SQL blocks, the CLI session, the JSON records against `iso10383.json`, and the orders-5k output, run twice and byte-identical. Each block is named by its language and a hash of its code (its text without the output it prints), and a new block must be run or listed with a reason, so no example goes stale unseen. After a data change `check_readme_examples.py --write` rewrites the outputs, never the code, and the monthly refresh runs it.
 - **Paths exist.** `tests/test_docs_paths.py`: every repository path named in backticks here, in `CONTRIBUTING.md` and in `docs/` (under `tools/`, `tests/`, `scripts/`, `docs/`, `wrappers/`, `.github/`, `examples/` and the other directories the test lists) exists, or is in an allowlist with its reason.
 - **Counts are derived.** `tests/test_prose_counts.py` counts the workflows, the CI jobs, the written and reserved ADRs, the release gates, the wrappers and the flat exports from the tree, and every such count written here, in `CONTRIBUTING.md`, in the ADR index and in `docs/LAYERS.md` must agree.
 
@@ -1023,7 +1023,7 @@ Seven workflows in [`.github/workflows`](./.github/workflows), one per push and 
 | **`refresh.yml`** | 00:00 UTC on the 15th of every month, manual dispatch | one: download, parse, diff, regenerate, validate, open a pull request | A registry that silently falls behind SWIFT |
 | **`check-sources.yml`** | 06:00 UTC every Monday, manual dispatch | one: fetch SWIFT's file; on failure open an issue | SWIFT's file moving, vanishing or shrinking between refreshes |
 | **`check-siblings.yml`** | 06:30 UTC every Monday, manual dispatch | one per sibling: `check_iso3166_current.py --strict` and `check_exchange_calendar_current.py --strict` against the sibling's latest release tag; on failure open or comment on a `Sibling drift: <sibling>` issue | A sibling that adds or removes a code or MIC, changes its file format or becomes unreachable, left unnoticed until the next push or release |
-| **`check-refresh.yml`** | 07:00 UTC on the 16th, 17th and 18th of every month, manual dispatch | one: look for a successful `refresh.yml` run created since the 15th at 00:00 UTC; if none, open or comment on a `Refresh did not run: YYYY-MM` issue with the dispatch command | A monthly refresh that never started (the 2026-12-15 scheduled run did not; it was dispatched by hand) |
+| **`check-refresh.yml`** | 07:00 UTC on the 16th, 17th and 18th of every month, manual dispatch | one: list the `refresh.yml` runs created since the 15th at 00:00 UTC; `tools/check_refresh.py` decides whether one succeeded and renders the issue; if none did, open or comment on a `Refresh did not run: YYYY-MM` issue with the dispatch command | A monthly refresh that never started (the 2026-12-15 scheduled run did not; it was dispatched by hand) |
 | **`scheduled-audits.yml`** | 05:17 UTC daily, manual dispatch | three, one per tool: `cargo audit`, `govulncheck` (with `go vet` on push only), `pip-audit --strict`; each hands its JSON report to `tools/audit_escalate.py`, which opens or updates one `Scheduled <name> audit failing` issue (label `security-audit`) or closes it on the next green run | A new advisory against a locked crate, the Go standard library or a development tool, published after the last push (ADR 0016) |
 | **`consumer-watch.yml`** | 06:43 UTC every Tuesday, manual dispatch | one: `tools/check_consumers.py` reads each registry in `tools/consumers.json` at its latest release tag and classifies its copy of `iso10383.json`; one `Consumer lag: <name>` issue per consumer (label `consumer-watch`), opened or updated while it fails, closed when it is green | A consumer that falls behind a release whose data it reads, passes its `review_by`, or vendors a copy that no longer matches the tag it names (section 22) |
 
@@ -1251,9 +1251,11 @@ iso10383/
 │   ├── check_changelog_vendors.py       # Gate 19: a changed snapshot source_version is named in the release's CHANGELOG section
 │   ├── check_interpreter.py             # Release preflight: python3 is the .venv, requirements-dev.txt modules import
 │   ├── audit_escalate.py                # Scheduled audits: upsert, close or leave one issue per tool (ADR 0016)
+│   ├── check_refresh.py                 # check-refresh.yml's decision: the month checked, ok or missed, the issue
+│   ├── check_consumers.py               # The consumer watch: each consumer's copy at its latest release tag, classified
 │   ├── release_claims.json              # {file, contains|absent} claims, one list per release plus doc-facts
 │   ├── check_mojibake.py                # Encoding corruption and unclosed fences
-│   ├── check_readme_examples.py         # Runs the README's code blocks and compares their output (--lang, --strict)
+│   ├── check_readme_examples.py         # Runs the README's code blocks and compares their output (--lang, --strict, --write)
 │   ├── check_iso3166_current.py         # Snapshot vs ISO 3166 at its latest release tag (--strict)
 │   ├── check_exchange_calendar_current.py  # Snapshot vs Exchange Calendar at its latest release tag (--strict)
 │   ├── sibling_tags.py                  # Latest vX.Y.Z tag of a sibling (git ls-remote), shared by the drift checks
@@ -1281,7 +1283,7 @@ iso10383/
 │   ├── test_checks.py                   # The checking tools
 │   ├── test_check_release_claims.py     # The release-claims checker: exit codes, manifest keys
 │   ├── test_check_siblings_workflow.py  # check-siblings.yml: scheduled only, permissions, both checks --strict; one per-push workflow
-│   ├── test_check_refresh_workflow.py   # check-refresh.yml: 16th-18th only, no push, permissions, the issue title
+│   ├── test_check_refresh_workflow.py   # check-refresh.yml: 16th-18th only, no push, permissions, calls check_refresh.py
 │   ├── test_check_changelog_vendors.py  # Gate 19 on throwaway git repos: named, omitted, unchanged, first release
 │   ├── test_audit_escalate.py           # audit_escalate.py on real cargo-audit and pip-audit reports and a govulncheck stream
 │   ├── test_ci_matrix.py                # check-wrappers: declared minimum and current per language; pinned runners
@@ -1306,6 +1308,10 @@ iso10383/
 │   ├── test_revendor.py                 # revendor.py offline: every field, --check writes nothing, cadence, make target
 │   ├── test_readme_figures.py           # Figures the README states against iso10383.json and test_counts.json
 │   ├── test_readme_examples.py          # The README's code blocks run and print what the README says
+│   ├── test_readme_write.py             # --write: a no-op on a clean tree, restores altered outputs, never touches code
+│   ├── test_check_refresh.py            # check_refresh.py's decision table, and the old inline shell agreeing with it
+│   ├── test_check_consumers.py          # Every consumer class against fixture repositories, no network
+│   ├── test_consumer_watch_workflow.py  # consumer-watch.yml: Tuesday only, no push, permissions, the issue steps
 │   ├── test_docs_paths.py               # Backticked paths in the docs exist, or are allowlisted with a reason
 │   ├── test_prose_counts.py             # Counts of workflows, jobs, ADRs, gates, wrappers, exports derived from the tree
 │   ├── test_scripts.py                  # release.sh and verification-doc properties
@@ -1579,6 +1585,23 @@ ISO 10383 is the leaf of the MIC join graph: other registries reference `mic`; t
 | [LAS_Shell](https://github.com/slimissa/Las_shell) | Market status and prompt display | None in this repository. Named as an intended consumer; it does not appear in `docs/JOINS.md`, and no artifact here depends on it. |
 
 No external adopter is recorded. *Using this registry in your project? Open a pull request to add a row.*
+
+### The consumer watch
+
+[`tools/consumers.json`](./tools/consumers.json) lists the registries that vendor `iso10383.json`, where each keeps its copy (`snapshot_path`, with its vendoring metadata at the same path ending in `.meta.json`) and the fields it reads (`fields_read`). Today it names one: Exchange Calendar, `tools/iso10383_snapshot.json`, reading `mic`.
+
+[`tools/check_consumers.py`](./tools/check_consumers.py) reads each consumer at its latest release tag, never its `main` branch (ADR 0013), and classifies its copy against this repository's release tags:
+
+| Class | Meaning |
+|-------|---------|
+| `CURRENT` | The vendored version is this registry's latest release |
+| `BEHIND_FIELDS_CHANGED` | Behind the latest release, and the values of `fields_read` over all MICs differ between the vendored tag and the latest: a MIC added or removed, or a field the consumer reads changed |
+| `BEHIND_FIELDS_SAME` | Behind, and those values are identical: nothing the consumer reads changed |
+| `REVIEW_DUE` | The metadata's `review_by` is in the past (UTC); it combines with any other class |
+| `INTEGRITY_FAIL` | `source_version` is not a release tag here, `source_commit` is not that tag's commit, or the copy's SHA-256 is not `snapshot_sha256` |
+| `UNREADABLE` | The consumer could not be read (unreachable, no release tag, a missing file or key); never reported as lag |
+
+The classes are this registry's own. They are unrelated to qlf-sentinel's S0 to S13, which are the states of a finding's lifecycle. It exits 0 when every consumer is `CURRENT` or `BEHIND_FIELDS_SAME` without `REVIEW_DUE`, 1 on `REVIEW_DUE`, `BEHIND_FIELDS_CHANGED` or `INTEGRITY_FAIL`, and 2 on `UNREADABLE`. It also prints, as notes that never fail, the qlf-sentinel CC-2 keys missing from the metadata's `meta` object (`source`, `source_version`, `vendored_at`, `review_by`, `refresh_cadence`) and a missing `vendored_from`, this repository's own convention. [`consumer-watch.yml`](./.github/workflows/consumer-watch.yml) runs it every Tuesday at 06:43 UTC and keeps one issue per consumer, `Consumer lag: <name>` with label `consumer-watch`, open while the consumer fails and closed when it is green.
 
 ---
 

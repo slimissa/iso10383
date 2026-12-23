@@ -3348,7 +3348,11 @@
     },
     {
       "file": "README.md",
-      "contains": "│   ├── check_readme_examples.py         # Runs the README's code blocks and compares their output (--lang, --strict)"
+      "contains": "│   ├── check_readme_examples.py         # Runs the README's code blocks and compares their output (--lang, --strict, --write)"
+    },
+    {
+      "file": "README.md",
+      "absent": "│   ├── check_readme_examples.py         # Runs the README's code blocks and compares their output (--lang, --strict)"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -3377,6 +3381,150 @@
     {
       "file": "CHANGELOG.md",
       "contains": "- `pandas==3.0.5` joins `requirements-dev.txt` and `constraints.txt`"
+    },
+    {
+      "file": "tools/check_readme_examples.py",
+      "contains": "def write(groups: list[str], strict: bool, blocks: list[Block]) -> int:"
+    },
+    {
+      "file": "tools/check_readme_examples.py",
+      "contains": "def print_sites(text: str, comment: str) -> list[Site]:"
+    },
+    {
+      "file": "tools/check_readme_examples.py",
+      "contains": "OUTPUT_ONLY = {\"text\", \"json\"}"
+    },
+    {
+      "file": "tools/check_readme_examples.py",
+      "contains": "help=\"rewrite, in README.md, the outputs the check compares\""
+    },
+    {
+      "file": "tests/test_readme_write.py",
+      "contains": "def test_write_restores_every_altered_output(round_trip):"
+    },
+    {
+      "file": "tests/test_readme_write.py",
+      "contains": "def test_write_never_changes_code_or_prose(round_trip):"
+    },
+    {
+      "file": "tests/test_readme_write.py",
+      "contains": "def test_orders_runs_that_differ_are_refused(monkeypatch):"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "run: python3 tools/check_readme_examples.py --write --lang python --lang js --lang go --lang rust"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "steps.examples.outcome != 'success'"
+    },
+    {
+      "file": "README.md",
+      "contains": "f=next(x for x in m['files'] if x['path']=='schema.json')"
+    },
+    {
+      "file": "README.md",
+      "absent": "f=next(x for x in m['files'] if x['path']=='iso10383.json')"
+    },
+    {
+      "file": "README.md",
+      "contains": "- **The example outputs are regenerated.** `check_readme_examples.py --write --lang python --lang js --lang go --lang rust`"
+    },
+    {
+      "file": "README.md",
+      "contains": "opens a pull request with `peter-evans/create-pull-request` (v8.1.4)"
+    },
+    {
+      "file": "README.md",
+      "absent": "`peter-evans/create-pull-request@v6`"
+    },
+    {
+      "file": "README.md",
+      "contains": "- **The pull request is a draft in three cases:**"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### After the data changes: the README"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### Add a consumer"
+    },
+    {
+      "file": "tools/check_refresh.py",
+      "contains": "def month_checked(today: dt.date) -> str:"
+    },
+    {
+      "file": "tests/test_check_refresh.py",
+      "contains": "def test_the_old_shell_agrees(tmp_path, today, runs, month, since, decision):"
+    },
+    {
+      "file": ".github/workflows/check-refresh.yml",
+      "contains": "since=\"$(python3 tools/check_refresh.py since)\""
+    },
+    {
+      "file": ".github/workflows/check-refresh.yml",
+      "contains": "if: steps.look.outputs.decision == 'missed'"
+    },
+    {
+      "file": "tools/check_consumers.py",
+      "contains": "(src/qlf_sentinel/findings/lifecycle.py at 2e7e547)."
+    },
+    {
+      "file": "tools/check_consumers.py",
+      "contains": "CC2_KEYS = (\"source\", \"source_version\", \"vendored_at\", \"review_by\", \"refresh_cadence\")"
+    },
+    {
+      "file": "tools/check_consumers.py",
+      "contains": "BEHIND_FIELDS_CHANGED = \"BEHIND_FIELDS_CHANGED\""
+    },
+    {
+      "file": "tools/audit_escalate.py",
+      "contains": "def issue_action(failing: bool, issue_open: bool) -> str:"
+    },
+    {
+      "file": "tests/test_check_consumers.py",
+      "contains": "def test_behind_fields_same_when_only_an_unread_field_changes(tmp_path):"
+    },
+    {
+      "file": ".github/workflows/consumer-watch.yml",
+      "contains": "- cron: \"43 6 * * 2\""
+    },
+    {
+      "file": ".github/workflows/consumer-watch.yml",
+      "contains": "gh issue create --title \"$title\" --label consumer-watch --body-file body.md"
+    },
+    {
+      "file": "tests/test_consumer_watch_workflow.py",
+      "contains": "def test_permissions_are_contents_read_and_issues_write_only():"
+    },
+    {
+      "file": "README.md",
+      "contains": "### The consumer watch"
+    },
+    {
+      "file": "README.md",
+      "contains": "They are unrelated to qlf-sentinel's S0 to S13, which are the states of a finding's lifecycle."
+    },
+    {
+      "file": "README.md",
+      "contains": "| **`consumer-watch.yml`** | 06:43 UTC every Tuesday, manual dispatch |"
+    },
+    {
+      "file": "README.md",
+      "contains": "`tools/check_refresh.py` decides whether one succeeded and renders the issue"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- `check_readme_examples.py --write`: rewrites, in the README, the output of every block the check compares"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- `tools/check_consumers.py` and `consumer-watch.yml` (Tuesday 06:43 UTC, and dispatch)"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "It now hashes `schema.json`, listed in the manifest and not touched by a refresh."
     }
   ]
 }

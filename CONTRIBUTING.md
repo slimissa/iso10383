@@ -26,6 +26,7 @@ rules and the source discipline if nothing else.
   - [Name a path in the docs](#name-a-path-in-the-docs)
   - [Counts are derived](#counts-are-derived)
   - [Re-vendor a sibling snapshot](#re-vendor-a-sibling-snapshot)
+  - [Add a consumer](#add-a-consumer)
 - [The monthly refresh](#the-monthly-refresh)
 - [Cutting a release](#cutting-a-release)
 - [Commit conventions](#commit-conventions)
@@ -488,8 +489,11 @@ hex digits of the SHA-256 of its text, so editing a block renames it.
    the code prints, never the comparison.
 
 The orders-5k block is `analyze.py`'s output byte for byte, with
-its final empty line. After a data change, regenerate it with
-`cd examples/orders-5k && python3 generate_facts.py && python3 analyze.py`.
+its final empty line. After a data change, don't edit outputs by
+hand: `python3 tools/check_readme_examples.py --write` rewrites every
+compared output from what the blocks print, never their code (see
+The monthly refresh). A block's name hashes its code without its
+output, so a rewritten output keeps its name in `PLAN`.
 
 ### Name a path in the docs
 
@@ -514,6 +518,28 @@ or in words, must agree. A commit that adds a job, a workflow, an ADR
 or a gate changes every sentence the test names, in the same commit.
 A phrase that counts something else (a test count, an ISO number)
 goes in its `ALLOWLIST` with the reason.
+
+### Add a consumer
+
+A registry that vendors `iso10383.json` gets an entry in
+`tools/consumers.json`:
+
+1. Add `{name, repo, snapshot_path, fields_read}`. `repo` is
+   `owner/name` on GitHub; `snapshot_path` is the path of its copy in
+   that repository, whose metadata is the same path ending in
+   `.meta.json`; `fields_read` lists every field of a MIC record its
+   code reads, from its source, with the file and lines in the
+   `_comment`.
+2. Add its row to README section 22, and its edge to `docs/JOINS.md`
+   if it is new (`tests/test_consumers_json.py` ties the three).
+3. Run `python3 tools/check_consumers.py`. Its metadata needs
+   `source_version`, `source_commit`, `snapshot_sha256` and
+   `review_by`, in `meta` or at the top level; without one it is
+   `UNREADABLE` (exit 2). The CC-2 and `vendored_from` notes are
+   reported, not failed: ask the consumer to fix them there.
+
+`consumer-watch.yml` picks the entry up on its next run and keeps
+one `Consumer lag: <name>` issue for it.
 
 ### Re-vendor a sibling snapshot
 

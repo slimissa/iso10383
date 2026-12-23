@@ -46,6 +46,8 @@ ALLOWLIST = [
      "sibling repository"),
     ("tests/test_cargo_audit_escalate.py", "docs/decisions/0016-dependency-audits-and-lock.md",
      "sibling repository"),
+    # README section 22: where Exchange Calendar keeps its copy of iso10383.json.
+    ("tools/iso10383_snapshot.json", "README.md", "sibling repository"),
     # The README's open item: the file does not exist, and the README says so.
     ("docs/legal/SWIFT_REDISTRIBUTION.md", "README.md", "stated as absent"),
     # "Say you want an XML export": the walk-through of adding an export.
