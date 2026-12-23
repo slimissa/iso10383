@@ -71,6 +71,17 @@ def test_readme_figures_match_data():
         f"{F(total)} data rows ({F(total + 1)} lines)",
     ]
 
+    # The snapshot the README says it describes. A refresh moves
+    # meta.source_snapshot (and meta.source_hash when SWIFT's file changes);
+    # the refresh rehearsal of 2026-12-23 (PR #4) left these three sentences
+    # on the old date while the docs check reported the figures as current.
+    snap, cats = meta["source_snapshot"], len({m["market_category"] for m in mics})
+    expected += [
+        f"snapshot {snap}, `{meta['source_hash'][:15]}...` recorded in `meta.source_hash`",
+        f"produced from the committed files at snapshot {snap} (",
+        f"The {snap} snapshot uses {cats}.",
+    ]
+
     # Test counts: declared in tests/test_counts.json, quoted in the README
     tc = json.loads((ROOT / "tests" / "test_counts.json").read_text(encoding="utf-8"))
     wrappers = tc["python"] + tc["javascript"] + tc["rust"] + tc["go"]
