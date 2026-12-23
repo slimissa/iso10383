@@ -148,10 +148,16 @@ def advisories(tool: str, report) -> tuple[list[dict], list[dict]]:
     return vulns, warns
 
 
+def issue_action(failing: bool, issue_open: bool) -> str:
+    """The one-issue rule: "upsert" while failing, "close" once green with
+    the issue open, "none" otherwise. tools/check_consumers.py uses it too."""
+    return "upsert" if failing else ("close" if issue_open else "none")
+
+
 def decide(tool: str, report, exit_code: int, issue_open: bool) -> dict:
     vulns, warns = advisories(tool, report)
     failing = exit_code != 0 or bool(vulns)
-    action = "upsert" if failing else ("close" if issue_open else "none")
+    action = issue_action(failing, issue_open)
     return {
         "tool": tool,
         "failing": failing,
