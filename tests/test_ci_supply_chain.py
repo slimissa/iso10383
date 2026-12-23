@@ -18,13 +18,17 @@ WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 # The pins, with how each was obtained: the ISO 4217 pins (slimissa/iso4217
 # main, 2026-12-22) verbatim, each SHA re-read with `git ls-remote --tags`;
 # create-pull-request's v8.1.4 is a lightweight tag on this commit.
+# install-action v2.91.7 (2026-12-22) is the newest v2 tag whose
+# manifests/cargo-audit.json has a prebuilt 0.23.0 for x86_64 Linux
+# (x86_64_linux_musl); v2.87.26's has no 0.23.0. Lightweight tag; SHA
+# from `git ls-remote --tags`.
 PINS = {
     "actions/checkout": ("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"),
     "actions/setup-python": ("5fda3b95a4ea91299a34e894583c3862153e4b97", "v7.0.0"),
     "actions/setup-node": ("949feb2413d6458794dcd2491c4babbbce0c15c1", "v7.1.0"),
     "actions/setup-go": ("b7ad1dad31e06c5925ef5d2fc7ad053ef454303e", "v7.0.0"),
     "dtolnay/rust-toolchain": ("d915a31d3cb64096b97269d1c7dd6373c82e7d31", "master"),
-    "taiki-e/install-action": ("f7e5d7c961414b23f5b25b2da9294395d08513ad", "v2.87.26"),
+    "taiki-e/install-action": ("4fead11d320dd82fe0017341561c0da863a5896b", "v2.91.7"),
     "peter-evans/create-pull-request": ("197560e40247a4a511e4a792e6dbcfbcabd37b03", "v8.1.4"),
 }
 
