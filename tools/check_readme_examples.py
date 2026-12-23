@@ -200,13 +200,14 @@ PLAN: dict[str, tuple[str, str]] = {
     "bash-af6ac6b6": ("skip", "refresh: downloads the SWIFT file and rewrites the registry (network)"),
     "bash-4b69febb": ("skip", "placeholder: raw/MIC_YYYYMMDD.csv names a cached raw file"),
     "bash-98019c16": ("skip", "release: release.sh with a <version> placeholder"),
-    "bash-313d05ba": ("shell-expect", "registry_release.json's tag and a file hash"),
+    "bash-3fe1e5a6": ("shell-expect", "registry_release.json's tag and the hash of schema.json, "
+                      "a file a refresh does not change"),
     "text-2": ("skip", "a directory overview, not a command or its output"),
 }
 
 # Expected stdout for shell-expect blocks. "<version>" is VERSION.
 EXPECT = {
-    "bash-313d05ba": ["v<version> None", "True"],
+    "bash-3fe1e5a6": ["v<version> None", "True"],
 }
 
 GROUP_OF_KIND = {

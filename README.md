@@ -996,7 +996,7 @@ The README is defended in five ways, because each catches a different failure.
 - **Paths exist.** `tests/test_docs_paths.py`: every repository path named in backticks here, in `CONTRIBUTING.md` and in `docs/` (under `tools/`, `tests/`, `scripts/`, `docs/`, `wrappers/`, `.github/`, `examples/` and the other directories the test lists) exists, or is in an allowlist with its reason.
 - **Counts are derived.** `tests/test_prose_counts.py` counts the workflows, the CI jobs, the written and reserved ADRs, the release gates, the wrappers and the flat exports from the tree, and every such count written here, in `CONTRIBUTING.md`, in the ADR index and in `docs/LAYERS.md` must agree.
 
-The release gate runs them all (the claims as gate 6, the tests inside gate 14). The monthly refresh runs the figure and examples tests as an advisory step only ([Continuous integration](#14-continuous-integration)).
+The release gate runs them all (the claims as gate 6, the tests inside gate 14). The monthly refresh rewrites the example outputs (`--write`) and runs the figure test as an advisory step only ([Continuous integration](#14-continuous-integration)).
 
 ### Tests
 
@@ -1051,11 +1051,12 @@ SWIFT publishes the MIC file on the **second Monday of each month**; modificatio
 
 #### The monthly process
 
-[`refresh.yml`](./.github/workflows/refresh.yml) runs at 00:00 UTC on the 15th and on manual dispatch. It downloads the current file to `raw/MIC_new.csv`, copies the old registry aside, parses the new file into `iso10383.json` (`--version` from `VERSION`, `--snapshot-date` today), diffs old against new with `refresh_diff.py`, regenerates the exports and bundles, validates, runs an advisory docs check, and opens a pull request with `peter-evans/create-pull-request@v6`. Nothing merges on its own.
+[`refresh.yml`](./.github/workflows/refresh.yml) runs at 00:00 UTC on the 15th and on manual dispatch. It downloads the current file to `raw/MIC_new.csv`, copies the old registry aside, parses the new file into `iso10383.json` (`--version` from `VERSION`, `--snapshot-date` today), diffs old against new with `refresh_diff.py`, regenerates the exports and bundles, rewrites the README example outputs, validates, runs an advisory docs check, and opens a pull request with `peter-evans/create-pull-request` (v8.1.4). Nothing merges on its own.
 
-- **The Validate step deselects the figure test and the examples test.** A refresh always changes the counts, and the README examples print counts too, so the step runs `validate.py`, `check_version_consistency.py` and `pytest tests/` with `--deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py`.
-- **The docs check is advisory.** The next step runs the figure test, the examples test and the claims check, prints their tails and exits 0 whatever they report. Only the two tests' result feeds the pull request.
-- **The pull request is a draft in two cases:** `refresh_diff.py` exits 1 (`REMOVED > 0`), or the figure test or the examples test fails. In the second case the body carries a warning that the README figures or examples are stale and must be fixed before a release. A human converts a draft to ready after reading the removed MICs in the workflow log and correcting the figures.
+- **The example outputs are regenerated.** `check_readme_examples.py --write --lang python --lang js --lang go --lang rust` rewrites what each compared README example prints, in the pull request's commit; a toolchain missing on the runner is a skip. It never changes code or prose. On a refusal (an output that is not stable, or that it cannot map back) it writes nothing, and the pull request is a draft.
+- **The Validate step deselects the figure test and the examples test.** A refresh always changes the counts, and if `--write` refused the README examples print stale counts too, so the step runs `validate.py`, `check_version_consistency.py` and `pytest tests/` with `--deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py`.
+- **The docs check is advisory.** The next step runs the figure test and the claims check, prints their tails and exits 0 whatever they report. Only the figure test's result feeds the pull request.
+- **The pull request is a draft in three cases:** `refresh_diff.py` exits 1 (`REMOVED > 0`), the figure test fails, or `--write` refused. The body says that the example outputs were regenerated and must be reviewed in the diff, warns when figures are stale, and says that figures are never regenerated. A human converts a draft to ready after reading the removed MICs in the workflow log and correcting the figures.
 - **Repository setting.** `create-pull-request` with the default token needs "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General. This tree cannot show whether it is enabled; it is a setting of the GitHub repository, not a file.
 
 A draft pull request whose CI is green is therefore expected: the figure test is deselected in the refresh run and enforced later, at the release gate. The history of the `REMOVED > 0` guard, including the 2026-10-10 defect fix, is in [ADR 0003](./docs/decisions/0003-monthly-refresh.md) and [ADR 0011](./docs/decisions/0011-reprocessing.md). The registry is a monthly batch, not a stream.
@@ -1152,7 +1153,7 @@ A consumer checking which tag a manifest describes, and that a file on disk is t
 python3 -c "import json; m=json.load(open('registry_release.json')); print(m['tag'], m['commit'])"
 # v<version> None   (the commit comes from: git rev-parse "<tag>^{commit}")
 
-python3 -c "import hashlib, json; m=json.load(open('registry_release.json')); f=next(x for x in m['files'] if x['path']=='iso10383.json'); print(hashlib.sha256(open('iso10383.json','rb').read()).hexdigest()==f['sha256'])"
+python3 -c "import hashlib, json; m=json.load(open('registry_release.json')); f=next(x for x in m['files'] if x['path']=='schema.json'); print(hashlib.sha256(open('schema.json','rb').read()).hexdigest()==f['sha256'])"
 # True
 ```
 

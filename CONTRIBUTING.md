@@ -582,6 +582,29 @@ CHANGED:  5 (market_name=3, country_code=2)
 REMOVED:  0 (0 operating, 0 segment)
 ```
 
+### After the data changes: the README
+
+Once the diff is accepted (if `REMOVED > 0`, see below first):
+
+1. Regenerate the exports and the bundles, as the workflow does:
+   `python3 tools/export_csv.py`, `python3 tools/export_sql.py`,
+   `python3 tools/export_parquet.py`, `python3 tools/sync_wrappers.py`.
+2. Run `python3 tools/check_readme_examples.py --write`, with
+   `--lang js --lang go --lang rust` where those toolchains are
+   installed. It rewrites the outputs the README examples print, never
+   their code or the prose. If it refuses (an output that is not
+   stable, or that it cannot map back to its block), it writes nothing
+   and says why.
+3. Review the README diff. Every changed line is an example output:
+   read it as you read the data diff.
+4. Fix the figures in the prose by hand.
+   `python3 -m pytest tests/test_readme_figures.py -q` lists the stale
+   ones. No tool writes them.
+
+The refresh workflow does steps 1 and 2 in the pull request's commit,
+and opens the pull request as a draft when a figure is stale or
+`--write` refused.
+
 ### If `REMOVED > 0`
 
 **Stop.** Do not regenerate artifacts. Do not commit.

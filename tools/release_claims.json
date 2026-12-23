@@ -3120,7 +3120,11 @@
     },
     {
       "file": ".github/workflows/refresh.yml",
-      "contains": "python3 -m pytest tests/test_readme_figures.py tests/test_readme_examples.py -q > /tmp/figs.txt 2>&1"
+      "contains": "python3 -m pytest tests/test_readme_figures.py -q > /tmp/figs.txt 2>&1"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "absent": "python3 -m pytest tests/test_readme_figures.py tests/test_readme_examples.py -q"
     },
     {
       "file": ".github/workflows/validate.yml",

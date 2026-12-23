@@ -61,6 +61,17 @@ jobs:
           python3 tools/export_parquet.py
           python3 tools/sync_wrappers.py
 
+      - name: Regenerate the README example outputs
+        id: examples
+        # The outputs the README examples print come from the data, so the
+        # refresh rewrites them (check_readme_examples.py --write), in the
+        # same commit as the data. All four groups: the JavaScript
+        # quickstart prints a segment count. A toolchain missing on the
+        # runner is a skip. On a refusal nothing is written and the pull
+        # request is a draft.
+        continue-on-error: true
+        run: python3 tools/check_readme_examples.py --write --lang python --lang js --lang go --lang rust
+
       - name: Validate
         run: |
           python3 tools/validate.py
@@ -72,8 +83,9 @@ jobs:
         run: |
           # Advisory on purpose: a refresh always changes counts, so stale docs must not stop the PR from opening.
           # They turn it into a draft with a warning. A manifest --check is NOT used here: it is always STALE until release.sh regenerates it.
+          # The example outputs were regenerated above; what is left is the figures in the prose, which a human fixes.
           set +e
-          python3 -m pytest tests/test_readme_figures.py tests/test_readme_examples.py -q > /tmp/figs.txt 2>&1
+          python3 -m pytest tests/test_readme_figures.py -q > /tmp/figs.txt 2>&1
           echo "figs=$?" >> "$GITHUB_OUTPUT"
           python3 tools/check_release_claims.py --pending > /tmp/claims.txt 2>&1
           echo "claims=$?" >> "$GITHUB_OUTPUT"
@@ -89,12 +101,14 @@ jobs:
 
             ${{ steps.diff.outputs.code == '1' && '**REMOVED > 0. This draft requires human confirmation before merge.**' || 'No removals. Safe to review.' }}
             The removed MICs and the full diff are in the workflow log (step "Diff").
-            ${{ steps.docs.outputs.figs != '0' && '**README figures or examples are stale (tests/test_readme_figures.py or tests/test_readme_examples.py fails). Fix the docs before releasing.**' || 'README figures and examples match the data.' }}
+            ${{ steps.examples.outcome == 'success' && 'The README example outputs were regenerated from the new data (`check_readme_examples.py --write`): review them in this diff.' || '**`check_readme_examples.py --write` refused or failed, so nothing in the README examples was regenerated: see the step "Regenerate the README example outputs" in the workflow log.**' }}
+            ${{ steps.docs.outputs.figs != '0' && '**README figures are stale (tests/test_readme_figures.py fails). Fix the docs before releasing.**' || 'README figures match the data.' }}
+            Figures in the README prose are never regenerated: a human fixes them.
 
             **Before merging:**
-            - Review the diff in the workflow log.
+            - Review the diff in the workflow log, and the README example outputs in this diff.
             - If `REMOVED > 0`, confirm the removal is intentional.
             - Add a `CHANGELOG.md` entry.
-          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' }}
+          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' || steps.examples.outcome != 'success' }}
           commit-message: "Refresh: ISO 10383 snapshot"
           delete-branch: true
