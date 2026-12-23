@@ -926,27 +926,27 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-634"
+      "contains": "tests-639"
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 516 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 521 |"
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **634** |"
+      "contains": "| **Total** | | **639** |"
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 634, the sum of this table"
+      "contains": "The Tests badge above reads 639, the sum of this table"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "516 tests"
+      "contains": "521 tests"
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "634 across all five"
+      "contains": "639 across all five"
     },
     {
       "file": "README.md",
@@ -984,7 +984,7 @@
     },
     {
       "file": "README.md",
-      "contains": "forty-one files in `tests/`"
+      "contains": "forty-two files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1135,15 +1135,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 634: 516 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 639: 521 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
-      "contains": "`516 passed`"
+      "contains": "`521 passed`"
     },
     {
       "file": "README.md",
-      "contains": "Any of the 516 root tests"
+      "contains": "Any of the 521 root tests"
     },
     {
       "file": "README.md",
@@ -1479,7 +1479,7 @@
     },
     {
       "file": "README.md",
-      "contains": "six CI workflows (one per push, five scheduled)"
+      "contains": "seven CI workflows (one per push, six scheduled)"
     },
     {
       "file": "README.md",
@@ -1495,7 +1495,7 @@
     },
     {
       "file": "README.md",
-      "contains": "Six workflows in [`.github/workflows`](./.github/workflows), one per push and five scheduled:"
+      "contains": "Seven workflows in [`.github/workflows`](./.github/workflows), one per push and six scheduled:"
     },
     {
       "file": "README.md",
@@ -1911,7 +1911,7 @@
     },
     {
       "file": "README.md",
-      "contains": "        └── scheduled-audits.yml         # Daily 05:17 UTC: cargo audit, govulncheck, pip-audit; one issue per failing tool"
+      "contains": "        ├── scheduled-audits.yml         # Daily 05:17 UTC: cargo audit, govulncheck, pip-audit; one issue per failing tool"
     },
     {
       "file": "docs/RELEASE_PATTERN.md",
@@ -2336,6 +2336,58 @@
     {
       "file": "README.md",
       "absent": "forty files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-634"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 516 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **634** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 634, the sum of this table"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "516 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "634 across all five"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 634: 516 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`516 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 516 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "forty-one files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "six CI workflows (one per push, five scheduled)"
+    },
+    {
+      "file": "README.md",
+      "absent": "Six workflows in [`.github/workflows`](./.github/workflows), one per push and five scheduled:"
+    },
+    {
+      "file": "README.md",
+      "absent": "        └── scheduled-audits.yml         # Daily 05:17 UTC: cargo audit, govulncheck, pip-audit; one issue per failing tool"
     }
   ],
   "1.1.2": [

@@ -183,7 +183,7 @@ COUNTS = derived()
 
 def test_derived_counts():
     # Pinned so a change in the tree is seen here as well as in the prose.
-    assert COUNTS == {"workflows": 6, "per-push workflows": 1, "scheduled workflows": 5,
+    assert COUNTS == {"workflows": 7, "per-push workflows": 1, "scheduled workflows": 6,
                       "jobs": 8, "written ADRs": 14, "reserved ADRs": 2, "gates": 19,
                       "wrappers": 4, "flat exports": 9}
 
@@ -208,7 +208,7 @@ def test_allowlist_reasons_are_written():
 @pytest.mark.parametrize("old,new,message", [
     ("CI runs eight jobs on every push", "CI runs seven jobs on every push",
      "'seven jobs' says 7 jobs; the tree has 8"),
-    ("Six workflows in", "Five workflows in", "'Five workflows' says 5 workflows; the tree has 6"),
+    ("Seven workflows in", "Six workflows in", "'Six workflows' says 6 workflows; the tree has 7"),
     ("All nine flat exports", "All ten flat exports", "'ten flat exports' says 10 flat exports"),
     ("| 19 checks in", "| 18 checks in", "'18 checks' says 18 gates; the tree has 19"),
     ("manual dispatch | eight, below |", "manual dispatch | seven, below |",

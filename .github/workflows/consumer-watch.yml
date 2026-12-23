@@ -1,0 +1,75 @@
+name: consumer-watch
+
+# Weekly watch of the registries that vendor iso10383.json
+# (tools/consumers.json). tools/check_consumers.py reads each consumer at its
+# latest release tag and classifies it: CURRENT, BEHIND_FIELDS_CHANGED,
+# BEHIND_FIELDS_SAME, REVIEW_DUE, INTEGRITY_FAIL or UNREADABLE. One issue per
+# consumer, "Consumer lag: <name>" with label `consumer-watch`, is created or
+# updated while the consumer fails (exit 1 or 2) and closed once it is green;
+# the decision is tools/audit_escalate.py's issue_action. The issue is the
+# only state: no commits from CI.
+#
+# Scheduled and dispatched only: it does not run on push and is not part of
+# the release poll.
+
+on:
+  schedule:
+    - cron: "43 6 * * 2"        # 06:43 UTC every Tuesday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  consumer-watch:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0          # every release tag: the latest, and each vendored one
+
+      - name: Check the consumers
+        # The escalation step decides the job's status, not this one.
+        run: |
+          set +e
+          python3 tools/check_consumers.py --json > "$RUNNER_TEMP/report.json"
+          echo "$?" > "$RUNNER_TEMP/exit"
+          exit 0
+
+      - name: Escalate (one issue per consumer, label consumer-watch)
+        # always(): a run whose check failed still reaches the issues, as
+        # "no report" for every consumer.
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 -c "import json; [print(c['name']) for c in json.load(open('tools/consumers.json'))['consumers']]" \
+            > "$RUNNER_TEMP/names"
+          failed=0
+          while IFS= read -r name <&3; do
+            title="Consumer lag: $name"
+            num="$(gh issue list --label consumer-watch --state open --limit 50 --json number,title \
+                    --jq ".[] | select(.title == \"$title\") | .number" | head -n1)"
+            open=false; if [ -n "$num" ]; then open=true; fi
+            python3 tools/check_consumers.py --escalate "$RUNNER_TEMP/report.json" --consumer "$name" \
+              --issue-open "$open" --run-url "$RUN_URL" --body-out body.md --decision-out decision.json
+            action="$(python3 -c "import json; print(json.load(open('decision.json'))['action'])")"
+            if [ "$action" = close ] && [ -n "$num" ]; then
+              gh issue close "$num" --comment "Green consumer-watch run: $RUN_URL"
+            elif [ "$action" = upsert ]; then
+              gh label create consumer-watch --color FBCA04 --description "A consumer of iso10383 lags or cannot be read" 2>/dev/null || true
+              if [ -n "$num" ]; then
+                gh issue edit "$num" --body-file body.md
+              else
+                gh issue create --title "$title" --label consumer-watch --body-file body.md
+              fi
+              cat body.md >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::$title: $(python3 -c "import json; print(', '.join(json.load(open('decision.json'))['classes']))")"
+              failed=1
+            fi
+          done 3< "$RUNNER_TEMP/names"
+          exit "$failed"
