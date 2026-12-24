@@ -8,7 +8,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 [![Refresh](https://github.com/slimissa/iso10383/actions/workflows/refresh.yml/badge.svg)](https://github.com/slimissa/iso10383/actions/workflows/refresh.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Schema](https://img.shields.io/badge/schema-1.0.0-green.svg)](./schema.json)
-[![Registry](https://img.shields.io/badge/registry-1.1.10-orange.svg)](./CHANGELOG.md)
+[![Registry](https://img.shields.io/badge/registry-1.2.0-orange.svg)](./CHANGELOG.md)
 [![MICs](https://img.shields.io/badge/MICs-2904-blue.svg)](./iso10383.json)
 [![Wrappers](https://img.shields.io/badge/wrappers-4-purple.svg)](./wrappers/)
 [![Tests](https://img.shields.io/badge/tests-730-success.svg)](./tests/)
@@ -792,8 +792,8 @@ python3 generate_facts.py && python3 analyze.py
    narrow           108,062     234,333   295,441
    wide             130,810     732,689   744,470
    copying adds 22,748 bytes of Parquet and 498,356 bytes in memory (99 per order)
-   the join's other side, iso10383.parquet, is 204,066 bytes, shared by every table
-   narrow + the whole registry file: 312,128 bytes, more than wide (130,810) in Parquet at this row count
+   the join's other side, iso10383.parquet, is 204,065 bytes, shared by every table
+   narrow + the whole registry file: 312,127 bytes, more than wide (130,810) in Parquet at this row count
 
 2. Join on mic
    5,000 of 5,000 orders found their MIC in the registry

@@ -4,9 +4,9 @@
     "active": 2322,
     "broken_chains": 0,
     "claims": {
-      "doc_facts": 395,
-      "in_file": 512,
-      "verified": 439
+      "doc_facts": 643,
+      "in_file": 1031,
+      "verified": 914
     },
     "countries": 149,
     "expired": 581,
@@ -18,9 +18,9 @@
       "go": 31,
       "javascript": 29,
       "python": 31,
-      "root": 227,
+      "root": 612,
       "rust": 27,
-      "total": 345
+      "total": 730
     },
     "total": 2904,
     "updated": 1
@@ -28,10 +28,10 @@
   "distribution": "source-only",
   "files": [
     {
-      "bytes": 1724961,
+      "bytes": 1724960,
       "layer": 1,
       "path": "iso10383.json",
-      "sha256": "13ee22ac865833db1fc9be18f4882f0e61ae241ceb707a91a9369eab0b172407"
+      "sha256": "7cbd124961151445e966cb2070e2390cc857b22d71be6a246803579a4921b5eb"
     },
     {
       "bytes": 5930,
@@ -58,34 +58,34 @@
       "sha256": "b2fdce92e6a87cc7ccc07317a7c6bceff97da9783a35ff867f5daa9e42be856c"
     },
     {
-      "bytes": 378390,
+      "bytes": 378389,
       "layer": 2,
       "path": "iso10383.mysql.sql",
-      "sha256": "8a3361af47dd403992c4f180dd2bb3bfc1f2edee52ce4c539504af048db4617e"
+      "sha256": "8128a4b5e886924427653cb17e1d547f4e19b3a6856931e84e19a9ecd1afca4c"
     },
     {
-      "bytes": 204066,
+      "bytes": 204065,
       "layer": 2,
       "path": "iso10383.parquet",
-      "sha256": "3e0775182b3faaf44d2684140dc034441019bd57cb1c06c46a3687e48ca36118"
+      "sha256": "d7fffb7056567a602bdfbe66a1022f069c701c28d49fd59932302ee025207447"
     },
     {
-      "bytes": 983446,
+      "bytes": 983445,
       "layer": 2,
       "path": "iso10383.postgresql.sql",
-      "sha256": "826ea16f0ab04d0146a5b19df2b8317de7eaf3e3a47e29eb888a3e42202bad41"
+      "sha256": "466246c99a2854e733f218e29954f9269c7a0178b18f01161360e4985f5923d1"
     },
     {
-      "bytes": 983332,
+      "bytes": 983331,
       "layer": 2,
       "path": "iso10383.sql",
-      "sha256": "d2c6b5117e6a02027eee1b1c70431d845f91035b2ca9be822a0ba41acf9c5e71"
+      "sha256": "a81598eb63bda6b99a955c48a3b97a9008aca063a8b1687581b576e3a8da6eb3"
     },
     {
-      "bytes": 928029,
+      "bytes": 928028,
       "layer": 2,
       "path": "iso10383.sqlite.sql",
-      "sha256": "b2e40c85ae5558f5a4140b5607f70ba076862b0b7d9185f7d6318d59c8786769"
+      "sha256": "0c3a6c5d710c5c0db0af6895ab33bcd2859ecc55802583ac8d2b4ca1789781b2"
     },
     {
       "bytes": 523302,
@@ -94,32 +94,32 @@
       "sha256": "5aba676c5db6ccf2794a91f885554dca38c4fcca0d459c6666bc7c604bbfc1ee"
     },
     {
-      "bytes": 1724961,
+      "bytes": 1724960,
       "layer": 3,
       "path": "wrappers/go/data/iso10383.json",
-      "sha256": "13ee22ac865833db1fc9be18f4882f0e61ae241ceb707a91a9369eab0b172407"
+      "sha256": "7cbd124961151445e966cb2070e2390cc857b22d71be6a246803579a4921b5eb"
     },
     {
-      "bytes": 1724961,
+      "bytes": 1724960,
       "layer": 3,
       "path": "wrappers/javascript/src/data/iso10383.json",
-      "sha256": "13ee22ac865833db1fc9be18f4882f0e61ae241ceb707a91a9369eab0b172407"
+      "sha256": "7cbd124961151445e966cb2070e2390cc857b22d71be6a246803579a4921b5eb"
     },
     {
-      "bytes": 1724961,
+      "bytes": 1724960,
       "layer": 3,
       "path": "wrappers/python/src/iso10383/data/iso10383.json",
-      "sha256": "13ee22ac865833db1fc9be18f4882f0e61ae241ceb707a91a9369eab0b172407"
+      "sha256": "7cbd124961151445e966cb2070e2390cc857b22d71be6a246803579a4921b5eb"
     },
     {
-      "bytes": 1724961,
+      "bytes": 1724960,
       "layer": 3,
       "path": "wrappers/rust/data/iso10383.json",
-      "sha256": "13ee22ac865833db1fc9be18f4882f0e61ae241ceb707a91a9369eab0b172407"
+      "sha256": "7cbd124961151445e966cb2070e2390cc857b22d71be6a246803579a4921b5eb"
     }
   ],
   "registry": "iso10383",
-  "released": "2026-12-15",
+  "released": "2026-12-24",
   "schema_version": "1.0.0",
   "source": {
     "name": "SWIFT ISO10383_MIC.csv",
@@ -127,25 +127,25 @@
     "snapshot": "2026-12-15",
     "url": "https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv"
   },
-  "tag": "v1.1.10",
+  "tag": "v1.2.0",
   "tag_object": null,
   "vendors": [
     {
       "file": "tools/exchange_calendar_snapshot.json",
       "name": "exchange-calendar",
-      "review_by": "2027-03-15",
-      "sha256": "618012e5565f22ad4d49575ec00007ef68f262090462a88924882acf874078d3",
-      "source_version": "2.43.3",
-      "vendored_at": "2026-12-15"
+      "review_by": "2027-03-24",
+      "sha256": "b9397f460ca3a70c7ba0e7f958beaee4f7f62a141929db1d61dc39193168bf50",
+      "source_version": "2.44.0",
+      "vendored_at": "2026-12-24"
     },
     {
       "file": "tools/iso3166_snapshot.json",
       "name": "iso3166",
-      "review_by": "2027-12-15",
-      "sha256": "24c18d5da3a8015716133edce02f10585bddf73f254ed6d640f15c4b6f8957ef",
-      "source_version": "1.15.2",
-      "vendored_at": "2026-12-15"
+      "review_by": "2027-12-24",
+      "sha256": "5e0350194b5a06dbd01372ef67d0433d5686d32ae47dd16830c41d7d85042269",
+      "source_version": "1.15.7",
+      "vendored_at": "2026-12-24"
     }
   ],
-  "version": "1.1.10"
+  "version": "1.2.0"
 }
