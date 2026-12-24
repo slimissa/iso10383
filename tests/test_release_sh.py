@@ -335,6 +335,14 @@ def test_verification_hashes_start_after_v1_1_10_and_match():
 
 def test_version_sites_bump_the_rust_lock_entry(tmp_path):
     """Run release.sh's version-sites snippet on a copy of the tree."""
+    # The Parquet footer carries the version, so a README output that prints
+    # its size changes with every bump (v1.2.0's first release run failed).
+    block = RELEASE_SH.split('step "Regenerate exports"', 1)[1].split("# --- Gate", 1)[0]
+    lines = [l.strip() for l in block.splitlines() if l.strip().startswith("run ")]
+    assert lines[-1] == "run python3 tools/check_readme_examples.py --write"
+    assert lines[-2].startswith("run python3 tools/gen_registry_release.py")
+    assert "README.md" not in [f["path"] for f in json.loads((ROOT / "registry_release.json").read_text())["files"]]
+    assert "    README.md\n" in RELEASE_SH.split("RELEASE_PATHS=(", 1)[1].split(")", 1)[0] + "\n"
     block = RELEASE_SH.split('step "Version sites"', 1)[1].split("# --- Regenerate", 1)[0]
     snippet = "python3 - <<PY" + block.split("python3 - <<PY", 1)[1].split("\nPY\n", 1)[0] + "\nPY\n"
     for rel in ("iso10383.json", "README.md", "wrappers/python/pyproject.toml",

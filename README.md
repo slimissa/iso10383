@@ -1115,7 +1115,7 @@ The script conforms to [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md), t
 
 1. **Preconditions.** The interpreter preflight (`tools/check_interpreter.py`: `python3` must be the repository's `.venv` and every module in `requirements-dev.txt` must import; it runs first and stops a dry run too), an orphan-variable check, `git fetch origin main`, branch is `main`, `HEAD` equals `origin/main`, clean working tree, tag `v<version>` free locally and on `origin`, a `## [<version>]` section in `CHANGELOG.md` dated today in UTC (`check_version_consistency.py --released-heading <version> --release-date "$(date -u +%F)"`; a real run stops on another date, a dry run warns), `gh` installed, and `VERSION` differs from the target. Any failure exits 1.
 2. **Version sites.** Writes `VERSION`, `iso10383.json` `meta.version`, the Python `pyproject.toml` and `__init__.py`, `package.json`, `Cargo.toml` (and the crate's own entry in `Cargo.lock`) and the README badge. The changelog heading is written by hand beforehand, and the Parquet footer follows from regeneration, which makes nine sites.
-3. **Regenerate** the exports and the bundles, in layer order, then `registry_release.json`.
+3. **Regenerate** the exports and the bundles, in layer order, then `registry_release.json`, then the README example outputs (`check_readme_examples.py --write`: an output that prints the Parquet file's size changes with the version in its footer).
 4. **Version consistency** (`check_version_consistency.py`) after regeneration, so a site the bump missed fails here.
 5. **Gate.** Twenty `gate` calls, in this order; each records its exit code in `GATE_LOG` and stops the release on a non-zero exit:
 

@@ -4105,6 +4105,18 @@
     {
       "file": "CHANGELOG.md",
       "contains": "this release adds new tooling, released ahead of the 2027-01-15 SWIFT refresh, on the 2026-12-15 data"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "run python3 tools/gen_registry_release.py --version \"$VERSION\"\n# The README example outputs"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "# stopped there. README.md is in RELEASE_PATHS.\nrun python3 tools/check_readme_examples.py --write\n"
+    },
+    {
+      "file": "tests/test_release_sh.py",
+      "contains": "# The Parquet footer carries the version, so a README output that prints"
     }
   ]
 }

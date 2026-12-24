@@ -84,6 +84,7 @@ Nothing yet.
 
 ### Fixed
 
+- `scripts/release.sh` regenerates the README example outputs (`check_readme_examples.py --write`) after the exports and before the gates. The orders-5k example prints the size of `iso10383.parquet`, whose footer carries the version: `1.1.10` to `1.2.0` made it one byte shorter, and the first v1.2.0 release run stopped at the test gate (204,066 bytes in the README, 204,065 on disk).
 - `tests/test_readme_write.py::test_leaks` read `iso10383.json`'s meta dates, and a refresh sets `meta.source_snapshot` to the run date: the manual refresh of 2026-12-23 (run 51407471965) failed its Validate step because the snapshot date equalled the date the test checks. `leaks()` takes the allowed dates as a parameter (`allowed`, default the meta dates); the tests pass it, so no result depends on the day or on the data in the tree.
 - `tests/test_release_sh.py::test_write_doc_hash_is_sha256sum_format` compared the message of `sha256sum -c`, which is translated (a French locale prints `Réussi`, not `OK`), so the suite failed on a non-English machine and would have stopped `release.sh` at its pytest gate. The test now checks the exit code and the `.sha256` file's content only.
 - `scripts/release.sh` cut the tag message at 4,000 characters (`[:4000]`). The message is now `Release vX.Y.Z`, a blank line and the whole section; before `git tag -a` its body is compared byte for byte with the section read again from `CHANGELOG.md`, and a dry run prints it in full. The v1.1.10 tag is not moved ([1.1.10], Corrected).

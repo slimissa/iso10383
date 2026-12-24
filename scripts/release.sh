@@ -385,6 +385,13 @@ run python3 tools/export_sql.py
 run python3 tools/export_parquet.py
 run python3 tools/sync_wrappers.py
 run python3 tools/gen_registry_release.py --version "$VERSION"
+# The README example outputs that print a byte count of iso10383.parquet
+# change with the version string in its footer (1.1.10 -> 1.2.0 is one
+# byte shorter): regenerate them last, from the files just written and
+# the new manifest (registry_release.json does not hash README.md), before
+# the test gate compares them. The v1.2.0 release run of 2026-12-24
+# stopped there. README.md is in RELEASE_PATHS.
+run python3 tools/check_readme_examples.py --write
 
 # --- Gate -----------------------------------------------------------------
 
