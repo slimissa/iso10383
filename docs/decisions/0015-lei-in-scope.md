@@ -138,6 +138,26 @@ have. The monthly issue gives the same information with its date.
   first `EXCEPTIONS` entry).
 - GLEIF changes the licence of its MIC-to-LEI file, or the file's format.
 
+## Amendment (2026-12-24) — status findings are information only; no copy of GLEIF's values
+
+The first `gleif-watch` run (2026-12-24, GLEIF's 2026-12-14 file, 1,028 pairs)
+found 0 `DISAGREE`, 0 `GLEIF_ONLY_MIC`, 128 `SWIFT_ONLY`, and 168 status
+findings among the 1,013 distinct LEIs on operating MICs. As decision 4 was
+wired, those 168 opened the "GLEIF cross-check" issue. They are a standing
+condition of SWIFT's data, not an event: the issue would stay open every
+month, and a real `DISAGREE` would arrive in an issue already open.
+
+- **Status findings no longer change the exit code** and no longer open the
+  issue. They are printed in every run's job summary, and in the issue body
+  when the issue is open for a `DISAGREE`, a `GLEIF_ONLY_MIC` or a failure to
+  run. Decision 4 is otherwise unchanged: they are never data.
+- **No copy of GLEIF's values.** GLEIF's MIC/LEI Mapping Table License
+  Agreement (v1.0, 2022-09-02, clause 2) allows any use, provided any copy of
+  the Mapping Table, in whole or in part, carries a SWIFT notice. The report
+  prints no value from the table: a `DISAGREE` row names the MIC, iso10383's
+  LEI and how many LEIs GLEIF pairs it with; a `GLEIF_ONLY_MIC` row names the
+  MIC and why. A maintainer who needs GLEIF's LEI reads GLEIF's file.
+
 ## References
 
 - ISO 17442-1:2020, Legal Entity Identifier, part 1: assignment.

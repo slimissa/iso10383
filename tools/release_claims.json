@@ -1939,7 +1939,7 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | none |"
+      "contains": "| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | Amendment 2026-12-24: status findings are information only; no copy of GLEIF's values |"
     },
     {
       "file": "docs/decisions/README.md",
@@ -3880,7 +3880,7 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | none |"
+      "contains": "| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | Amendment 2026-12-24: status findings are information only; no copy of GLEIF's values |"
     },
     {
       "file": "docs/decisions/README.md",
@@ -3933,6 +3933,22 @@
     {
       "file": "CHANGELOG.md",
       "contains": "- `tools/check_lei.py`, release gate 20:"
+    },
+    {
+      "file": "docs/decisions/0015-lei-in-scope.md",
+      "contains": "## Amendment (2026-12-24) — status findings are information only; no copy of GLEIF's values"
+    },
+    {
+      "file": "tools/check_gleif.py",
+      "contains": "    return 1 if result[\"disagree\"] or result[\"gleif_only_mic\"] else 0"
+    },
+    {
+      "file": ".github/workflows/gleif-watch.yml",
+      "contains": "python3 tools/check_gleif.py --summary \"$RUNNER_TEMP/report.json\" >> \"$GITHUB_STEP_SUMMARY\""
+    },
+    {
+      "file": "tests/test_check_gleif.py",
+      "contains": "# Table, in whole or in part: the printed report copies none of its values."
     }
   ]
 }

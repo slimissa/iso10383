@@ -30,8 +30,16 @@ STATUS_PAUSE seconds, well under the documented 60 requests a minute)
 gives each record's registration status and entity status. A status
 finding is an LEI whose registration status is not ISSUED, whose entity
 status is not ACTIVE, or that GLEIF does not return. If the API cannot
-be read, the status check is reported as not done, and the exit code
-does not change. --no-status skips it.
+be read, the status check is reported as not done. Status findings never
+change the exit code (ADR 0015, amendment of 2026-12-24): on the first
+run 168 of 1,013 LEIs were findings, a standing condition that would
+keep the issue open and hide a real DISAGREE. They are printed in every
+run's summary (--summary) and in the issue body when it is open.
+
+What is printed never copies GLEIF's values: a DISAGREE row names the
+MIC, iso10383's LEI and how many LEIs GLEIF's file pairs it with, not
+those LEIs. GLEIF's licence requires a SWIFT notice on any copy of the
+Mapping Table "in whole or in part"; printing none of it needs none.
 
   python3 tools/check_gleif.py [--json] [--no-status]
   python3 tools/check_gleif.py --escalate REPORT --issue-open true|false \\
@@ -211,20 +219,31 @@ def run(registry: dict, source_page: str = SOURCE_PAGE, get=http_get, with_statu
 
 
 def exit_code(result: dict) -> int:
-    return 1 if result["disagree"] or result["gleif_only_mic"] or result["status_findings"] else 0
+    return 1 if result["disagree"] or result["gleif_only_mic"] else 0
 
 
 def render(r: dict) -> str:
     lines = [f"GLEIF publication {r['publication']} ({r['file']}, {r['inner']}): {r['pairs']} MIC-LEI pairs"]
     lines.append(f"  DISAGREE        {len(r['disagree'])}")
-    lines += [f"    {d['mic']}: GLEIF {', '.join(d['gleif_lei'])}, iso10383 {d['iso10383_lei']}" for d in r["disagree"]]
+    lines += [f"    {d['mic']}: iso10383 {d['iso10383_lei']}; GLEIF's file pairs it with "
+              f"{len(d['gleif_lei'])} other LEI(s)" for d in r["disagree"]]
     lines.append(f"  GLEIF_ONLY_MIC  {len(r['gleif_only_mic'])}")
-    lines += [f"    {g['mic']}: GLEIF {', '.join(g['gleif_lei'])}; {g['why']}" for g in r["gleif_only_mic"]]
+    lines += [f"    {g['mic']}: {g['why']}" for g in r["gleif_only_mic"]]
     lines.append(f"  SWIFT_ONLY      {r['swift_only']} (operating MICs with an LEI and no GLEIF pair; expected)")
     lines.append(f"  LEI status      {r['status_note']}"
-                 + (f"; {len(r['status_findings'])} finding(s)" if r["status_checked"] else ""))
+                 + (f"; {len(r['status_findings'])} finding(s), information only" if r["status_checked"] else ""))
     lines += [f"    {s['lei']}: {s['why']}" for s in r["status_findings"][:100]]
+    if len(r["status_findings"]) > 100:
+        lines.append(f"    ... and {len(r['status_findings']) - 100} more (--json lists them all)")
     return "\n".join(lines)
+
+
+def summary(report: dict | None) -> str:
+    """Every run's job summary: the full report, status findings included."""
+    if report is None or "pairs" not in report:
+        why = report.get("error") if report else None
+        return f"GLEIF cross-check: no report{': ' + why if why else ''}.\n"
+    return f"### GLEIF cross-check\n\n```\n{render(report)}\n```\n"
 
 
 def escalate(report: dict | None, issue_open: bool, run_url: str = "") -> tuple[dict, str]:
@@ -251,7 +270,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--body-out", type=Path)
     ap.add_argument("--decision-out", type=Path)
     ap.add_argument("--run-url", default="")
+    ap.add_argument("--summary", type=Path, metavar="REPORT",
+                    help="print a --json report as Markdown for the run's summary")
     args = ap.parse_args(argv)
+
+    if args.summary is not None:
+        try:
+            report = json.loads(args.summary.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report = None
+        print(summary(report))
+        return 0
 
     if args.escalate is not None:
         for need in ("issue_open", "body_out", "decision_out"):

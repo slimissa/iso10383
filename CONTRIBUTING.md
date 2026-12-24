@@ -656,9 +656,10 @@ edits the data, and either one failing makes the pull request a draft.
 
 GLEIF is not read in the refresh. `gleif-watch.yml` runs on the 20th
 and keeps one `GLEIF cross-check` issue: a `DISAGREE` or
-`GLEIF_ONLY_MIC` there, or an LEI GLEIF no longer reports as `ISSUED`
-and `ACTIVE`, is information to read and possibly report to SWIFT,
-never a reason to change `iso10383.json`.
+`GLEIF_ONLY_MIC` there is information to read and possibly report to
+SWIFT, never a reason to change `iso10383.json`. An LEI GLEIF no longer
+reports as `ISSUED` and `ACTIVE` is listed in the run's summary and
+never opens the issue (ADR 0015, amendment of 2026-12-24).
 
 ### If `REMOVED > 0`
 

@@ -74,6 +74,10 @@ def test_disagree_different_lei_or_none(tmp_path):
     assert r["disagree"] == [{"mic": "XAAA", "gleif_lei": [L3], "iso10383_lei": L1},
                              {"mic": "XNOL", "gleif_lei": [L1], "iso10383_lei": None}]
     assert cg.exit_code(r) == 1
+    # GLEIF's licence asks for a SWIFT notice on any copy of the Mapping
+    # Table, in whole or in part: the printed report copies none of its values.
+    out = cg.render(r)
+    assert L3 not in out and "XAAA: iso10383 " + L1 + "; GLEIF's file pairs it with 1 other LEI(s)" in out
 
 
 def test_gleif_only_mic_unknown_or_segment(tmp_path):
@@ -81,6 +85,7 @@ def test_gleif_only_mic_unknown_or_segment(tmp_path):
     assert [(g["mic"], g["why"]) for g in r["gleif_only_mic"]] == [
         ("XNEW", "not in iso10383.json"), ("XSEG", "a segment in iso10383.json")]
     assert cg.exit_code(r) == 1
+    assert L3 not in cg.render(r) and "XNEW: not in iso10383.json" in cg.render(r)
 
 
 def test_swift_only_is_counted_not_failed(tmp_path):
@@ -131,7 +136,9 @@ def test_status_findings(tmp_path):
     assert r["status_findings"] == [{"lei": L2, "registration": "LAPSED", "entity": "ACTIVE",
                                      "why": "registration LAPSED, entity ACTIVE"}]
     assert len(seen) == 1 and "filter%5Blei%5D=" in seen[0] and "page%5Bsize%5D=200" in seen[0]
-    assert cg.exit_code(r) == 1
+    # Information only (ADR 0015, amendment of 2026-12-24): no issue for status alone.
+    assert cg.exit_code(r) == 0
+    assert "1 finding(s), information only" in cg.render(r) and L2 in cg.summary({**r, "exit": 0})
 
 
 def test_an_lei_gleif_does_not_return_is_a_finding():
@@ -175,6 +182,8 @@ def test_escalation_reuses_audit_escalates_rule():
     assert d == {"title": "GLEIF cross-check", "failing": True, "action": "upsert"}
     assert "could not run: no link" in body and body.endswith("Run: URL\n")
     assert cg.escalate(None, issue_open=True)[0]["action"] == "upsert"
+    assert cg.summary(None) == "GLEIF cross-check: no report.\n"
+    assert cg.summary({"error": "no link", "exit": 2}) == "GLEIF cross-check: no report: no link.\n"
 
 
 def test_cli_exit_codes(tmp_path):

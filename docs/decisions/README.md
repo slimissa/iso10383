@@ -21,7 +21,7 @@ written yet. Start here to find which one answers a question.
 | 0012 | [What may a future agent read, and what may it write?](./0012-agent-read-surface.md) | Accepted | none |
 | 0013 | [What do the sibling drift checks compare against, and how is a sibling re-vendored?](./0013-sibling-drift-against-tags.md) | Accepted | none |
 | 0014 | SWIFT terms (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |
-| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | none |
+| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | Amendment 2026-12-24: status findings are information only; no copy of GLEIF's values |
 | 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | Amendments: 2026-12-23 (the toolchain pin and the Go patch release); 2026-12-23 (the v1.2.0 plans move to v1.3.0) |
 | 0017 | [What do the dates mean, and what does "valid on date D" answer?](./0017-dates-and-point-in-time.md) | Accepted | Amendment 2026-12-23: `valid_on` targets v1.3.0 |
 

@@ -51,6 +51,7 @@ jobs:
           num="$(gh issue list --label gleif-watch --state open --limit 50 --json number,title \
                   --jq ".[] | select(.title == \"$title\") | .number" | head -n1)"
           open=false; if [ -n "$num" ]; then open=true; fi
+          python3 tools/check_gleif.py --summary "$RUNNER_TEMP/report.json" >> "$GITHUB_STEP_SUMMARY"
           python3 tools/check_gleif.py --escalate "$RUNNER_TEMP/report.json" \
             --issue-open "$open" --run-url "$RUN_URL" --body-out body.md --decision-out decision.json
           action="$(python3 -c "import json; print(json.load(open('decision.json'))['action'])")"
@@ -63,7 +64,6 @@ jobs:
             else
               gh issue create --title "$title" --label gleif-watch --body-file body.md
             fi
-            cat body.md >> "$GITHUB_STEP_SUMMARY"
             echo "::error::$title: see the issue"
             exit 1
           fi
