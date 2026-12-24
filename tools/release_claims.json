@@ -930,7 +930,11 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-690"
+      "contains": "tests-730"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-690"
     },
     {
       "file": "README.md",
@@ -950,7 +954,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 572 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 612 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 572 |"
     },
     {
       "file": "README.md",
@@ -970,7 +978,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **690** |"
+      "contains": "| **Total** | | **730** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **690** |"
     },
     {
       "file": "README.md",
@@ -990,7 +1002,11 @@
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 690, the sum of this table"
+      "contains": "The Tests badge above reads 730, the sum of this table"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 690, the sum of this table"
     },
     {
       "file": "README.md",
@@ -1010,7 +1026,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "572 tests"
+      "contains": "612 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "572 tests"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1030,7 +1050,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "690 across all five"
+      "contains": "730 across all five"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "690 across all five"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1084,7 +1108,11 @@
     },
     {
       "file": "README.md",
-      "contains": "forty-six files in `tests/`"
+      "contains": "forty-seven files in `tests/`"
+    },
+    {
+      "file": "README.md",
+      "absent": "forty-six files in `tests/`"
     },
     {
       "file": "README.md",
@@ -1251,7 +1279,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 690: 572 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 730: 612 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 690: 572 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
@@ -1271,7 +1303,11 @@
     },
     {
       "file": "README.md",
-      "contains": "`572 passed`"
+      "contains": "`612 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "`572 passed`"
     },
     {
       "file": "README.md",
@@ -1291,7 +1327,11 @@
     },
     {
       "file": "README.md",
-      "contains": "Any of the 572 root tests"
+      "contains": "Any of the 612 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 572 root tests"
     },
     {
       "file": "README.md",
