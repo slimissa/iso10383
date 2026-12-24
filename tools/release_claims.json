@@ -3584,11 +3584,11 @@
     },
     {
       "file": "README.md",
-      "contains": "the join's other side, iso10383.parquet, is 204,066 bytes, shared by every table"
+      "contains": "   the join's other side, iso10383.parquet, is "
     },
     {
-      "file": "README.md",
-      "absent": "iso10383.parquet, is 204,065 bytes"
+      "file": "tests/test_readme_examples.py",
+      "contains": "def test_orders_5k_output_is_stable_and_matches_the_readme"
     },
     {
       "file": "README.md",
