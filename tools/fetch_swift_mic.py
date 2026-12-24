@@ -6,6 +6,11 @@ Two phases, deliberately separated:
   download()  -- network, cached to raw/MIC_YYYYMMDD.csv
   parse()     -- reads the cached file, emits iso10383.json
 
+download_xml() fetches the XML file SWIFT publishes beside the CSV, with
+the same size floor and failure handling. Nothing parses it into the
+registry: tools/check_csv_xml.py compares the two readings of one
+publication (ADR 0015's principle: check, never edit).
+
 The download is the only network step. The parse reads the cached file
 so CI can re-run it without hitting SWIFT.
 
@@ -41,6 +46,13 @@ from typing import Any, Iterator
 SOURCE_URL = (
     "https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv"
 )
+# The same publication as XML, linked beside the CSV on SWIFT's page
+# (https://www.iso20022.org/market-identifier-codes), with its schema at
+# ISO10383_MIC.xsd in the same directory.
+XML_URL = (
+    "https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.xml"
+)
+MIN_DOWNLOAD_BYTES = 100_000
 
 MIC_RE = re.compile(r"^[A-Z0-9]{4}$")
 COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
@@ -119,22 +131,34 @@ def sha256_of(path: Path) -> str:
 
 def download(force: bool = False, target: Path | None = None) -> Path:
     """Download the current ISO 10383 CSV. Cached: pass force=True to refetch."""
-    import urllib.request
-
     if target is None:
         target = Path("raw") / f"MIC_{date.today():%Y%m%d}.csv"
+    return _download(SOURCE_URL, target, force)
+
+
+def download_xml(force: bool = False, target: Path | None = None) -> Path:
+    """Download the current ISO 10383 XML, as download() does the CSV."""
+    if target is None:
+        target = Path("raw") / f"MIC_{date.today():%Y%m%d}.xml"
+    return _download(XML_URL, target, force)
+
+
+def _download(url: str, target: Path, force: bool) -> Path:
+    """Fetch url to target, refusing a file under MIN_DOWNLOAD_BYTES."""
+    import urllib.request
+
     target.parent.mkdir(parents=True, exist_ok=True)
 
     if target.exists() and not force:
         print(f"Using cached {target}")
         return target
 
-    print(f"Downloading {SOURCE_URL}")
+    print(f"Downloading {url}")
     print(f"         to {target}")
-    with urllib.request.urlopen(SOURCE_URL, timeout=60) as r:
+    with urllib.request.urlopen(url, timeout=60) as r:
         data = r.read()
 
-    if len(data) < 100_000:
+    if len(data) < MIN_DOWNLOAD_BYTES:
         raise RuntimeError(
             f"download too small ({len(data)} bytes); URL may have changed"
         )
