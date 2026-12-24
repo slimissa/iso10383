@@ -958,7 +958,11 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-774"
+      "contains": "tests-781"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-774"
     },
     {
       "file": "README.md",
@@ -1002,7 +1006,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 635 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 642 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 635 |"
     },
     {
       "file": "README.md",
@@ -1042,7 +1050,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **774** |"
+      "contains": "| **Total** | | **781** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **774** |"
     },
     {
       "file": "README.md",
@@ -1086,7 +1098,11 @@
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 774, the sum of this table"
+      "contains": "The Tests badge above reads 781, the sum of this table"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 774, the sum of this table"
     },
     {
       "file": "README.md",
@@ -1130,7 +1146,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "635 tests"
+      "contains": "642 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "635 tests"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1170,7 +1190,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "774 across all five"
+      "contains": "781 across all five"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "774 across all five"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1431,7 +1455,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 774: 635 root and 139 in the wrappers (34 + 39 + 31 + 35) |"
+      "contains": "| **Tests** | 781: 642 root and 139 in the wrappers (34 + 39 + 31 + 35) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 774: 635 root and 139 in the wrappers (34 + 39 + 31 + 35) |"
     },
     {
       "file": "README.md",
@@ -1475,7 +1503,11 @@
     },
     {
       "file": "README.md",
-      "contains": "`635 passed`"
+      "contains": "`642 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "`635 passed`"
     },
     {
       "file": "README.md",
@@ -1515,7 +1547,11 @@
     },
     {
       "file": "README.md",
-      "contains": "Any of the 635 root tests"
+      "contains": "Any of the 642 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 635 root tests"
     },
     {
       "file": "README.md",

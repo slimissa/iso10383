@@ -28,6 +28,7 @@ def run(*args):
     ["search", "nasdaq"],
     ["info"],
     ["check"],
+    ["successor", "XWCE"],
 ])
 def test_subcommand_runs(args):
     r = run(*args)
@@ -103,3 +104,44 @@ def test_cli_is_case_insensitive():
         assert a.returncode == 0 and b.returncode == 0, (lower, a.stderr, b.stderr)
         assert a.stdout == b.stdout, lower
         assert a.stdout.strip(), f"{lower}: zero rows"
+
+
+# --- successor (ADR 0018) -------------------------------------------------
+
+def test_successor_prints_one_step():
+    r = run("successor", "XWCE")
+    assert (r.returncode, r.stdout) == (0, "XWCE → IFCA  replaced_by  (stated by IFCA)\n")
+    assert run("successor", "XNYF").stdout == "XNYF → ICUS  replaced_by  (stated by XNYF)\n"
+    assert run("successor", "ICUS").stdout == "ICUS → IFUS  replaced_by  (stated by IFUS)\n"
+
+
+def test_successor_reverse_prints_predecessors():
+    r = run("successor", "ifca", "--reverse")
+    assert (r.returncode, r.stdout) == (0, "XWCE → IFCA  replaced_by  (stated by IFCA)\n")
+
+
+def test_successor_no_edge_is_silent_and_0():
+    r = run("successor", "XNYS")
+    assert (r.returncode, r.stdout) == (0, "")
+
+
+def test_successor_unknown_is_1_and_bad_pattern_is_2():
+    assert run("successor", "QQQQ").returncode == 1
+    assert run("successor", "ZZ").returncode == 2
+
+
+def test_successor_json_carries_the_records():
+    rows = json.loads(run("successor", "XWCE", "--json").stdout)
+    assert [(e["old"], e["new"], e["kind"], e["stated_by"]) for e in rows] == [("XWCE", "IFCA", "replaced_by", "IFCA")]
+    assert set(rows[0]) == {"old", "new", "kind", "stated_by", "note", "source_snapshot"}
+    assert run("successor", "XWCE", "--raw", "new").stdout == "IFCA\n"
+    assert run("successor", "XWCE", "--csv").returncode == 2
+
+
+def test_successor_missing_file_is_3(tmp_path):
+    r = run("successor", "XWCE", "--succession", str(tmp_path / "none.json"))
+    assert r.returncode == 3 and "succession file not found" in r.stderr
+    (tmp_path / "s.json").write_text('{"edges": [{"old": "XNYS", "new": "XLON", "kind": "replaced_by", '
+                                     '"stated_by": "XNYS", "note": "X", "source_snapshot": "2026-12-15"}]}')
+    r = run("successor", "XNYS", "--succession", str(tmp_path / "s.json"))
+    assert r.stdout == "XNYS → XLON  replaced_by  (stated by XNYS)\n"

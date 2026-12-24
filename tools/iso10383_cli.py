@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """iso10383 — command-line interface to the ISO 10383 MIC registry.
 
-Nine subcommands:
+Ten subcommands:
 
   lookup MIC            all fields for one MIC
   list                  filter across the registry
@@ -12,6 +12,8 @@ Nine subcommands:
   search QUERY          substring on market_name and acronym
   info                  registry metadata
   check                 built-in smoke test
+  successor MIC         the MIC(s) SWIFT's notes name as its successor;
+                        --reverse for its predecessors (ADR 0018)
 
 Five output modes (mutually exclusive):
 
@@ -22,6 +24,12 @@ Five output modes (mutually exclusive):
   --raw F  bare FIELD values, one per line
 
 Exit codes: 0 OK, 1 not found, 2 usage, 3 registry missing.
+
+`successor` reads iso10383-succession.json beside the registry (or
+--succession PATH, or $ISO10383_SUCCESSION). It prints one line per
+edge, `old → new  kind  (stated by X)`, one step only: XNYF gives ICUS,
+and ICUS gives IFUS. No edge prints nothing and exits 0; a MIC not in
+the registry exits 1, as `lookup`; a missing succession file exits 3.
 
 Color: on when stdout is a TTY, off when piped. Override with
 ISO10383_COLOR=never|auto|always or --color/--no-color. NO_COLOR is
@@ -51,6 +59,8 @@ EXIT_NO_REGISTRY = 3
 DEFAULT_REGISTRY = Path("iso10383.json")
 ENV_REGISTRY = "ISO10383_REGISTRY"
 ENV_COLOR = "ISO10383_COLOR"
+ENV_SUCCESSION = "ISO10383_SUCCESSION"
+SUCCESSION_NAME = "iso10383-succession.json"
 
 MIC_RE = re.compile(r"^[A-Z0-9]{4}$")
 
@@ -294,6 +304,50 @@ def cmd_expired(data: dict, since: str, args, c) -> int:
     return EXIT_OK
 
 
+def load_succession(path: Path) -> list[dict]:
+    if not path.is_file():
+        print(f"succession file not found: {path}", file=sys.stderr)
+        sys.exit(EXIT_NO_REGISTRY)
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        return list(doc["edges"])
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        print(f"succession file unreadable: {path}: {e}", file=sys.stderr)
+        sys.exit(EXIT_NO_REGISTRY)
+
+
+def succession_path(args) -> Path:
+    if args.succession is not None:
+        return args.succession
+    env = os.environ.get(ENV_SUCCESSION)
+    return Path(env) if env else args.registry.with_name(SUCCESSION_NAME)
+
+
+def cmd_successor(data: dict, mic: str, args, c) -> int:
+    if not MIC_RE.fullmatch(mic):
+        print(f"invalid MIC: {mic!r}", file=sys.stderr)
+        return EXIT_USAGE
+    if mic not in index_by_mic(data):
+        print(f"not found: {mic}", file=sys.stderr)
+        return EXIT_NOT_FOUND
+    if args.csv or args.tsv:
+        print("successor: --csv and --tsv are not available; use --json, --jsonl or --raw",
+              file=sys.stderr)
+        return EXIT_USAGE
+    side = "new" if args.reverse else "old"
+    rows = [e for e in load_succession(succession_path(args)) if e[side] == mic]
+    if args.json:
+        emit_json(rows)
+    elif args.jsonl:
+        emit_jsonl(rows)
+    elif args.raw:
+        emit_raw(rows, args.raw)
+    else:
+        for e in rows:
+            print(f"{e['old']} → {e['new']}  {e['kind']}  {c.dim}(stated by {e['stated_by']}){c.reset}")
+    return EXIT_OK
+
+
 def cmd_validate(data: dict, mics: list[str], args, c) -> int:
     by = index_by_mic(data)
     missing = [m for m in mics if m not in by]
@@ -450,6 +504,15 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("check", help="built-in smoke test",
                    parents=[output])
 
+    sp = sub.add_parser("successor", help="successors SWIFT's notes state (ADR 0018)",
+                        parents=[output])
+    sp.add_argument("mic", type=_upper)
+    sp.add_argument("--reverse", action="store_true",
+                    help="print the predecessors instead")
+    sp.add_argument("--succession", type=Path, default=None,
+                    help=f"path to {SUCCESSION_NAME} (default: ${ENV_SUCCESSION}, "
+                         "or beside the registry)")
+
     return p
 
 
@@ -478,6 +541,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_info(data, args, c)
         if args.cmd == "check":
             return cmd_check(data, args, c)
+        if args.cmd == "successor":
+            return cmd_successor(data, args.mic, args, c)
     except BrokenPipeError:
         # Consumer closed the pipe (e.g. `| head`). Not an error.
         try:
