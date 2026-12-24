@@ -192,12 +192,12 @@ Expected on a clean checkout:
 
 ```
 OK: 2904 MICs validated            # python3 tools/validate.py
-612 passed                          # python3 -m pytest tests/ -q
+616 passed                          # python3 -m pytest tests/ -q
 OK: 5 suite(s) passed, 0 skipped    # bash tools/check_cross_language.sh
 ```
 
-The root suite is 612 tests; the wrapper suites are 31 (Python), 29
-(JavaScript), 27 (Rust) and 31 (Go), for 730 across all five. A clean
+The root suite is 616 tests; the wrapper suites are 31 (Python), 29
+(JavaScript), 27 (Rust) and 31 (Go), for 734 across all five. A clean
 `check_cross_language.sh` run reports `0 skipped`; a skipped suite means
 a toolchain (`node`, `cargo`, `go`) is missing.
 
@@ -817,6 +817,15 @@ script refuses to create one.
    ```
 
 5. Run `scripts/release.sh 0.2.0`.
+
+The prepare commit is red at `check_version_consistency.py` by design:
+the CHANGELOG names the new version while `VERSION` and the exports
+still carry the old one, until `release.sh` bumps them in the release
+commit. A refused `release.sh` run leaves the bump and the regenerated
+files on disk, uncommitted; clean them with `git checkout -- .` before
+running it again. After the verification document, `release.sh`
+creates the GitHub release page; if that step prints `WARN`, run the
+command it prints.
 
 ---
 

@@ -480,3 +480,53 @@ def test_dry_run_prints_the_whole_tag_message(tmp_path):
     printed = [l[6:] for l in r.stdout.splitlines() if l.startswith("    | ")]
     assert "\n".join(printed) == f"Release v9.9.9\n\n{section}"
     assert _recorded(tmp_path, env) == ""
+
+
+# --- The GitHub release page (L1) --------------------------------------------
+
+def _release_page_block():
+    return RELEASE_SH.split("# --- GitHub release page ---", 1)[1].split("\n", 1)[1].split("# --- Done ---", 1)[0]
+
+
+GH_COMMAND = ("gh release create v9.9.9 --verify-tag --notes-from-tag --title v9.9.9 --latest "
+              "docs/v9.9.9-verification.md docs/v9.9.9-verification.md.sha256")
+
+
+def test_release_page_comes_after_the_doc_push_and_before_released():
+    push = RELEASE_SH.index("    git push origin main\nfi\n", RELEASE_SH.index('step "Write verification doc"'))
+    page = RELEASE_SH.index('step "GitHub release page"')
+    done = RELEASE_SH.index('echo "Released v$VERSION."')
+    assert push < page < done
+    assert RELEASE_SH.count("gh release create") == 1
+
+
+def _run_page(tmp_path, dry_run, gh_exit):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    gh = bindir / "gh"
+    gh.write_text(f'#!/bin/sh\necho "gh $*" > "{tmp_path}/gh-args"\nexit {gh_exit}\n', encoding="utf-8")
+    gh.chmod(0o755)
+    script = (f'export PATH="{bindir}:$PATH"\nstep() {{ echo "=== $* ==="; }}\n'
+              f'VERSION=9.9.9\nDRY_RUN="{dry_run}"\nDOC="docs/v${{VERSION}}-verification.md"\n'
+              + _release_page_block() + "echo after\n")
+    return run_bash(script, cwd=tmp_path)
+
+
+def test_release_page_failure_warns_with_the_exact_command_and_goes_on(tmp_path):
+    r = _run_page(tmp_path, "", 1)
+    assert r.returncode == 0, r.stderr
+    assert f"WARN: the GitHub release page was not created; run: {GH_COMMAND}" in r.stderr
+    assert r.stdout.strip().splitlines()[-1] == "after"
+    assert (tmp_path / "gh-args").read_text(encoding="utf-8").strip() == GH_COMMAND
+
+
+def test_release_page_success_prints_no_warning(tmp_path):
+    r = _run_page(tmp_path, "", 0)
+    assert r.returncode == 0 and "WARN" not in r.stderr
+
+
+def test_release_page_dry_run_only_prints(tmp_path):
+    r = _run_page(tmp_path, "--dry-run", 1)
+    assert r.returncode == 0
+    assert f"[dry-run] {GH_COMMAND}" in r.stdout
+    assert not (tmp_path / "gh-args").exists()

@@ -659,6 +659,24 @@ else
     git push origin main
 fi
 
+# --- GitHub release page --------------------------------------------------
+
+step "GitHub release page"
+# The page is a convenience, not the artifact: the tag is the release
+# (ADR 0005). Its text is the annotated tag message (--notes-from-tag), so
+# it cannot differ from the CHANGELOG section, and the verification doc and
+# its hash are attached. The tag is already public by now, so a failure
+# here does not undo the release: it prints the exact command to run by
+# hand and the script carries on to "Released". (v1.2.0's page was created
+# by hand with this command, without the attachments.)
+GH_RELEASE=(gh release create "v$VERSION" --verify-tag --notes-from-tag
+            --title "v$VERSION" --latest "$DOC" "$DOC.sha256")
+if [[ "$DRY_RUN" == "--dry-run" ]]; then
+    echo "[dry-run] ${GH_RELEASE[*]}"
+elif ! "${GH_RELEASE[@]}"; then
+    echo "WARN: the GitHub release page was not created; run: ${GH_RELEASE[*]}" >&2
+fi
+
 # --- Done -----------------------------------------------------------------
 
 echo

@@ -930,7 +930,11 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-730"
+      "contains": "tests-734"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-730"
     },
     {
       "file": "README.md",
@@ -954,7 +958,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 612 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 616 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 612 |"
     },
     {
       "file": "README.md",
@@ -978,7 +986,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **730** |"
+      "contains": "| **Total** | | **734** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **730** |"
     },
     {
       "file": "README.md",
@@ -1002,7 +1014,11 @@
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 730, the sum of this table"
+      "contains": "The Tests badge above reads 734, the sum of this table"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 730, the sum of this table"
     },
     {
       "file": "README.md",
@@ -1026,7 +1042,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "612 tests"
+      "contains": "616 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "612 tests"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1050,7 +1070,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "730 across all five"
+      "contains": "734 across all five"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "730 across all five"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1279,7 +1303,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 730: 612 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+      "contains": "| **Tests** | 734: 616 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 730: 612 root and 118 in the wrappers (31 + 29 + 27 + 31) |"
     },
     {
       "file": "README.md",
@@ -1303,7 +1331,11 @@
     },
     {
       "file": "README.md",
-      "contains": "`612 passed`"
+      "contains": "`616 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "`612 passed`"
     },
     {
       "file": "README.md",
@@ -1327,7 +1359,11 @@
     },
     {
       "file": "README.md",
-      "contains": "Any of the 612 root tests"
+      "contains": "Any of the 616 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 612 root tests"
     },
     {
       "file": "README.md",
