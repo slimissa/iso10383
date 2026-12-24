@@ -14,6 +14,10 @@ must match `VERSION`. CI enforces this with
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.2.0] - 2026-12-24
+
 ### Added
 - `tools/check_changelog_vendors.py --version X.Y.Z`, release gate 19 (appended, so gates 1 to 18 keep their numbers): for each `tools/*_snapshot.meta.json` whose `source_version` changed since the previous release tag, the `[X.Y.Z]` CHANGELOG section must name the old and the new version. Exit 1 names the sibling and both versions; exit 2 if it cannot run. On tag v1.1.10 it fails for both siblings, on v1.1.8 for ISO 3166.
 - `tools/check_interpreter.py`, the release preflight: `python3` must be the repository's `.venv` (CONTRIBUTING.md, Getting started), and every distribution in `requirements-dev.txt` must import (`jsonschema`, `pyarrow`, `pytest`, `pyyaml` as `yaml`). `release.sh` runs it first, before anything is fetched or written, in a real run and a dry run.
@@ -606,7 +610,8 @@ must match `VERSION`. CI enforces this with
 - Wrapper packages for Python, JavaScript, Rust and Go, installed from
   the repository rather than from a package registry.
 
-[Unreleased]: https://github.com/slimissa/iso10383/compare/v1.1.10...HEAD
+[Unreleased]: https://github.com/slimissa/iso10383/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/slimissa/iso10383/compare/v1.1.10...v1.2.0
 [1.1.10]: https://github.com/slimissa/iso10383/compare/v1.1.9...v1.1.10
 [1.1.9]: https://github.com/slimissa/iso10383/compare/v1.1.8...v1.1.9
 [1.1.8]: https://github.com/slimissa/iso10383/compare/v1.1.7...v1.1.8
