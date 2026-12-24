@@ -26,7 +26,7 @@ KNOWN_KEYS = frozenset({
 
 # Ops that every wrapper runs by looping over the cases (not by id), so a
 # case added here runs in all four languages without a wrapper edit.
-LOOPED_OPS = ("successors", "predecessors")
+LOOPED_OPS = ("successors", "predecessors", "valid_on")
 WRAPPER_TESTS = ("wrappers/python/tests/test_registry.py", "wrappers/javascript/test/registry.test.js",
                  "wrappers/rust/tests/registry.rs", "wrappers/go/registry_test.go")
 
@@ -69,3 +69,27 @@ def test_edge_expectations_name_the_four_contract_fields():
     for c in DATA["cases"]:
         for e in c.get("expect_edges", []):
             assert set(e) == {"old", "new", "kind", "stated_by"}, c["id"]
+
+
+def test_valid_on_cases_name_a_date_and_never_today():
+    """valid_on cases are fixed dates: none may depend on the day the suite runs."""
+    import re
+    cases = [c for c in DATA["cases"] if c["op"] == "valid_on"]
+    assert cases
+    for c in cases:
+        mic, day = c["args"]
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", day), c["id"]
+        assert c["expect"] in (True, False, None), c["id"]
+
+
+def test_valid_on_cases_follow_the_half_open_interval():
+    """Each expectation equals creation_date <= D < expiration_date on the data."""
+    mics = {m["mic"]: m for m in json.loads((ROOT / "iso10383.json").read_text(encoding="utf-8"))["mics"]}
+    for c in DATA["cases"]:
+        if c["op"] != "valid_on":
+            continue
+        mic, day = c["args"]
+        m = mics.get(mic.upper())
+        want = None if m is None else (m["creation_date"] <= day
+                                       and (m["expiration_date"] is None or day < m["expiration_date"]))
+        assert c["expect"] == want, c["id"]

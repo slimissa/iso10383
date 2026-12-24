@@ -504,3 +504,40 @@ fn with_succession_str_replaces_the_bundle() {
     assert!(r.successors("BBBB").is_empty());
     assert!(Registry::load().unwrap().with_succession_str("{").is_err());
 }
+
+// --- valid_on (ADR 0017): every "valid_on" case ---
+
+// The fixture's op is "valid_on", the same name as the method.
+#[test]
+fn contract_valid_on_cases() {
+    let r = Registry::load().unwrap();
+    let c = contract();
+    let mut n = 0;
+    for case in c["cases"].as_array().unwrap() {
+        if case["op"] != "valid_on" {
+            continue;
+        }
+        n += 1;
+        let args = case["args"].as_array().unwrap();
+        let got = r.valid_on(args[0].as_str().unwrap(), args[1].as_str().unwrap()).unwrap();
+        assert_eq!(got, case["expect"].as_bool(), "{}", case["id"]);
+    }
+    assert!(n > 0, "no valid_on cases in the contract");
+}
+
+#[test]
+fn valid_on_malformed_date_is_an_error() {
+    let r = Registry::load().unwrap();
+    for bad in ["2026-02-30", "2026-1-01", "20260101", "", "2026-01-01T00:00", "2026-13-01", "２０２６-01-01"] {
+        assert!(r.valid_on("XNYS", bad).is_err(), "{}", bad);
+    }
+    assert!(r.valid_on("XNYS", "2024-02-29").is_ok());
+}
+
+#[test]
+fn valid_on_creation_equal_to_expiration_is_never_valid() {
+    let r = Registry::from_str(r#"{"meta":{"version":"0.0.0","updated":"","source_snapshot":"","source_url":"","source_hash":"","counts":{"operating":1,"segment":0,"active":0,"updated":0,"expired":1,"total":1}},"mics":[{"mic":"AAAA","mic_type":"OPERATING","status":"EXPIRED","operating_mic":"AAAA","creation_date":"2026-11-09","expiration_date":"2026-11-09"}]}"#).unwrap();
+    for d in ["2026-11-08", "2026-11-09", "2026-11-10"] {
+        assert_eq!(r.valid_on("AAAA", d).unwrap(), Some(false), "{}", d);
+    }
+}

@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 )
 
 //go:embed data/iso10383.json
@@ -189,6 +190,39 @@ func (r *Registry) successionEdges() []Succession {
 		}
 	})
 	return r.edges
+}
+
+// ValidOn reports whether mic is valid on day d in the loaded snapshot
+// (ADR 0017): creation_date <= D < expiration_date, half-open; a nil
+// expiration_date is open-ended. d is read as its calendar date in its
+// own location. found is false for a MIC not in the registry. The answer
+// is the snapshot's (Meta().SourceSnapshot): a later snapshot can change
+// it.
+func (r *Registry) ValidOn(mic string, d time.Time) (valid bool, found bool) {
+	return r.validOnDay(mic, d.Format("2006-01-02"))
+}
+
+// ValidOnString is ValidOn for a "YYYY-MM-DD" string. A malformed date,
+// or one that does not exist, is an error.
+func (r *Registry) ValidOnString(mic string, date string) (valid bool, found bool, err error) {
+	t, err := time.Parse("2006-01-02", date)
+	if err != nil || t.Format("2006-01-02") != date {
+		return false, false, fmt.Errorf("date must be YYYY-MM-DD: %q", date)
+	}
+	valid, found = r.validOnDay(mic, date)
+	return valid, found, nil
+}
+
+func (r *Registry) validOnDay(mic, day string) (bool, bool) {
+	i, ok := r.byMIC[strings.ToUpper(mic)]
+	if !ok {
+		return false, false
+	}
+	m := r.mics[i]
+	if m.CreationDate == nil || *m.CreationDate > day {
+		return false, true
+	}
+	return m.ExpirationDate == nil || day < *m.ExpirationDate, true
 }
 
 // Successors returns the succession edges whose Old is mic, in file

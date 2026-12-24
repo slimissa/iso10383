@@ -703,7 +703,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Python wrapper | `python3 -m pytest wrappers/python/tests -q` | 34 |"
+      "contains": "| Python wrapper | `python3 -m pytest wrappers/python/tests -q` | 38 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Python wrapper | `python3 -m pytest wrappers/python/tests -q` | 34 |"
     },
     {
       "file": "README.md",
@@ -711,7 +715,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Rust | `(cd wrappers/rust && cargo test --locked --quiet)` | 31 |"
+      "contains": "| Rust | `(cd wrappers/rust && cargo test --locked --quiet)` | 34 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Rust | `(cd wrappers/rust && cargo test --locked --quiet)` | 31 |"
     },
     {
       "file": "README.md",
@@ -719,7 +727,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Go | `(cd wrappers/go && go test ./... -count=1)` | 35 |"
+      "contains": "| Go | `(cd wrappers/go && go test ./... -count=1)` | 38 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Go | `(cd wrappers/go && go test ./... -count=1)` | 35 |"
     },
     {
       "file": "README.md",
@@ -739,7 +751,11 @@
     },
     {
       "file": "README.md",
-      "contains": "test_registry.py         # 34 tests"
+      "contains": "test_registry.py         # 38 tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "test_registry.py         # 34 tests"
     },
     {
       "file": "README.md",
@@ -747,7 +763,11 @@
     },
     {
       "file": "README.md",
-      "contains": "tests/registry.rs            # 31 tests"
+      "contains": "tests/registry.rs            # 34 tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests/registry.rs            # 31 tests"
     },
     {
       "file": "README.md",
@@ -755,7 +775,11 @@
     },
     {
       "file": "README.md",
-      "contains": "registry_test.go             # 35 tests"
+      "contains": "registry_test.go             # 38 tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "registry_test.go             # 35 tests"
     },
     {
       "file": "README.md",
@@ -958,7 +982,15 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-781"
+      "contains": "tests-808"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-783"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-781"
     },
     {
       "file": "README.md",
@@ -1006,7 +1038,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 642 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 644 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 642 |"
     },
     {
       "file": "README.md",
@@ -1050,7 +1086,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **781** |"
+      "contains": "| **Total** | | **808** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **783** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **781** |"
     },
     {
       "file": "README.md",
@@ -1098,7 +1142,15 @@
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 781, the sum of this table"
+      "contains": "The Tests badge above reads 808, the sum of this table"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 783, the sum of this table"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 781, the sum of this table"
     },
     {
       "file": "README.md",
@@ -1146,7 +1198,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "642 tests"
+      "contains": "644 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "642 tests"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1190,7 +1246,15 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "781 across all five"
+      "contains": "808 across all five"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "783 across all five"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "781 across all five"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1234,7 +1298,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| JavaScript | `(cd wrappers/javascript && node --test)` | 39 as `node --test` reports them (38 `test()` cases plus the fixture-anchor module) |"
+      "contains": "| JavaScript | `(cd wrappers/javascript && node --test)` | 54 as `node --test` reports them (53 `test()` cases plus the fixture-anchor module) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| JavaScript | `(cd wrappers/javascript && node --test)` | 39 as `node --test` reports them (38 `test()` cases plus the fixture-anchor module) |"
     },
     {
       "file": "README.md",
@@ -1242,7 +1310,11 @@
     },
     {
       "file": "README.md",
-      "contains": "`const { MICRegistry } = require(\"./wrappers/javascript\")` | 39 as `node --test` reports them (38 `test()` cases plus the fixture-anchor module) |"
+      "contains": "`const { MICRegistry } = require(\"./wrappers/javascript\")` | 54 as `node --test` reports them (53 `test()` cases plus the fixture-anchor module) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "`const { MICRegistry } = require(\"./wrappers/javascript\")` | 39 as `node --test` reports them (38 `test()` cases plus the fixture-anchor module) |"
     },
     {
       "file": "README.md",
@@ -1250,7 +1322,11 @@
     },
     {
       "file": "README.md",
-      "contains": "registry.test.js        # 39 tests as node --test reports them (38 test() cases plus the fixture-anchor module)"
+      "contains": "registry.test.js        # 54 tests as node --test reports them (53 test() cases plus the fixture-anchor module)"
+    },
+    {
+      "file": "README.md",
+      "absent": "registry.test.js        # 39 tests as node --test reports them (38 test() cases plus the fixture-anchor module)"
     },
     {
       "file": "README.md",
@@ -1455,7 +1531,15 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 781: 642 root and 139 in the wrappers (34 + 39 + 31 + 35) |"
+      "contains": "| **Tests** | 808: 644 root and 164 in the wrappers (38 + 54 + 34 + 38) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 783: 644 root and 139 in the wrappers (34 + 39 + 31 + 35) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 781: 642 root and 139 in the wrappers (34 + 39 + 31 + 35) |"
     },
     {
       "file": "README.md",
@@ -1503,7 +1587,11 @@
     },
     {
       "file": "README.md",
-      "contains": "`642 passed`"
+      "contains": "`644 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "`642 passed`"
     },
     {
       "file": "README.md",
@@ -1547,7 +1635,11 @@
     },
     {
       "file": "README.md",
-      "contains": "Any of the 642 root tests"
+      "contains": "Any of the 644 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 642 root tests"
     },
     {
       "file": "README.md",

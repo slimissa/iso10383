@@ -6,6 +6,25 @@ const path = require("node:path");
 const BUNDLED = path.join(__dirname, "data", "iso10383.json");
 const BUNDLED_SUCCESSION = path.join(__dirname, "data", "iso10383-succession.json");
 
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+// "YYYY-MM-DD" from a string of that form or a Date (its UTC day);
+// RangeError for anything else, including a day that does not exist.
+function isoDay(date) {
+  if (date instanceof Date) {
+    if (Number.isNaN(date.getTime())) throw new RangeError("invalid Date");
+    return date.toISOString().slice(0, 10);
+  }
+  const m = typeof date === "string" ? DAY.exec(date) : null;
+  if (m) {
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3]) {
+      return date;
+    }
+  }
+  throw new RangeError(`date must be YYYY-MM-DD or a Date, not ${JSON.stringify(date)}`);
+}
+
 /**
  * MICRegistry - read-only access to an iso10383 snapshot.
  *
@@ -160,6 +179,22 @@ class MICRegistry {
   predecessors(mic) {
     const u = String(mic).toUpperCase();
     return this._successionEdges().filter(e => e.new === u).map(e => ({ ...e }));
+  }
+
+  /**
+   * Whether the MIC is valid on `date` in the loaded snapshot (ADR 0017):
+   * creation_date <= D < expiration_date, half-open; a null
+   * expiration_date is open-ended. `date` is "YYYY-MM-DD" or a Date (read
+   * as its UTC day). Returns true, false, or null for a MIC not in the
+   * registry; throws RangeError for a malformed date. The answer is the
+   * snapshot's (sourceSnapshot): a later snapshot can change it.
+   */
+  validOn(mic, date) {
+    const day = isoDay(date);
+    const m = this._byMic.get(String(mic).toUpperCase());
+    if (!m) return null;
+    const end = m.expiration_date;
+    return m.creation_date <= day && (end === null || end === undefined || day < end);
   }
 
   /**

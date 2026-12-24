@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 // fixture-anchor rule: tests read every expected value from the shared
@@ -756,5 +757,62 @@ func TestSetSuccessionBytes(t *testing.T) {
 	}
 	if err := r.SetSuccessionBytes([]byte("{")); err == nil {
 		t.Fatal("a malformed file must be an error")
+	}
+}
+
+// --- ValidOn (ADR 0017): every "valid_on" case ---
+
+// The fixture's op is "valid_on"; the Go methods are ValidOn and ValidOnString.
+func TestContractValidOn(t *testing.T) {
+	r := load(t)
+	n := 0
+	for id, c := range loadContract(t) {
+		if op, _ := c["op"].(string); op != "valid_on" {
+			continue
+		}
+		n++
+		args := c["args"].([]any)
+		mic, day := args[0].(string), args[1].(string)
+		valid, found, err := r.ValidOnString(mic, day)
+		if err != nil {
+			t.Fatalf("%s: %v", id, err)
+		}
+		if c["expect"] == nil {
+			if found {
+				t.Fatalf("%s: want unknown MIC, got found", id)
+			}
+			continue
+		}
+		if !found || valid != c["expect"].(bool) {
+			t.Fatalf("%s: got (%v, %v), want %v", id, valid, found, c["expect"])
+		}
+		tm, _ := time.Parse("2006-01-02", day)
+		if v, f := r.ValidOn(mic, tm); v != valid || f != found {
+			t.Fatalf("%s: ValidOn(time.Time) differs from ValidOnString", id)
+		}
+	}
+	if n == 0 {
+		t.Fatal("no valid_on cases in the contract")
+	}
+}
+
+func TestValidOnStringMalformed(t *testing.T) {
+	r := load(t)
+	for _, bad := range []string{"2026-02-30", "2026-1-01", "20260101", "", "2026-01-01T00:00"} {
+		if _, _, err := r.ValidOnString("XNYS", bad); err == nil {
+			t.Fatalf("%q: want an error", bad)
+		}
+	}
+}
+
+func TestValidOnCreationEqualsExpiration(t *testing.T) {
+	r, err := LoadRegistryFromBytes([]byte(`{"meta":{"version":"0.0.0"},"mics":[{"mic":"AAAA","mic_type":"OPERATING","status":"EXPIRED","operating_mic":"AAAA","creation_date":"2026-11-09","expiration_date":"2026-11-09"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range []string{"2026-11-08", "2026-11-09", "2026-11-10"} {
+		if v, f, _ := r.ValidOnString("AAAA", d); v || !f {
+			t.Fatalf("%s: got (%v, %v), want (false, true)", d, v, f)
+		}
 	}
 }

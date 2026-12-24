@@ -323,3 +323,36 @@ def test_succession_source_is_read_lazily_and_can_be_given():
     assert [e.new for e in reg.successors("aaaa")] == ["BBBB"]
     assert [e.old for e in reg.predecessors("BBBB")] == ["AAAA"]
     assert reg.successors("BBBB") == []
+
+
+# --- valid_on (ADR 0017): every "valid_on" case ---
+
+def test_contract_valid_on_cases():
+    cases = [c for c in CONTRACT["cases"] if c["op"] == "valid_on"]
+    assert cases
+    for c in cases:
+        assert REG.valid_on(*c["args"]) is c["expect"], c["id"]
+
+
+def test_valid_on_accepts_a_date_and_a_datetime():
+    import datetime
+    c = CASES["valid_on_creation_day"]
+    mic, day = c["args"]
+    assert REG.valid_on(mic, datetime.date.fromisoformat(day)) is True
+    assert REG.valid_on(mic, datetime.datetime.fromisoformat(day + "T23:59:00")) is True
+
+
+def test_valid_on_malformed_date_is_an_error():
+    import pytest
+    mic = CASES["valid_on_creation_day"]["args"][0]
+    for bad in ("2026-02-30", "2026-1-01", "20260101", "", "2026-01-01T00:00", 20260101, None):
+        with pytest.raises(ValueError):
+            REG.valid_on(mic, bad)
+
+
+def test_valid_on_creation_equal_to_expiration_is_never_valid():
+    from iso10383 import MICRegistry
+    reg = MICRegistry({"meta": dict(REG._meta), "mics": [
+        {"mic": "AAAA", "mic_type": "OPERATING", "status": "EXPIRED", "operating_mic": "AAAA",
+         "creation_date": "2026-11-09", "expiration_date": "2026-11-09"}]})
+    assert [reg.valid_on("AAAA", d) for d in ("2026-11-08", "2026-11-09", "2026-11-10")] == [False, False, False]

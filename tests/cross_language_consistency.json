@@ -391,6 +391,114 @@
       "expect_edges": [],
       "id": "predecessors_unknown",
       "op": "predecessors"
+    },
+    {
+      "args": [
+        "XWCE",
+        "2003-03-31"
+      ],
+      "expect": false,
+      "id": "valid_on_day_before_creation",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "XWCE",
+        "2003-04-01"
+      ],
+      "expect": true,
+      "id": "valid_on_creation_day",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "XWCE",
+        "2011-10-23"
+      ],
+      "expect": true,
+      "id": "valid_on_day_before_expiration",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "XWCE",
+        "2011-10-24"
+      ],
+      "expect": false,
+      "id": "valid_on_expiration_day",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "XNYS",
+        "2999-12-31"
+      ],
+      "expect": true,
+      "id": "valid_on_open_ended_far_future",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "XNYS",
+        "2005-05-23"
+      ],
+      "expect": true,
+      "id": "valid_on_open_ended_creation_day",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "BRDS",
+        "2026-12-27"
+      ],
+      "expect": true,
+      "id": "valid_on_scheduled_expiry_day_before",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "BRDS",
+        "2026-12-28"
+      ],
+      "expect": false,
+      "id": "valid_on_scheduled_expiry_day",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "AMEU",
+        "2026-12-27"
+      ],
+      "expect": false,
+      "id": "valid_on_created_after_snapshot_day_before",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "AMEU",
+        "2026-12-28"
+      ],
+      "expect": true,
+      "id": "valid_on_created_after_snapshot_creation_day",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "xwce",
+        "2003-04-01"
+      ],
+      "expect": true,
+      "id": "valid_on_lowercase",
+      "op": "valid_on"
+    },
+    {
+      "args": [
+        "ZZZZ",
+        "2020-01-01"
+      ],
+      "expect": null,
+      "id": "valid_on_unknown",
+      "op": "valid_on"
     }
   ],
   "description": "Shared test vectors for all ISO 10383 wrappers. Every wrapper must produce byte-identical output for every case."

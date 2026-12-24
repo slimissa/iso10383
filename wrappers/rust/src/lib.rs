@@ -33,6 +33,42 @@ struct SuccessionFile {
     edges: Vec<Succession>,
 }
 
+/// A date passed to [`Registry::valid_on`] that is not `YYYY-MM-DD`, or
+/// a day that does not exist.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InvalidDate(pub String);
+
+impl std::fmt::Display for InvalidDate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "date must be YYYY-MM-DD: {:?}", self.0)
+    }
+}
+
+impl std::error::Error for InvalidDate {}
+
+fn check_day(s: &str) -> Result<(), InvalidDate> {
+    let b = s.as_bytes();
+    let digits = |r: std::ops::Range<usize>| b[r].iter().all(u8::is_ascii_digit);
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' || !digits(0..4) || !digits(5..7) || !digits(8..10) {
+        return Err(InvalidDate(s.to_string()));
+    }
+    let y: u32 = s[0..4].parse().unwrap();
+    let m: u32 = s[5..7].parse().unwrap();
+    let d: u32 = s[8..10].parse().unwrap();
+    let leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    let last = match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => 0,
+    };
+    if d == 0 || d > last {
+        return Err(InvalidDate(s.to_string()));
+    }
+    Ok(())
+}
+
 /// One entry of the registry.
 ///
 /// Every JSON key that can be `null` in the source is an `Option`.
@@ -158,6 +194,20 @@ impl Registry {
                 .map(|f| f.edges)
                 .unwrap_or_default()
         })
+    }
+
+    /// Whether `mic` is valid on `date` (`YYYY-MM-DD`) in the loaded
+    /// snapshot (ADR 0017): `creation_date <= D < expiration_date`,
+    /// half-open; a null `expiration_date` is open-ended. `Ok(None)` for
+    /// a MIC not in the registry; `Err` for a malformed date. The answer
+    /// is the snapshot's (`meta().source_snapshot`): a later snapshot can
+    /// change it.
+    pub fn valid_on(&self, mic: &str, date: &str) -> Result<Option<bool>, InvalidDate> {
+        check_day(date)?;
+        Ok(self.by_mic(mic).map(|m| {
+            m.creation_date.as_deref().is_some_and(|c| c <= date)
+                && m.expiration_date.as_deref().map_or(true, |e| date < e)
+        }))
     }
 
     /// The succession edges whose `old` is `mic`, in file order.

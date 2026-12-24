@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import datetime
 import json
+import re
 from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
@@ -24,6 +26,21 @@ def _load_bundled_succession() -> dict[str, Any]:
     """Parse the bundled succession companion, iso10383-succession.json."""
     resource = files("iso10383").joinpath("data").joinpath("iso10383-succession.json")
     return json.loads(resource.read_text(encoding="utf-8"))
+
+
+_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _iso_day(date: str | datetime.date) -> str:
+    """A "YYYY-MM-DD" string or a date as "YYYY-MM-DD"; ValueError otherwise."""
+    if isinstance(date, datetime.datetime):
+        return date.date().isoformat()
+    if isinstance(date, datetime.date):
+        return date.isoformat()
+    if isinstance(date, str) and _DAY.fullmatch(date):
+        datetime.date.fromisoformat(date)  # raises ValueError for 2026-02-30
+        return date
+    raise ValueError(f"date must be YYYY-MM-DD or a datetime.date, not {date!r}")
 
 
 @dataclass(frozen=True)
@@ -215,6 +232,24 @@ class MICRegistry:
         """The succession edges whose `new` is this MIC, in file order."""
         u = mic.upper()
         return [Succession.from_dict(e) for e in self._succession_edges() if e["new"] == u]
+
+    def valid_on(self, mic: str, date: str | datetime.date) -> bool | None:
+        """Whether the MIC is valid on `date` in the loaded snapshot (ADR 0017).
+
+        Valid on D means creation_date <= D < expiration_date, a half-open
+        interval; a null expiration_date is open-ended. `date` is a
+        "YYYY-MM-DD" string or a datetime.date (a datetime is read as its
+        date). None means the MIC is not in the registry. A malformed date
+        raises ValueError. The answer is the snapshot's (`source_snapshot`):
+        a date after it is what the snapshot schedules, and a later
+        snapshot can change it.
+        """
+        day = _iso_day(date)
+        m = self._by_mic.get(mic.upper())
+        if m is None:
+            return None
+        end = m.get("expiration_date")
+        return m["creation_date"] <= day and (end is None or day < end)
 
     def validate(self, mics: Iterable[str]) -> tuple[bool, list[str]]:
         missing = [m for m in mics if m.upper() not in self._by_mic]

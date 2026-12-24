@@ -282,3 +282,31 @@ test("succession source is read lazily and can be given", () => {
   assert.deepEqual(r.predecessors("BBBB").map(e => e.old), ["AAAA"]);
   assert.deepEqual(r.successors("BBBB"), []);
 });
+
+// --- validOn (ADR 0017): every "valid_on" case ---
+
+// The fixture's op is "valid_on"; the JavaScript method is validOn.
+for (const c of contract.cases.filter(c => c.op === "valid_on")) {
+  test(`contract: ${c.id}`, () => {
+    assert.equal(REG.validOn(c.args[0], c.args[1]), c.expect);
+  });
+}
+
+test("validOn accepts a Date, read as its UTC day", () => {
+  const [mic, day] = CASES.valid_on_creation_day.args;
+  assert.equal(REG.validOn(mic, new Date(`${day}T23:59:00Z`)), true);
+});
+
+test("validOn throws on a malformed date", () => {
+  const mic = CASES.valid_on_creation_day.args[0];
+  for (const bad of ["2026-02-30", "2026-1-01", "20260101", "", "2026-01-01T00:00", 20260101, null, new Date("x")]) {
+    assert.throws(() => REG.validOn(mic, bad), RangeError, String(bad));
+  }
+});
+
+test("validOn: creation equal to expiration is never valid", () => {
+  const r = new MICRegistry({ meta: { version: "0.0.0" }, mics: [
+    { mic: "AAAA", mic_type: "OPERATING", status: "EXPIRED", operating_mic: "AAAA",
+      creation_date: "2026-11-09", expiration_date: "2026-11-09" }] });
+  assert.deepEqual(["2026-11-08", "2026-11-09", "2026-11-10"].map(d => r.validOn("AAAA", d)), [false, false, false]);
+});
