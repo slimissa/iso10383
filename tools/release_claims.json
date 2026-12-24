@@ -4574,7 +4574,7 @@
     },
     {
       "file": "tools/iso10383_cli.py",
-      "contains": "EXIT_NOT_VALID = 3   # valid-on only: the MIC is not valid on the date"
+      "contains": "EXIT_NOT_VALID = 4   # valid-on only: the MIC is not valid on the date (3 is a missing registry)"
     },
     {
       "file": "tests/cross_language_consistency.json",
@@ -4647,6 +4647,10 @@
     {
       "file": "CHANGELOG.md",
       "contains": "The v1.2.0 page was created by hand on 2026-12-24 with that command, without the attachments."
+    },
+    {
+      "file": "tools/iso10383_cli.py",
+      "absent": "EXIT_NOT_VALID = 3"
     }
   ]
 }

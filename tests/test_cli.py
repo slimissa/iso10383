@@ -164,13 +164,18 @@ def test_valid_on_follows_the_contract(case):
         return
     tail = ", scheduled as of the snapshot" if day > SNAPSHOT else ""
     word = "valid" if case["expect"] else "not valid"
-    assert (r.returncode, r.stdout) == (0 if case["expect"] else 3, f"{word} (snapshot {SNAPSHOT}{tail})\n")
+    assert (r.returncode, r.stdout) == (0 if case["expect"] else 4, f"{word} (snapshot {SNAPSHOT}{tail})\n")
 
 
 @pytest.mark.parametrize("bad", ["2026-02-30", "26-01-01", "2026-1-01", "20260101", "2026-01-01T00:00"])
 def test_valid_on_malformed_date_is_2(bad):
     r = run("valid-on", "XNYS", bad)
     assert r.returncode == 2 and "invalid date" in r.stderr
+    # 3 stays "registry missing or invalid", for every subcommand: "not valid"
+    # is 4, so a script never confuses the two (it did before v1.3.0 shipped).
+    if bad == "2026-02-30":
+        r = run("--registry", "/nonexistent.json", "valid-on", "XNYS", "2026-01-01")
+        assert r.returncode == 3 and r.stdout == ""
 
 
 def test_valid_on_json_carries_the_snapshot():

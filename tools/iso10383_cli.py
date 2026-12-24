@@ -37,9 +37,9 @@ the registry exits 1, as `lookup`; a missing succession file exits 3.
 on D means creation_date <= D < expiration_date (half-open; a null
 expiration_date is open-ended), on the loaded snapshot only. A date
 after the snapshot adds `, scheduled as of the snapshot`: a later
-snapshot can change the answer. Its own exit codes: 0 valid, 3 not
-valid, 1 MIC not in the registry, 2 malformed date (a missing registry
-also exits 3, with a message on stderr).
+snapshot can change the answer. Its own exit codes: 0 valid, 4 not
+valid, 1 MIC not in the registry, 2 malformed date, 3 missing or
+invalid registry (as every subcommand). Each code has one meaning.
 
 Color: on when stdout is a TTY, off when piped. Override with
 ISO10383_COLOR=never|auto|always or --color/--no-color. NO_COLOR is
@@ -65,7 +65,7 @@ EXIT_OK = 0
 EXIT_NOT_FOUND = 1
 EXIT_USAGE = 2
 EXIT_NO_REGISTRY = 3
-EXIT_NOT_VALID = 3   # valid-on only: the MIC is not valid on the date
+EXIT_NOT_VALID = 4   # valid-on only: the MIC is not valid on the date (3 is a missing registry)
 
 DEFAULT_REGISTRY = Path("iso10383.json")
 ENV_REGISTRY = "ISO10383_REGISTRY"

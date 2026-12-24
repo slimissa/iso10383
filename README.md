@@ -839,7 +839,7 @@ The CLI is [`tools/iso10383_cli.py`](./tools/iso10383_cli.py), a repository arti
 | `info` | Registry metadata (`meta` block and counts) |
 | `check` | Built-in smoke test: `OK: 2904 MICs, 1606 operating, 1298 segment, 0 broken chains` |
 | `successor MIC [--reverse]` | The successions SWIFT's notes state, one line per edge, `old → new  kind  (stated by X)`; `--reverse` prints the predecessors. One step: `successor XNYF` prints `ICUS`, `successor ICUS` prints `IFUS`. Reads `iso10383-succession.json` beside the registry, or `--succession PATH` / `ISO10383_SUCCESSION` (ADR 0018) |
-| `valid-on MIC YYYY-MM-DD` | `valid` or `not valid`, then `(snapshot <source_snapshot>)`: valid on D means `creation_date ≤ D < expiration_date` on the loaded snapshot (ADR 0017). A date after the snapshot adds `, scheduled as of the snapshot`. Exit 0 valid, 3 not valid, 1 unknown MIC, 2 malformed date; `--json` gives `mic`, `date`, `valid`, `source_snapshot`, `scheduled` |
+| `valid-on MIC YYYY-MM-DD` | `valid` or `not valid`, then `(snapshot <source_snapshot>)`: valid on D means `creation_date ≤ D < expiration_date` on the loaded snapshot (ADR 0017). A date after the snapshot adds `, scheduled as of the snapshot`. Exit 0 valid, 4 not valid, 1 unknown MIC, 2 malformed date, 3 registry missing; `--json` gives `mic`, `date`, `valid`, `source_snapshot`, `scheduled` |
 
 **Global option:** `--registry PATH` (or the environment variable `ISO10383_REGISTRY`; default `./iso10383.json`). **Per-command options:** `--color {never,auto,always}`, `--no-color`, `--quiet`.
 
@@ -847,7 +847,7 @@ The CLI is [`tools/iso10383_cli.py`](./tools/iso10383_cli.py), a repository arti
 
 MIC arguments and the `--country`, `--category`, `--status` and `--mic-type` filters are case-insensitive, as in the four wrappers: `iso10383 lookup xnys` finds `XNYS`, and `iso10383 list --country us` lists the same rows as `--country US`.
 
-**Exit codes:** 0 success; 1 not found (`lookup`, `validate`, `successor`); 2 usage error; 3 registry file (or, for `successor`, the succession file) missing or invalid. `successor` exits 0 with no output for a MIC with no edge. `valid-on` has its own codes: 0 valid, 3 not valid, 1 unknown MIC, 2 malformed date (a missing registry also exits 3, with a message on stderr). A script can tell "not in the registry" from "you typed the command wrong".
+**Exit codes:** 0 success; 1 not found (`lookup`, `validate`, `successor`); 2 usage error; 3 registry file (or, for `successor`, the succession file) missing or invalid. `successor` exits 0 with no output for a MIC with no edge. `valid-on` adds one code: 4, not valid on the date (0 valid, 1 unknown MIC, 2 malformed date, 3 registry missing, as everywhere). Each code has one meaning. A script can tell "not in the registry" from "you typed the command wrong".
 
 **Color** is on when stdout is a terminal and off when piped. Override with `ISO10383_COLOR=never|auto|always`, `--color`, `--no-color`, or `NO_COLOR`.
 
