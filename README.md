@@ -372,9 +372,9 @@ A segment never self-references. Its `operating_mic` is its direct parent.
 }
 ```
 
-(Other keys omitted here for length; every entry carries all 17.) Every `EXPIRED` entry has an `expiration_date`. A non-expired entry can carry one too, as published, though none does in this snapshot: 581 entries are `EXPIRED` and 581 have a date. In the 2026-11-15 snapshot `GOTC` and `NDIG` were `ACTIVE` with `expiration_date` 2026-09-28; the 2026-12-15 snapshot removed the date from both. Test `status`, not the presence of the date. The date can also lie after the snapshot date: an `EXPIRED` entry may carry a scheduled expiry that has not happened yet. One does in this snapshot: `BRDS` is `EXPIRED` with `expiration_date` 2026-12-28, after the 2026-12-15 snapshot date. The 11 MICs added in this snapshot (`AMEU`, `AMUK`, `AXBM`, `CPMX`, `SEBM`, `SMVA`, `TRMB`, `TRMX`, `UPSI`, `WEEU`, `XSXF`) are `ACTIVE` and carry `creation_date` 2026-12-28, also after the snapshot date. `status` answers one question only: what SWIFT's file said on `meta.source_snapshot`, not whether a MIC is valid today or on another date. A MIC is valid on date D when `creation_date ≤ D < expiration_date` on the latest snapshot, a null `expiration_date` meaning open-ended ([ADR 0017](./docs/decisions/0017-dates-and-point-in-time.md) defines it and what it does not cover); a `valid_on` function is planned for v1.3.0 (ADR 0017).
+(Other keys omitted here for length; every entry carries all 17.) Every `EXPIRED` entry has an `expiration_date`. A non-expired entry can carry one too, as published, though none does in this snapshot: 581 entries are `EXPIRED` and 581 have a date. In the 2026-11-15 snapshot `GOTC` and `NDIG` were `ACTIVE` with `expiration_date` 2026-09-28; the 2026-12-15 snapshot removed the date from both. Test `status`, not the presence of the date. The date can also lie after the snapshot date: an `EXPIRED` entry may carry a scheduled expiry that has not happened yet. One does in this snapshot: `BRDS` is `EXPIRED` with `expiration_date` 2026-12-28, after the 2026-12-15 snapshot date. The 11 MICs added in this snapshot (`AMEU`, `AMUK`, `AXBM`, `CPMX`, `SEBM`, `SMVA`, `TRMB`, `TRMX`, `UPSI`, `WEEU`, `XSXF`) are `ACTIVE` and carry `creation_date` 2026-12-28, also after the snapshot date. `status` answers one question only: what SWIFT's file said on `meta.source_snapshot`, not whether a MIC is valid today or on another date. A MIC is valid on date D when `creation_date ≤ D < expiration_date` on the latest snapshot, a null `expiration_date` meaning open-ended ([ADR 0017](./docs/decisions/0017-dates-and-point-in-time.md) defines it and what it does not cover); every wrapper answers it with `valid_on` (JavaScript `validOn`, Go `ValidOn` and `ValidOnString`), and the CLI with `iso10383 valid-on MIC YYYY-MM-DD`: `valid_on("XWCE", "2011-10-23")` is true and `valid_on("XWCE", "2011-10-24")`, its expiry day, is false. An unknown MIC gives `None` (`null`, `found == false`, `Ok(None)`), and a malformed date is an error. The answer is the loaded snapshot's: a date after `meta.source_snapshot` is what that snapshot schedules (ADR 0017).
 
-**Succession.** No field says which MIC replaced an expired one; SWIFT says so only in some notes (`AIXE`: "REPLACED BY OTXB."). [ADR 0018](./docs/decisions/0018-mic-succession.md) records a succession only where SWIFT's note states it and the sentence has a reviewed verdict: `tools/succession_report.py` lists 35 such edges in the 2026-12-15 snapshot, and `--check` in CI keeps every new statement reviewed. Matching dates, names or LEIs never creates one ([`docs/mic_succession_source.md`](./docs/mic_succession_source.md)). The companion file `iso10383-succession.json`, with `successors(mic)` in the wrappers, ships in v1.3.0; `iso10383.json` does not change.
+**Succession.** No field says which MIC replaced an expired one; SWIFT says so only in some notes (`AIXE`: "REPLACED BY OTXB."). [ADR 0018](./docs/decisions/0018-mic-succession.md) records a succession only where SWIFT's note states it and the sentence has a reviewed verdict: `tools/succession_report.py` lists 35 such edges in the 2026-12-15 snapshot, and `--check` in CI keeps every new statement reviewed. Matching dates, names or LEIs never creates one ([`docs/mic_succession_source.md`](./docs/mic_succession_source.md)). The companion file [`iso10383-succession.json`](./iso10383-succession.json) carries those edges, each with the MIC whose note states it, the note verbatim and `source_snapshot`; `tools/gen_succession.py` generates it from the reviewed table (never by hand), [`iso10383-succession.schema.json`](./iso10383-succession.schema.json) is its contract, and the release checks it as gate 21. Every wrapper bundles it: `successors("XWCE")` returns one edge, to `IFCA`, and `predecessors("IFCA")` the same edge. One step per call: `XNYF → ICUS → IFUS` is `successors("XNYF")`, then `successors("ICUS")`. The CLI prints them with `iso10383 successor MIC`. `iso10383.json` does not change.
 
 ### A three-level chain
 
@@ -557,7 +557,7 @@ The CLI gives the direct parent only (`iso10383 parent XEAS` prints `XEAS -> XEQ
 
 ## 8. Flat exports: SQL, CSV, TSV, Parquet
 
-All nine flat exports are Layer 2. They are regenerated from `iso10383.json`, committed, and compared in CI by each generator's `--check` mode. `tools/export_columns.py` is the single source of column order for every exporter.
+All nine flat exports are Layer 2. They are regenerated from `iso10383.json`, committed, and compared in CI by each generator's `--check` mode. The succession companion `iso10383-succession.json` is a Layer 2 file too, but not a flat export: one record per succession edge, not per MIC (section 6, ADR 0018); `tools/gen_succession.py --check` compares it in CI and as gate 21. `tools/export_columns.py` is the single source of column order for every exporter.
 
 | Artifact | Columns | Rows | Generator |
 |----------|--------:|-----:|-----------|
@@ -901,10 +901,15 @@ Each wrapper has its own README with the full API. Python, JavaScript and Go hav
 | By category | `.by_category("NSPD")` | `.byCategory("NSPD")` | `.by_category("NSPD")` | `.ByCategory("NSPD")` |
 | Search | `.search("nasdaq")` | `.search("nasdaq")` | `.search("nasdaq")` | `.Search("nasdaq")` |
 | Validate | `.validate([...])` | `.validate([...])` | `.validate([...])` | `.Validate([]string{...})` |
+| Successors | `.successors("XWCE")` | `.successors("XWCE")` | `.successors("XWCE")` | `.Successors("XWCE")` |
+| Predecessors | `.predecessors("IFCA")` | `.predecessors("IFCA")` | `.predecessors("IFCA")` | `.Predecessors("IFCA")` |
+| Valid on | `.valid_on("XWCE", "2011-10-23")` | `.validOn("XWCE", "2011-10-23")` | `.valid_on("XWCE", "2011-10-23")` | `.ValidOnString("XWCE", "2011-10-23")` |
 
 `validate` returns whether every MIC exists plus the list of missing ones (Python: `(False, ['ZZZZ'])`). Lookups accept lower-case input and tie order in `expired` is the same in all four, both pinned by shared-fixture cases. `search("nasdaq")` returns 81 entries in the Python wrapper and in the CLI.
 
-The query surface is eleven methods in every wrapper: the ten operations above plus `all()`. The shared fixture, [`tests/cross_language_consistency.json`](./tests/cross_language_consistency.json), has 22 cases over those operations, and the four wrapper suites hold 31 + 29 + 27 + 31 = 118 tests.
+`successors` and `predecessors` return records with `old`, `new`, `kind`, `stated_by`, `note` and `source_snapshot`, in file order (Python a frozen dataclass `Succession`, JavaScript plain objects, Go `[]Succession`, Rust `Vec<Succession>`), empty for a MIC with no edge or an unknown one. `valid_on` returns `True`/`False`, or `None` for an unknown MIC (JavaScript `null`; Go `ValidOn(mic, time.Time)` returns `(valid, found)` and `ValidOnString` adds an error; Rust `Result<Option<bool>, InvalidDate>`); each language's date type is accepted too (Python `datetime.date`, JavaScript `Date`, Go `time.Time`).
+
+The query surface is fourteen methods in every wrapper: the thirteen operations above plus `all()`. The shared fixture, [`tests/cross_language_consistency.json`](./tests/cross_language_consistency.json), has 42 cases over those operations, and the four wrapper suites hold 38 + 54 + 34 + 38 = 164 tests.
 
 ### Verify every wrapper agrees
 
@@ -1163,7 +1168,7 @@ Tags are immutable ([ADR 0005](./docs/decisions/0005-tag-discipline.md)). A veri
 
 ### The release manifest
 
-[`registry_release.json`](./registry_release.json) is the release's self-description. [`tools/gen_registry_release.py`](./tools/gen_registry_release.py) generates it and [`registry_release.schema.json`](./registry_release.schema.json) is its contract. It lists every artifact a consumer might load, with size and SHA-256 (the registry, the schema, the nine flat exports and the four bundled copies), the source file the registry was derived from, the counts this README quotes, and the two vendored snapshots with their pinned versions and `review_by` dates. A project that pins registries by manifest reads this file; it does not parse this README.
+[`registry_release.json`](./registry_release.json) is the release's self-description. [`tools/gen_registry_release.py`](./tools/gen_registry_release.py) generates it and [`registry_release.schema.json`](./registry_release.schema.json) is its contract. It lists every artifact a consumer might load, with size and SHA-256 (the registry, the schema, the nine flat exports, the succession companion, and the bundled copies of the registry and of the companion in each wrapper), the source file the registry was derived from, the counts this README quotes, and the two vendored snapshots with their pinned versions and `review_by` dates. A project that pins registries by manifest reads this file; it does not parse this README.
 
 `commit` and `tag_object` are `null` in the committed file, by design: the file ships inside the release commit and cannot contain that commit's SHA, and the tag object does not exist yet. Both are recorded in `docs/v<version>-verification.md` and in the git tag. `distribution` is `source-only`: no wrapper is published.
 
@@ -1447,7 +1452,7 @@ iso10383/
 │       ├── 0015-lei-in-scope.md         # The LEI is SWIFT's: check digits verified, GLEIF a cross-check, never an edit
 │       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 reserved)
 │       ├── 0017-dates-and-point-in-time.md     # What the dates mean; "valid on date D" as a half-open interval (v1.2.0)
-│       └── 0018-mic-succession.md       # Succession only where SWIFT's note states it, reviewed; companion file in v1.3.0
+│       └── 0018-mic-succession.md       # Succession only where SWIFT's note states it, reviewed; iso10383-succession.json
 │
 └── .github/
     └── workflows/

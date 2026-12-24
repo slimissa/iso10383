@@ -19,3 +19,19 @@ console.log(reg.byCategory("RMKT").length);   // number of regulated markets
 ```
 
 No dependencies. No network. The bundled snapshot ships with the package.
+
+## Succession and validity
+
+```javascript
+reg.successors("XWCE").map(e => e.new);    // [ 'IFCA' ]
+reg.predecessors("IFCA").map(e => e.old);  // [ 'XWCE' ]
+reg.validOn("XWCE", "2011-10-23");         // true; the expiry day 2011-10-24 is false
+reg.validOn("ZZZZ", "2020-01-01");         // null: not in the registry
+```
+
+`successors` follows one step: for `XNYF → ICUS → IFUS`, call
+`successors("XNYF")`, then `successors("ICUS")`. Edges come from the
+bundled `iso10383-succession.json`, each with SWIFT's note
+(ADR 0018); `validOn` is `creation_date <= D < expiration_date` on the
+bundled snapshot (ADR 0017), accepts a `Date` (its UTC day), and throws
+`RangeError` for a malformed date.

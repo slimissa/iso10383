@@ -691,7 +691,10 @@ the refresh's succession step prints:
 3. For `STALE`: a changed note gets a fresh verdict; a gone MIC's entry
    is removed.
 4. Run `python3 tools/succession_report.py --check` (exit 0) and the
-   tool's tests, and commit the table with the refresh.
+   tool's tests, then `python3 tools/gen_succession.py` and
+   `python3 tools/sync_wrappers.py`, so that `iso10383-succession.json`
+   and its four wrapper copies carry the new verdict, and commit the
+   table, the companion and the copies with the refresh.
 
 Never edit a note, and never add an edge SWIFT's note does not state.
 

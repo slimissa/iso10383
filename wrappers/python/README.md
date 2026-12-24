@@ -18,3 +18,19 @@ print(len(reg.by_category("RMKT")))          # number of regulated markets
 ```
 
 No network. The bundled snapshot ships with the package.
+
+## Succession and validity
+
+```python
+[e.new for e in reg.successors("XWCE")]    # ['IFCA'] (Succession records)
+[e.old for e in reg.predecessors("IFCA")]  # ['XWCE']
+reg.valid_on("XWCE", "2011-10-23")         # True; the expiry day 2011-10-24 is False
+reg.valid_on("ZZZZ", "2020-01-01")         # None: not in the registry
+```
+
+`successors` follows one step: for `XNYF → ICUS → IFUS`, call
+`successors("XNYF")`, then `successors("ICUS")`. Edges come from the
+bundled `iso10383-succession.json`, each with SWIFT's note
+(ADR 0018); `valid_on` is `creation_date <= D < expiration_date` on the
+bundled snapshot (ADR 0017), and accepts a `datetime.date`; a malformed
+date raises `ValueError`.

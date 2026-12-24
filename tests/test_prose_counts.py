@@ -197,7 +197,7 @@ def test_derived_counts():
 def test_every_count_in_the_prose_equals_the_tree():
     failures, checked = check(TEXTS, COUNTS)
     assert failures == []
-    assert len(checked) == 42, [c[:3] for c in checked]
+    assert len(checked) == 43, [c[:3] for c in checked]
 
 
 def test_every_kind_is_checked_at_least_once():

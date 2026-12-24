@@ -29,3 +29,20 @@ func main() {
 
 No dependencies outside the standard library. No network. The
 bundled snapshot is embedded via //go:embed.
+
+## Succession and validity
+
+```go
+for _, e := range reg.Successors("XWCE") {     // []Succession
+    fmt.Println(e.New, e.Kind, e.StatedBy)     // IFCA replaced_by IFCA
+}
+valid, found, err := reg.ValidOnString("XWCE", "2011-10-23")  // true true <nil>
+valid, found = reg.ValidOn("XWCE", time.Date(2011, 10, 24, 0, 0, 0, 0, time.UTC))  // false true
+```
+
+`Successors` follows one step: for `XNYF → ICUS → IFUS`, call
+`Successors("XNYF")`, then `Successors("ICUS")`. Edges come from the
+embedded `iso10383-succession.json`, each with SWIFT's note
+(ADR 0018); `ValidOn` is `creation_date <= D < expiration_date` on the
+bundled snapshot (ADR 0017); `found` is false for an unknown MIC, and
+`ValidOnString` returns an error for a malformed date.

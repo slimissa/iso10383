@@ -25,3 +25,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 No runtime file dependency. The snapshot is embedded via include_str!.
+
+## Succession and validity
+
+```rust
+let next: Vec<String> = reg.successors("XWCE").into_iter().map(|e| e.new).collect();  // ["IFCA"]
+assert_eq!(reg.valid_on("XWCE", "2011-10-23")?, Some(true));   // the expiry day is Some(false)
+assert_eq!(reg.valid_on("ZZZZ", "2020-01-01")?, None);         // not in the registry
+```
+
+`successors` follows one step: for `XNYF → ICUS → IFUS`, call
+`successors("XNYF")`, then `successors("ICUS")`. Edges come from the
+embedded `iso10383-succession.json`, each with SWIFT's note
+(ADR 0018); `valid_on` is `creation_date <= D < expiration_date` on the
+bundled snapshot (ADR 0017), and returns `Err(InvalidDate)` for a
+malformed date.
