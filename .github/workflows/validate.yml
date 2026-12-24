@@ -18,6 +18,7 @@ jobs:
       - run: pip install -c constraints.txt jsonschema pandas pyarrow pytest pyyaml
       - run: python3 tools/validate.py
       - run: python3 tools/check_lei.py
+      - run: python3 tools/succession_report.py --check
       - run: python3 tools/check_version_consistency.py
       - run: python3 tools/check_registry_freshness.py
       - run: python3 tools/check_snapshot_freshness.py

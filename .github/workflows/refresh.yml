@@ -100,7 +100,7 @@ jobs:
         run: |
           python3 tools/validate.py
           python3 tools/check_version_consistency.py
-          python3 -m pytest tests/ -q --deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py --deselect tests/test_check_lei.py::test_the_committed_data_passes
+          python3 -m pytest tests/ -q --deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py --deselect tests/test_check_lei.py::test_the_committed_data_passes --deselect tests/test_succession_report.py::test_the_committed_data_is_fully_reviewed
 
       - name: Docs check (advisory)
         id: docs
@@ -128,6 +128,25 @@ jobs:
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat /tmp/lei.txt
           exit 0
+
+      - name: Succession statements reviewed (advisory)
+        id: succession
+        # tools/succession_report.py --check (ADR 0018). Advisory on purpose:
+        # a new or changed note that states a succession needs a verdict in
+        # REVIEWED, so it makes the pull request a draft and is listed in its
+        # body; it never stops the pull request from opening. validate.yml
+        # runs the same check strictly once the data is on main.
+        run: |
+          set +e
+          python3 tools/succession_report.py --check > /tmp/succession.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          {
+            echo "list<<SUCCESSION_EOF"
+            grep -E '^(UNREVIEWED|STALE|TABLE) ' /tmp/succession.txt | sed 's/^/- /' | head -n 50
+            echo "SUCCESSION_EOF"
+          } >> "$GITHUB_OUTPUT"
+          cat /tmp/succession.txt
+          exit 0
       - name: Open pull request
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
@@ -144,11 +163,13 @@ jobs:
             SWIFT's publication time (the XML's `generated`): ${{ steps.csvxml.outputs.generated || 'not read' }}. `meta.source_snapshot` is the fetch date, ${{ steps.refresh.outputs.date }}.
             ${{ steps.csvxml.outputs.code == '0' && 'SWIFT''s CSV and XML agree record by record and field by field (`tools/check_csv_xml.py`).' || '**SWIFT''s CSV and XML differ, or could not be compared: see the step "SWIFT''s CSV against its XML (advisory)". The registry is built from the CSV either way; decide whether to wait for SWIFT.**' }}
             ${{ steps.lei.outputs.code == '0' && 'Every LEI passes its ISO 17442-1 check digits (`tools/check_lei.py`).' || '**`tools/check_lei.py` reports LEIs that fail their check digits, or could not run: see the step "LEI check digits (advisory)". The data stays as SWIFT published it (ADR 0015): accept each one in the tool''s EXCEPTIONS, with the SWIFT row as evidence, or wait for SWIFT to correct it.**' }}
+            ${{ steps.succession.outputs.code == '0' && 'Every note that states a MIC succession has a verdict (`tools/succession_report.py --check`).' || '**Notes that state a MIC succession need a verdict in REVIEWED (`tools/succession_report.py`, ADR 0018), or the check could not run: see the step "Succession statements reviewed (advisory)". Review SWIFT''s sentence only (CONTRIBUTING.md, Review a succession statement):**' }}
+            ${{ steps.succession.outputs.list }}
 
             **Before merging:**
             - Review the diff in the workflow log, and the README example outputs in this diff.
             - If `REMOVED > 0`, confirm the removal is intentional.
             - Add a `CHANGELOG.md` entry.
-          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' || steps.examples.outcome != 'success' || steps.lei.outputs.code != '0' || steps.csvxml.outputs.code != '0' }}
+          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' || steps.examples.outcome != 'success' || steps.lei.outputs.code != '0' || steps.csvxml.outputs.code != '0' || steps.succession.outputs.code != '0' }}
           commit-message: "Refresh: ISO 10383 snapshot"
           delete-branch: true

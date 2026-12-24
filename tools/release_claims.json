@@ -3940,7 +3940,11 @@
     },
     {
       "file": "README.md",
-      "contains": "- **The pull request is a draft in five cases:**"
+      "contains": "- **The pull request is a draft in six cases:**"
+    },
+    {
+      "file": "README.md",
+      "absent": "- **The pull request is a draft in five cases:**"
     },
     {
       "file": "README.md",

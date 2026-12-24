@@ -866,7 +866,7 @@ REMOVED:  0 (0 operating, 0 segment)
 
    | Job | Purpose |
    |-----|---------|
-   | `validate-json` | Validator, LEI check digits, version consistency, freshness, README examples, root tests |
+   | `validate-json` | Validator, LEI check digits, succession review, version consistency, freshness, README examples, root tests |
    | `check-exports` | Three export `--check` modes plus `sync_wrappers --check` |
    | `check-cli` | CLI smoke test and CLI tests |
    | `check-wrappers` | Each wrapper on its declared minimum and the current version (eight entries) |
