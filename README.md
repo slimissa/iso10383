@@ -374,6 +374,8 @@ A segment never self-references. Its `operating_mic` is its direct parent.
 
 (Other keys omitted here for length; every entry carries all 17.) Every `EXPIRED` entry has an `expiration_date`. A non-expired entry can carry one too, as published, though none does in this snapshot: 581 entries are `EXPIRED` and 581 have a date. In the 2026-11-15 snapshot `GOTC` and `NDIG` were `ACTIVE` with `expiration_date` 2026-09-28; the 2026-12-15 snapshot removed the date from both. Test `status`, not the presence of the date. The date can also lie after the snapshot date: an `EXPIRED` entry may carry a scheduled expiry that has not happened yet. One does in this snapshot: `BRDS` is `EXPIRED` with `expiration_date` 2026-12-28, after the 2026-12-15 snapshot date. The 11 MICs added in this snapshot (`AMEU`, `AMUK`, `AXBM`, `CPMX`, `SEBM`, `SMVA`, `TRMB`, `TRMX`, `UPSI`, `WEEU`, `XSXF`) are `ACTIVE` and carry `creation_date` 2026-12-28, also after the snapshot date. `status` answers one question only: what SWIFT's file said on `meta.source_snapshot`, not whether a MIC is valid today or on another date. A MIC is valid on date D when `creation_date ≤ D < expiration_date` on the latest snapshot, a null `expiration_date` meaning open-ended ([ADR 0017](./docs/decisions/0017-dates-and-point-in-time.md) defines it and what it does not cover); a `valid_on` function is planned for v1.3.0 (ADR 0017).
 
+**Succession.** No field says which MIC replaced an expired one; SWIFT says so only in some notes (`AIXE`: "REPLACED BY OTXB."). [ADR 0018](./docs/decisions/0018-mic-succession.md) records a succession only where SWIFT's note states it and the sentence has a reviewed verdict: `tools/succession_report.py` lists 35 such edges in the 2026-12-15 snapshot, and `--check` in CI keeps every new statement reviewed. Matching dates, names or LEIs never creates one ([`docs/mic_succession_source.md`](./docs/mic_succession_source.md)). The companion file `iso10383-succession.json`, with `successors(mic)` in the wrappers, ships in v1.3.0; `iso10383.json` does not change.
+
 ### A three-level chain
 
 `XEAS` (Equiduct, `EXPIRED` since 2008-11-24) is a segment whose parent `XEQT` is itself a segment; `XEQT` points to the operating MIC `XBER`.
@@ -1258,6 +1260,7 @@ iso10383/
 │   ├── check_lei.py                     # Gate 20: every LEI's ISO 17442-1 format and MOD 97-10 check digits; never edits
 │   ├── check_csv_xml.py                 # Refresh advisory: SWIFT's CSV against its XML, record by record; prints `generated`
 │   ├── check_gleif.py                   # gleif-watch.yml: LEIs against GLEIF's MIC-to-LEI file and API status; never edits
+│   ├── succession_report.py             # Successions SWIFT's notes state; REVIEWED verdicts; --check in CI (ADR 0018)
 │   ├── check_interpreter.py             # Release preflight: python3 is the .venv, requirements-dev.txt modules import
 │   ├── audit_escalate.py                # Scheduled audits: upsert, close or leave one issue per tool (ADR 0016)
 │   ├── check_refresh.py                 # check-refresh.yml's decision: the month checked, ok or missed, the issue
@@ -1297,6 +1300,7 @@ iso10383/
 │   ├── test_check_lei.py                # Gate 20: valid, wrong check digit, lowercase, length, null, stale exceptions
 │   ├── test_check_csv_xml.py            # CSV against XML on synthetic files: escaped names, absent elements, whitespace
 │   ├── test_check_gleif.py              # GLEIF classes and exit codes on local fixtures; batching, 429, escalation
+│   ├── test_succession_report.py        # Each phrase rule, direction, stale and unreviewed verdicts, chains, cycles
 │   ├── test_audit_escalate.py           # audit_escalate.py on real cargo-audit and pip-audit reports and a govulncheck stream
 │   ├── test_ci_matrix.py                # check-wrappers: declared minimum and current per language; pinned runners
 │   ├── test_ci_supply_chain.py          # Every action pinned to a SHA with a version comment; setup-go without cache
@@ -1390,6 +1394,7 @@ iso10383/
 │   ├── action_types.md                  # OPERATING vs SEGMENT, statuses, categories
 │   ├── source_format.md                 # SWIFT's file, verbatim ground truth
 │   ├── mic_lei_source_format.md         # MIC to LEI reconnaissance (ADR 0008)
+│   ├── mic_succession_source.md         # MIC succession reconnaissance: rules, the 35 edges, heuristics set aside (ADR 0018)
 │   ├── mic_bic_source_format.md         # MIC to BIC reconnaissance (ADR 0009)
 │   ├── exchange_calendar_mics.txt       # The 74 MICs Exchange Calendar references
 │   ├── README-AUDIT-NOTES.md            # Receipt: how each README number was measured
@@ -1409,7 +1414,7 @@ iso10383/
 │   ├── v1.1.5-verification.md          # Gate record for v1.1.5
 │   ├── v1.1.6-verification.md          # Gate record for v1.1.6
 │   └── decisions/
-│       ├── README.md                    # Index of the sixteen ADRs (and one reserved number): question, status, amendments
+│       ├── README.md                    # Index of the seventeen ADRs (and one reserved number): question, status, amendments
 │       ├── v1.0.0-decisions.md          # D1 to D17, each with a status
 │       ├── 0001-source-format.md        # What SWIFT's file is
 │       ├── 0002-operating-segment-model.md  # One array, self-reference, multi-level
@@ -1426,7 +1431,8 @@ iso10383/
 │       ├── 0013-sibling-drift-against-tags.md  # Drift checks against the latest release tag; revendor.py; weekly check
 │       ├── 0015-lei-in-scope.md         # The LEI is SWIFT's: check digits verified, GLEIF a cross-check, never an edit
 │       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 reserved)
-│       └── 0017-dates-and-point-in-time.md     # What the dates mean; "valid on date D" as a half-open interval (v1.2.0)
+│       ├── 0017-dates-and-point-in-time.md     # What the dates mean; "valid on date D" as a half-open interval (v1.2.0)
+│       └── 0018-mic-succession.md       # Succession only where SWIFT's note states it, reviewed; companion file in v1.3.0
 │
 └── .github/
     └── workflows/
@@ -1458,6 +1464,7 @@ iso10383/
 | [`docs/action_types.md`](./docs/action_types.md) | What do `OPERATING`, `SEGMENT` and each status mean, and which combinations occur? |
 | [`docs/source_format.md`](./docs/source_format.md) | Exactly what does SWIFT's file contain (headers, value sets, dates)? |
 | [`docs/mic_lei_source_format.md`](./docs/mic_lei_source_format.md) | What did the MIC to LEI reconnaissance find, and what would reopen it? |
+| [`docs/mic_succession_source.md`](./docs/mic_succession_source.md) | Which MIC successions does SWIFT state, and why are dates and names not used? |
 | [`docs/mic_bic_source_format.md`](./docs/mic_bic_source_format.md) | Which sources were checked for a MIC to BIC mapping, and what would reopen it? |
 | [`docs/exchange_calendar_mics.txt`](./docs/exchange_calendar_mics.txt) | Which 74 MICs does Exchange Calendar reference? |
 | [`docs/decisions/README.md`](./docs/decisions/README.md) | Which ADR answers which question, and what is each one's status? |
@@ -1476,6 +1483,7 @@ iso10383/
 | [`docs/decisions/0012-agent-read-surface.md`](./docs/decisions/0012-agent-read-surface.md) | What may a future agent read, and what may it write? |
 | [`docs/decisions/0013-sibling-drift-against-tags.md`](./docs/decisions/0013-sibling-drift-against-tags.md) | What do the sibling drift checks compare against, and how is a sibling re-vendored? |
 | [`docs/decisions/0015-lei-in-scope.md`](./docs/decisions/0015-lei-in-scope.md) | Is the LEI in scope, and how is it checked? |
+| [`docs/decisions/0018-mic-succession.md`](./docs/decisions/0018-mic-succession.md) | How is MIC succession recorded? |
 | [`docs/decisions/0016-dependency-audits-and-lock.md`](./docs/decisions/0016-dependency-audits-and-lock.md) | Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test? |
 | `docs/v<version>-verification.md` | What did the release gate print when this version shipped? |
 | [`examples/orders-5k/README.md`](./examples/orders-5k/README.md) | What does copying registry fields into a fact table cost, against a join on the MIC? |

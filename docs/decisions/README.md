@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Sixteen ADRs, `0001` to `0013` and `0015` to `0017`, plus the register of locked decisions made
+Seventeen ADRs, `0001` to `0013` and `0015` to `0018`, plus the register of locked decisions made
 before v1.0.0. One more number, `0014`, is reserved: reports cite
 it, and it is listed below so that no new ADR takes it, but it is not
 written yet. Start here to find which one answers a question.
@@ -24,6 +24,7 @@ written yet. Start here to find which one answers a question.
 | 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | Amendment 2026-12-24: status findings are information only; no copy of GLEIF's values |
 | 0016 | [Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test?](./0016-dependency-audits-and-lock.md) | Accepted | Amendments: 2026-12-23 (the toolchain pin and the Go patch release); 2026-12-23 (the v1.2.0 plans move to v1.3.0) |
 | 0017 | [What do the dates mean, and what does "valid on date D" answer?](./0017-dates-and-point-in-time.md) | Accepted | Amendment 2026-12-23: `valid_on` targets v1.3.0 |
+| 0018 | [How is MIC succession recorded?](./0018-mic-succession.md) | Accepted | none |
 
 The Status column copies each ADR's own `**Status:**` header; a reserved
 number has no file, and its row says so. No ADR is

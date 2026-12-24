@@ -255,6 +255,7 @@ docs/
     0013-sibling-drift-against-tags.md  ADR: sibling drift against release tags.
     0015-lei-in-scope.md      ADR: the LEI in scope, check digits, GLEIF cross-check.
     0016-dependency-audits-and-lock.md  ADR: audits, the Rust lock, CI versions.
+    0018-mic-succession.md    ADR: MIC succession from SWIFT's notes, reviewed.
                               (0014 is reserved, not written.)
     v1.0.0-decisions.md       D1–D17, the locked decision register.
 
@@ -276,6 +277,7 @@ tools/
   check_lei.py                Release gate 20: every LEI's check digits (ADR 0015).
   check_csv_xml.py            Refresh advisory: SWIFT's CSV against its XML.
   check_gleif.py              gleif-watch.yml: LEIs against GLEIF (ADR 0015).
+  succession_report.py        Successions SWIFT's notes state, reviewed (ADR 0018).
   check_interpreter.py        Release preflight: the .venv and its modules.
   check_cross_language.sh     Run all four wrapper suites.
   gen_*_snapshot.py           Regenerate cross-registry snapshots.
@@ -637,8 +639,8 @@ and opens the pull request as a draft when a figure is stale or
 
 ### The refresh pull request's advisories
 
-Two more advisory steps report in the pull request's body. Neither
-edits the data, and either one failing makes the pull request a draft.
+Three more advisory steps report in the pull request's body. None
+edits the data, and any one failing makes the pull request a draft.
 
 - **SWIFT's CSV against its XML.** `check_csv_xml.py` compares the
   downloaded CSV with SWIFT's XML of the same publication, record by
@@ -653,6 +655,10 @@ edits the data, and either one failing makes the pull request a draft.
   check digits. Do not correct it: add an entry to `EXCEPTIONS` in
   `tools/check_lei.py` (MIC, LEI, the date and the evidence), in the
   same pull request (ADR 0015).
+- **Succession statements.** `succession_report.py --check` lists each
+  note that states a MIC succession and has no verdict (`UNREVIEWED`),
+  or whose verdict no longer fits (`STALE`). Review it as below, in the
+  same pull request (ADR 0018).
 
 GLEIF is not read in the refresh. `gleif-watch.yml` runs on the 20th
 and keeps one `GLEIF cross-check` issue: a `DISAGREE` or
@@ -660,6 +666,33 @@ and keeps one `GLEIF cross-check` issue: a `DISAGREE` or
 SWIFT, never a reason to change `iso10383.json`. An LEI GLEIF no longer
 reports as `ISSUED` and `ACTIVE` is listed in the run's summary and
 never opens the issue (ADR 0015, amendment of 2026-12-24).
+
+### Review a succession statement
+
+A succession is recorded only where SWIFT's note states it
+([ADR 0018](./docs/decisions/0018-mic-succession.md)). For each line
+the refresh's succession step prints:
+
+1. Run `python3 tools/succession_report.py` and read the MIC's note in
+   full, as printed. Judge the sentence only: not the dates, the names,
+   the LEIs, or what you know about the venue.
+2. Add or update its entry in `REVIEWED` in
+   `tools/succession_report.py`, keyed by the MIC whose note it is, with
+   the note copied exactly:
+   - `edge`, with each `(kind, old, new)`, old → new: `replaced_by`
+     when SWIFT names the MIC to use, `duplicate_of` when it says the
+     two codes are the same venue, `merged_into` when it states a
+     merger and names the resulting MIC;
+   - `not_succession`, with `why`, when the sentence does not state a
+     succession (a venue description, a word that happens to be a MIC,
+     an acquisition with no MIC to use). When unsure, choose this;
+   - `name_only`, with `why`, for a former name with no former MIC.
+3. For `STALE`: a changed note gets a fresh verdict; a gone MIC's entry
+   is removed.
+4. Run `python3 tools/succession_report.py --check` (exit 0) and the
+   tool's tests, and commit the table with the refresh.
+
+Never edit a note, and never add an edge SWIFT's note does not state.
 
 ### If `REMOVED > 0`
 
@@ -967,7 +1000,7 @@ Describe corruption in prose. Do not embed it.
 ## What this document does not cover
 
 - **How the type system works.** See `docs/action_types.md`.
-- **Why each architectural decision was made.** See the sixteen ADRs
+- **Why each architectural decision was made.** See the seventeen ADRs
   in `docs/decisions/` and the D-register in
   `docs/decisions/v1.0.0-decisions.md`.
   **ADR section headers vary by ADR.** ADRs 0001–0009, 0013 and 0016 open

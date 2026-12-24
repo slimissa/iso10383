@@ -1783,7 +1783,11 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "Sixteen ADRs, `0001` to `0013` and `0015` to `0017`, plus"
+      "contains": "Seventeen ADRs, `0001` to `0013` and `0015` to `0018`, plus"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "absent": "Sixteen ADRs, `0001` to `0013` and `0015` to `0017`, plus"
     },
     {
       "file": "docs/decisions/README.md",
@@ -1799,7 +1803,11 @@
     },
     {
       "file": "README.md",
-      "contains": "# Index of the sixteen ADRs (and one reserved number): question, status, amendments"
+      "contains": "# Index of the seventeen ADRs (and one reserved number): question, status, amendments"
+    },
+    {
+      "file": "README.md",
+      "absent": "# Index of the sixteen ADRs (and one reserved number): question, status, amendments"
     },
     {
       "file": "README.md",
@@ -1823,7 +1831,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "See the sixteen ADRs"
+      "contains": "See the seventeen ADRs"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "See the sixteen ADRs"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -3993,6 +4005,94 @@
     {
       "file": "tests/test_check_gleif.py",
       "contains": "# Table, in whole or in part: the printed report copies none of its values."
+    },
+    {
+      "file": "tools/succession_report.py",
+      "contains": "REVIEWED: dict[str, dict] = {"
+    },
+    {
+      "file": "tools/succession_report.py",
+      "contains": "KINDS = (\"replaced_by\", \"duplicate_of\", \"merged_into\")"
+    },
+    {
+      "file": "tools/succession_report.py",
+      "contains": "\"why\": \"the note changed since it was reviewed\""
+    },
+    {
+      "file": "tests/test_succession_report.py",
+      "contains": "def test_the_committed_data_is_fully_reviewed"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- run: python3 tools/succession_report.py --check"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "name: Succession statements reviewed (advisory)"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "steps.succession.outputs.code != '0'"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "--deselect tests/test_succession_report.py::test_the_committed_data_is_fully_reviewed"
+    },
+    {
+      "file": "docs/mic_succession_source.md",
+      "contains": "# MIC Succession from SWIFT's Notes — Ground Truth"
+    },
+    {
+      "file": "docs/mic_succession_source.md",
+      "contains": "| Commit | `523b3aeaa58a32863f45bdca707d36bc90da3fb6`"
+    },
+    {
+      "file": "docs/mic_succession_source.md",
+      "contains": "| Distinct edges | 35 (`replaced_by` 25, `duplicate_of` 2, `merged_into` 8) |"
+    },
+    {
+      "file": "docs/decisions/0018-mic-succession.md",
+      "contains": "# 0018 — How is MIC succession recorded?"
+    },
+    {
+      "file": "docs/decisions/0018-mic-succession.md",
+      "contains": "**Status:** Accepted"
+    },
+    {
+      "file": "docs/decisions/0018-mic-succession.md",
+      "contains": "**`iso10383.json` is not changed:**"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "| 0018 | [How is MIC succession recorded?](./0018-mic-succession.md) | Accepted | none |"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "Seventeen ADRs, `0001` to `0013` and `0015` to `0018`, plus"
+    },
+    {
+      "file": "README.md",
+      "contains": "**Succession.** No field says which MIC replaced an expired one;"
+    },
+    {
+      "file": "README.md",
+      "contains": "- **Succession statements are reviewed.**"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### Review a succession statement"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "Never edit a note, and never add an edge SWIFT's note does not state."
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- ADR 0018, how MIC succession is recorded:"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- `tools/succession_report.py` (report only):"
     }
   ]
 }
