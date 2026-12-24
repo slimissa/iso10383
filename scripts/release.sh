@@ -31,10 +31,11 @@
 # Conforms to docs/RELEASE_PATTERN.md (eight invariants).
 #
 # Step 4 shape: multi-generator. Five generators (export_csv,
-# export_sql, export_parquet, sync_wrappers, gen_succession) regenerate
-# fourteen artifacts: nine distribution exports, four wrapper copies of
-# iso10383.json and the succession companion iso10383-succession.json,
-# whose meta carries the version and iso10383.json's SHA-256. check_version_consistency.py then compares all
+# export_sql, export_parquet, gen_succession, sync_wrappers) regenerate
+# eighteen artifacts: nine distribution exports, the succession companion
+# iso10383-succession.json (its meta carries the version and
+# iso10383.json's SHA-256), and four wrapper copies of each of
+# iso10383.json and the companion. check_version_consistency.py then compares all
 # nine version sites. Each generator is re-run with --check in the
 # gate; that catches a generator that is not deterministic, not
 # drift against HEAD (the files were just regenerated). See
@@ -385,11 +386,12 @@ step "Regenerate exports"
 run python3 tools/export_csv.py
 run python3 tools/export_sql.py
 run python3 tools/export_parquet.py
-run python3 tools/sync_wrappers.py
 # The succession companion carries meta.version and iso10383.json's
 # SHA-256, so it changes with every bump: regenerate it after the version
-# sites and before the manifest that hashes it (ADR 0018).
+# sites, before sync_wrappers copies it into the wrappers and before the
+# manifest that hashes it (ADR 0018).
 run python3 tools/gen_succession.py
+run python3 tools/sync_wrappers.py
 run python3 tools/gen_registry_release.py --version "$VERSION"
 # The README example outputs that print a byte count of iso10383.parquet
 # change with the version string in its footer (1.1.10 -> 1.2.0 is one
@@ -439,7 +441,7 @@ step "Commit and push"
 #   written by hand beforehand; listed because it is a site. The
 #   Parquet footer is a site and an export.
 #   Exports: export_csv.py (4), export_sql.py (4), export_parquet.py (1).
-#   Bundles: sync_wrappers.py TARGETS (4).
+#   Bundles: sync_wrappers.py TARGETS (4) and SUCCESSION_TARGETS (4).
 #   Companion: gen_succession.py (1), iso10383-succession.json.
 #   Manifest: gen_registry_release.py.
 RELEASE_PATHS=(
@@ -466,6 +468,10 @@ RELEASE_PATHS=(
     wrappers/javascript/src/data/iso10383.json
     wrappers/rust/data/iso10383.json
     wrappers/go/data/iso10383.json
+    wrappers/python/src/iso10383/data/iso10383-succession.json
+    wrappers/javascript/src/data/iso10383-succession.json
+    wrappers/rust/data/iso10383-succession.json
+    wrappers/go/data/iso10383-succession.json
     registry_release.json
 )
 

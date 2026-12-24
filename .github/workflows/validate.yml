@@ -39,6 +39,7 @@ jobs:
       - run: python3 tools/export_csv.py --check
       - run: python3 tools/export_sql.py --check
       - run: python3 tools/export_parquet.py --check
+      - run: python3 tools/gen_succession.py --check
       - run: python3 tools/sync_wrappers.py --check
 
   check-cli:

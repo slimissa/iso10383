@@ -64,12 +64,17 @@ LAYER2 = [
     "iso10383.csv", "iso10383.european.csv", "iso10383.excel.csv",
     "iso10383.mysql.sql", "iso10383.parquet", "iso10383.postgresql.sql",
     "iso10383.sql", "iso10383.sqlite.sql", "iso10383.tsv",
+    "iso10383-succession.json",
 ]
 LAYER3 = [
     "wrappers/go/data/iso10383.json",
     "wrappers/javascript/src/data/iso10383.json",
     "wrappers/python/src/iso10383/data/iso10383.json",
     "wrappers/rust/data/iso10383.json",
+    "wrappers/go/data/iso10383-succession.json",
+    "wrappers/javascript/src/data/iso10383-succession.json",
+    "wrappers/python/src/iso10383/data/iso10383-succession.json",
+    "wrappers/rust/data/iso10383-succession.json",
 ]
 SNAPSHOTS = [
     "tools/exchange_calendar_snapshot",

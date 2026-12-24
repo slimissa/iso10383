@@ -139,6 +139,8 @@ ALLOWLIST = [
     ("README.md", "one `Scheduled", "one issue per failing audit, titled `Scheduled <name> audit failing`"),
     ("README.md", "one job", "one job per audit tool in scheduled-audits.yml, not validate.yml's jobs"),
     ("README.md", "0014 reserved", "the ADR number 0014, not a count"),
+    ("README.md", "8 wrapper", "sync_wrappers' copy count: four wrappers, two bundled files each"),
+    ("docs/LAYERS.md", "8 wrapper", "sync_wrappers' copy count: four wrappers, two bundled files each"),
     ("CONTRIBUTING.md", "three export",
      "the export tools' --check modes (csv, sql, parquet), not the nine exports"),
     ("CONTRIBUTING.md", "Three export",

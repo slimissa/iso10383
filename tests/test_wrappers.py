@@ -84,3 +84,26 @@ def test_sync_check_fails_on_missing_target(tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit) as exc:
         sync_wrappers.main(["--allow-missing"])
     assert exc.value.code == 2
+
+
+def test_sync_covers_the_succession_companion(tmp_path, monkeypatch, capsys):
+    """Both sources are checked: a stale succession copy fails like a stale snapshot copy."""
+    src = tmp_path / "iso10383-succession.json"
+    src.write_bytes((ROOT / "iso10383-succession.json").read_bytes())
+    targets = [tmp_path / f"w{i}" / "iso10383-succession.json" for i in range(4)]
+    for t in targets:
+        t.parent.mkdir()
+        t.write_bytes(src.read_bytes())
+    monkeypatch.setattr(sync_wrappers, "SUCCESSION_SOURCE", src)
+    monkeypatch.setattr(sync_wrappers, "SUCCESSION_TARGETS", [str(t) for t in targets])
+    assert sync_wrappers.main(["--check"]) == 0
+    assert "OK: 8 wrapper copies in sync" in capsys.readouterr().out
+    targets[2].write_bytes(src.read_bytes() + b" ")
+    assert sync_wrappers.main(["--check"]) == 1
+    assert "stale:" in capsys.readouterr().err
+
+
+def test_every_wrapper_bundles_the_succession_companion():
+    import gen_succession
+    for target in sync_wrappers.SUCCESSION_TARGETS:
+        assert (ROOT / target).read_bytes() == gen_succession.OUT.read_bytes(), target

@@ -63,7 +63,8 @@ def test_release_sh_staging_list_exists_in_tree():
     import gen_succession
     import sync_wrappers
     written = (set(export_csv.OUTPUTS) | set(export_sql.DIALECTS)
-               | set(sync_wrappers.TARGETS) | {gen_succession.OUT.name}
+               | set(sync_wrappers.TARGETS) | set(sync_wrappers.SUCCESSION_TARGETS)
+               | {gen_succession.OUT.name}
                | {"iso10383.parquet", "registry_release.json", "VERSION",
                   "iso10383.json", "README.md"})
     assert written <= set(paths), sorted(written - set(paths))

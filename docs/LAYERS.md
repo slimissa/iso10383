@@ -335,18 +335,24 @@ That is the entire recovery procedure.
 
 ## Layer 3 — Bundled
 
-**Paths:** four byte-identical copies of Layer 1.
+**Paths:** four byte-identical copies of Layer 1, and, since v1.3.0,
+four byte-identical copies of the succession companion
+`iso10383-succession.json` (a Layer 2 file, ADR 0018).
 
 ```
 wrappers/python/src/iso10383/data/iso10383.json
 wrappers/javascript/src/data/iso10383.json
 wrappers/rust/data/iso10383.json
 wrappers/go/data/iso10383.json
+wrappers/python/src/iso10383/data/iso10383-succession.json
+wrappers/javascript/src/data/iso10383-succession.json
+wrappers/rust/data/iso10383-succession.json
+wrappers/go/data/iso10383-succession.json
 ```
 
-**Committed:** Yes. All four.
+**Committed:** Yes. All eight.
 
-**Authority:** None. Each is a copy of Layer 1.
+**Authority:** None. Each is a copy of its source.
 
 ### Why they exist
 
@@ -363,7 +369,8 @@ By `tools/sync_wrappers.py`:
 python3 tools/sync_wrappers.py
 ```
 
-The tool copies Layer 1 to each of the four destinations.
+The tool copies Layer 1, and the succession companion, to each of the
+four wrappers.
 
 ### How they are validated
 
@@ -376,7 +383,7 @@ python3 tools/sync_wrappers.py --check
 Expected output:
 
 ```
-OK: 4 wrapper copies in sync
+OK: 8 wrapper copies in sync
 ```
 
 If any copy has drifted, the tool prints `stale: <path>` and exits 1.

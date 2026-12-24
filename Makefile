@@ -30,6 +30,7 @@ package:
 	$(PYTHON) tools/export_csv.py
 	$(PYTHON) tools/export_sql.py
 	$(PYTHON) tools/export_parquet.py
+	$(PYTHON) tools/gen_succession.py
 	$(PYTHON) tools/sync_wrappers.py
 
 build-wheel: package
