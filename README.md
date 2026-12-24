@@ -11,7 +11,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 [![Registry](https://img.shields.io/badge/registry-1.2.0-orange.svg)](./CHANGELOG.md)
 [![MICs](https://img.shields.io/badge/MICs-2904-blue.svg)](./iso10383.json)
 [![Wrappers](https://img.shields.io/badge/wrappers-4-purple.svg)](./wrappers/)
-[![Tests](https://img.shields.io/badge/tests-808-success.svg)](./tests/)
+[![Tests](https://img.shields.io/badge/tests-827-success.svg)](./tests/)
 
 ---
 
@@ -57,10 +57,10 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 | **Wrappers** | 4: Python, JavaScript, Rust, Go, each bundling a byte-identical copy of the JSON and passing the same 22-case fixture |
 | **Release gate** | 21 checks in [`scripts/release.sh`](./scripts/release.sh), after an interpreter preflight and a heading-date check |
 | **Manifest claims** | One list per released version plus a `doc-facts` list in [`tools/release_claims.json`](./tools/release_claims.json); the counts are in `registry_release.json` (`counts.claims`) |
-| **Tests** | 808: 644 root and 164 in the wrappers (38 + 54 + 34 + 38) |
+| **Tests** | 827: 663 root and 164 in the wrappers (38 + 54 + 34 + 38) |
 | **Version** | One version number at nine sites (the `VERSION` file; the badge above shows it); the schema is 1.0.0 |
 | **Source** | SWIFT's published `ISO10383_MIC.csv`, snapshot 2026-12-15, `sha256:1a5f43d6...` recorded in `meta.source_hash`. The source of truth is [`iso10383.json`](./iso10383.json), validated against [`schema.json`](./schema.json). |
-| **Around the data** | Five layers ([`docs/LAYERS.md`](./docs/LAYERS.md)); a CLI with ten subcommands; two vendored snapshots (ISO 3166 and Exchange Calendar, each pinned in its `.meta.json`); eight CI workflows (one per push, seven scheduled); a [`Makefile`](./Makefile) with `package`, `build-wheel`, `test`, `registry-release` and `revendor`; one example, [`examples/orders-5k`](./examples/orders-5k) |
+| **Around the data** | Five layers ([`docs/LAYERS.md`](./docs/LAYERS.md)); a CLI with eleven subcommands; two vendored snapshots (ISO 3166 and Exchange Calendar, each pinned in its `.meta.json`); eight CI workflows (one per push, seven scheduled); a [`Makefile`](./Makefile) with `package`, `build-wheel`, `test`, `registry-release` and `revendor`; one example, [`examples/orders-5k`](./examples/orders-5k) |
 | **Security** | See [SECURITY.md](./SECURITY.md); integrity via `registry_release.json` |
 | **Dependencies and license** | The JSON needs none. Python, JavaScript and Go wrappers have none; the Rust wrapper depends on `serde` and `serde_json`. Build time: `jsonschema`, `pyarrow==25.0.1`, `pytest`, `pyyaml`. Apache 2.0. |
 
@@ -82,7 +82,7 @@ Each command runs from a clone, prints one line, and is the source of the figure
 | Release-gate checks | `grep -c '^gate ' scripts/release.sh` | `18` |
 | Manifest claims in the file | `python3 -c "import json; d=json.load(open('tools/release_claims.json')); print(sum(len(v) for v in d.values() if isinstance(v, list)))"` | the value of `counts.claims.in_file` in `registry_release.json` |
 | Claims the current gate verifies | `python3 tools/check_release_claims.py "$(cat VERSION)" \| tail -1` | `all N claim(s) verified`, where N is `counts.claims.verified` in `registry_release.json` |
-| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `644 passed` |
+| Root tests | `python3 -m pytest tests/ -q 2>&1 \| tail -1 \| cut -d' ' -f1-2` | `663 passed` |
 | Version, nine sites | `python3 tools/check_version_consistency.py \| tail -1` | `OK: all sites agree on <VERSION>`, where `<VERSION>` is the contents of the `VERSION` file |
 | Layers | `grep -c '^## Layer' docs/LAYERS.md` | `5` |
 | CLI subcommands | `grep -c 'add_parser(' tools/iso10383_cli.py` | `9` |
@@ -839,6 +839,7 @@ The CLI is [`tools/iso10383_cli.py`](./tools/iso10383_cli.py), a repository arti
 | `info` | Registry metadata (`meta` block and counts) |
 | `check` | Built-in smoke test: `OK: 2904 MICs, 1606 operating, 1298 segment, 0 broken chains` |
 | `successor MIC [--reverse]` | The successions SWIFT's notes state, one line per edge, `old → new  kind  (stated by X)`; `--reverse` prints the predecessors. One step: `successor XNYF` prints `ICUS`, `successor ICUS` prints `IFUS`. Reads `iso10383-succession.json` beside the registry, or `--succession PATH` / `ISO10383_SUCCESSION` (ADR 0018) |
+| `valid-on MIC YYYY-MM-DD` | `valid` or `not valid`, then `(snapshot <source_snapshot>)`: valid on D means `creation_date ≤ D < expiration_date` on the loaded snapshot (ADR 0017). A date after the snapshot adds `, scheduled as of the snapshot`. Exit 0 valid, 3 not valid, 1 unknown MIC, 2 malformed date; `--json` gives `mic`, `date`, `valid`, `source_snapshot`, `scheduled` |
 
 **Global option:** `--registry PATH` (or the environment variable `ISO10383_REGISTRY`; default `./iso10383.json`). **Per-command options:** `--color {never,auto,always}`, `--no-color`, `--quiet`.
 
@@ -846,7 +847,7 @@ The CLI is [`tools/iso10383_cli.py`](./tools/iso10383_cli.py), a repository arti
 
 MIC arguments and the `--country`, `--category`, `--status` and `--mic-type` filters are case-insensitive, as in the four wrappers: `iso10383 lookup xnys` finds `XNYS`, and `iso10383 list --country us` lists the same rows as `--country US`.
 
-**Exit codes:** 0 success; 1 not found (`lookup`, `validate`, `successor`); 2 usage error; 3 registry file (or, for `successor`, the succession file) missing or invalid. `successor` exits 0 with no output for a MIC with no edge. A script can tell "not in the registry" from "you typed the command wrong".
+**Exit codes:** 0 success; 1 not found (`lookup`, `validate`, `successor`); 2 usage error; 3 registry file (or, for `successor`, the succession file) missing or invalid. `successor` exits 0 with no output for a MIC with no edge. `valid-on` has its own codes: 0 valid, 3 not valid, 1 unknown MIC, 2 malformed date (a missing registry also exits 3, with a message on stderr). A script can tell "not in the registry" from "you typed the command wrong".
 
 **Color** is on when stdout is a terminal and off when piped. Override with `ISO10383_COLOR=never|auto|always`, `--color`, `--no-color`, or `NO_COLOR`.
 
@@ -953,7 +954,7 @@ The 21 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it r
 | 11 | SQL export drift | `export_sql.py --check` | Same, for the four SQL files |
 | 12 | Parquet export drift | `export_parquet.py --check` | Same, compared byte for byte (hence the `pyarrow==25.0.1` pin) |
 | 13 | Wrapper sync | `sync_wrappers.py --check` | A bundled copy that differs from `iso10383.json`, or a missing one (`--allow-missing` tolerates a missing copy; a stale one still fails) |
-| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 644 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
+| 14 | Root test suite | `python3 -m pytest tests/ -q` | Any of the 663 root tests, including the AST test (`tests/test_generators.py`) that forbids clock reads, aliased or not, in the snapshot generators |
 | 15 | Cross-language | `check_cross_language.sh --strict` | A wrapper suite (Python, JavaScript, Rust or Go) that fails or cannot run; a skipped suite fails under `--strict` |
 | 16 | ISO 3166 snapshot reproduction | `gen_iso3166_snapshot.py --check` | A committed snapshot that differs byte for byte from the one its pinned upstream tag produces |
 | 17 | Exchange Calendar snapshot reproduction | `gen_exchange_calendar_snapshot.py --check` | Same, for the Exchange Calendar snapshot |
@@ -1011,14 +1012,14 @@ The release gate runs them all (the claims as gate 6, the tests inside gate 14).
 
 | Suite | Command | Tests |
 |-------|---------|------:|
-| Root (Python) | `python3 -m pytest tests/ -q` | 644 |
+| Root (Python) | `python3 -m pytest tests/ -q` | 663 |
 | Python wrapper | `python3 -m pytest wrappers/python/tests -q` | 38 |
 | JavaScript | `(cd wrappers/javascript && node --test)` | 54 as `node --test` reports them (53 `test()` cases plus the fixture-anchor module) |
 | Rust | `(cd wrappers/rust && cargo test --locked --quiet)` | 34 |
 | Go | `(cd wrappers/go && go test ./... -count=1)` | 38 |
-| **Total** | | **808** |
+| **Total** | | **827** |
 
-The Tests badge above reads 808, the sum of this table. The root suite is spread over forty-eight files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (25), `test_checks.py` (29), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (9), `test_self_reference.py` (5), `test_fixture.py` (7), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (12), `test_prepare_release.py` (8), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_release_sh.py` (40), `test_check_interpreter.py` (6), `test_check_changelog_vendors.py` (9), `test_refresh_diff.py` (5), `test_check_refresh_workflow.py` (6), `test_rust_lock.py` (5), `test_no_dependencies.py` (4), `test_audit_escalate.py` (35), `test_scheduled_audits_workflow.py` (4), `test_ci_matrix.py` (5), `test_ci_supply_chain.py` (5), `test_readme_examples.py` (47), `test_docs_paths.py` (19), `test_prose_counts.py` (13), `test_readme_write.py` (22), `test_check_refresh.py` (26), `test_check_consumers.py` (23), `test_consumer_watch_workflow.py` (5), `test_check_lei.py` (16), `test_check_csv_xml.py` (13), `test_check_gleif.py` (17), `test_gleif_watch_workflow.py` (5), `test_succession_report.py` (40), `test_gen_succession.py` (15), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
+The Tests badge above reads 827, the sum of this table. The root suite is spread over forty-eight files in `tests/`: `test_check_mojibake.py` (17), `test_cli.py` (44), `test_checks.py` (29), `test_export_sql.py` (12), `test_fetch_swift_mic.py` (2), `test_iso10383_codes.py` (11), `test_export_parquet.py` (9), `test_validate_schema.py` (10), `test_export_csv.py` (7), `test_wrappers.py` (9), `test_self_reference.py` (5), `test_fixture.py` (7), `test_scripts.py` (5), `test_pip_pins.py` (7), `test_generators.py` (6), `test_check_release_claims.py` (12), `test_prepare_release.py` (8), `test_readme_figures.py` (1), `test_consumers_json.py` (4), `test_snapshot_meta.py` (20), `test_sibling_tags.py` (25), `test_revendor.py` (16), `test_check_siblings_workflow.py` (6), `test_release_sh.py` (40), `test_check_interpreter.py` (6), `test_check_changelog_vendors.py` (9), `test_refresh_diff.py` (5), `test_check_refresh_workflow.py` (6), `test_rust_lock.py` (5), `test_no_dependencies.py` (4), `test_audit_escalate.py` (35), `test_scheduled_audits_workflow.py` (4), `test_ci_matrix.py` (5), `test_ci_supply_chain.py` (5), `test_readme_examples.py` (47), `test_docs_paths.py` (19), `test_prose_counts.py` (13), `test_readme_write.py` (22), `test_check_refresh.py` (26), `test_check_consumers.py` (23), `test_consumer_watch_workflow.py` (5), `test_check_lei.py` (16), `test_check_csv_xml.py` (13), `test_check_gleif.py` (17), `test_gleif_watch_workflow.py` (5), `test_succession_report.py` (40), `test_gen_succession.py` (15), `test_check_registry_freshness.py` (6). The declared counts live in `tests/test_counts.json`; `test_readme_figures.py` also checks the declared root count against what `pytest --collect-only` reports.
 
 ---
 

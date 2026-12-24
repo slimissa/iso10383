@@ -29,6 +29,7 @@ def run(*args):
     ["info"],
     ["check"],
     ["successor", "XWCE"],
+    ["valid-on", "XNYS", "2005-05-23"],
 ])
 def test_subcommand_runs(args):
     r = run(*args)
@@ -145,3 +146,35 @@ def test_successor_missing_file_is_3(tmp_path):
                                      '"stated_by": "XNYS", "note": "X", "source_snapshot": "2026-12-15"}]}')
     r = run("successor", "XNYS", "--succession", str(tmp_path / "s.json"))
     assert r.stdout == "XNYS → XLON  replaced_by  (stated by XNYS)\n"
+
+
+# --- valid-on (ADR 0017) ----------------------------------------------------
+
+SNAPSHOT = json.loads((ROOT / "iso10383.json").read_text(encoding="utf-8"))["meta"]["source_snapshot"]
+VALID_ON = [c for c in json.loads((ROOT / "tests" / "cross_language_consistency.json").read_text(encoding="utf-8"))["cases"]
+            if c["op"] == "valid_on"]
+
+
+@pytest.mark.parametrize("case", VALID_ON, ids=[c["id"] for c in VALID_ON])
+def test_valid_on_follows_the_contract(case):
+    mic, day = case["args"]
+    r = run("valid-on", mic, day)
+    if case["expect"] is None:
+        assert r.returncode == 1 and r.stdout == ""
+        return
+    tail = ", scheduled as of the snapshot" if day > SNAPSHOT else ""
+    word = "valid" if case["expect"] else "not valid"
+    assert (r.returncode, r.stdout) == (0 if case["expect"] else 3, f"{word} (snapshot {SNAPSHOT}{tail})\n")
+
+
+@pytest.mark.parametrize("bad", ["2026-02-30", "26-01-01", "2026-1-01", "20260101", "2026-01-01T00:00"])
+def test_valid_on_malformed_date_is_2(bad):
+    r = run("valid-on", "XNYS", bad)
+    assert r.returncode == 2 and "invalid date" in r.stderr
+
+
+def test_valid_on_json_carries_the_snapshot():
+    case = next(c for c in VALID_ON if c["id"] == "valid_on_creation_day")
+    out = json.loads(run("valid-on", *case["args"], "--json").stdout)
+    assert out == {"mic": case["args"][0].upper(), "date": case["args"][1], "valid": True,
+                   "source_snapshot": SNAPSHOT, "scheduled": False}

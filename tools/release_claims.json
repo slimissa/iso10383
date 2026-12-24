@@ -982,7 +982,11 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-808"
+      "contains": "tests-827"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-808"
     },
     {
       "file": "README.md",
@@ -1038,7 +1042,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 644 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 663 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 644 |"
     },
     {
       "file": "README.md",
@@ -1086,7 +1094,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **808** |"
+      "contains": "| **Total** | | **827** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **808** |"
     },
     {
       "file": "README.md",
@@ -1142,7 +1154,11 @@
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 808, the sum of this table"
+      "contains": "The Tests badge above reads 827, the sum of this table"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 808, the sum of this table"
     },
     {
       "file": "README.md",
@@ -1198,7 +1214,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "644 tests"
+      "contains": "663 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "644 tests"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1246,7 +1266,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "808 across all five"
+      "contains": "827 across all five"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "808 across all five"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1531,7 +1555,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 808: 644 root and 164 in the wrappers (38 + 54 + 34 + 38) |"
+      "contains": "| **Tests** | 827: 663 root and 164 in the wrappers (38 + 54 + 34 + 38) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 808: 644 root and 164 in the wrappers (38 + 54 + 34 + 38) |"
     },
     {
       "file": "README.md",
@@ -1587,7 +1615,11 @@
     },
     {
       "file": "README.md",
-      "contains": "`644 passed`"
+      "contains": "`663 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "`644 passed`"
     },
     {
       "file": "README.md",
@@ -1635,7 +1667,11 @@
     },
     {
       "file": "README.md",
-      "contains": "Any of the 644 root tests"
+      "contains": "Any of the 663 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 644 root tests"
     },
     {
       "file": "README.md",

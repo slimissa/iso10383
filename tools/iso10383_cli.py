@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """iso10383 — command-line interface to the ISO 10383 MIC registry.
 
-Ten subcommands:
+Eleven subcommands:
 
   lookup MIC            all fields for one MIC
   list                  filter across the registry
@@ -14,6 +14,8 @@ Ten subcommands:
   check                 built-in smoke test
   successor MIC         the MIC(s) SWIFT's notes name as its successor;
                         --reverse for its predecessors (ADR 0018)
+  valid-on MIC DATE     whether the MIC is valid on DATE in the
+                        loaded snapshot (ADR 0017)
 
 Five output modes (mutually exclusive):
 
@@ -30,6 +32,14 @@ Exit codes: 0 OK, 1 not found, 2 usage, 3 registry missing.
 edge, `old → new  kind  (stated by X)`, one step only: XNYF gives ICUS,
 and ICUS gives IFUS. No edge prints nothing and exits 0; a MIC not in
 the registry exits 1, as `lookup`; a missing succession file exits 3.
+
+`valid-on` prints `valid` or `not valid`, then `(snapshot DATE)`: valid
+on D means creation_date <= D < expiration_date (half-open; a null
+expiration_date is open-ended), on the loaded snapshot only. A date
+after the snapshot adds `, scheduled as of the snapshot`: a later
+snapshot can change the answer. Its own exit codes: 0 valid, 3 not
+valid, 1 MIC not in the registry, 2 malformed date (a missing registry
+also exits 3, with a message on stderr).
 
 Color: on when stdout is a TTY, off when piped. Override with
 ISO10383_COLOR=never|auto|always or --color/--no-color. NO_COLOR is
@@ -55,6 +65,7 @@ EXIT_OK = 0
 EXIT_NOT_FOUND = 1
 EXIT_USAGE = 2
 EXIT_NO_REGISTRY = 3
+EXIT_NOT_VALID = 3   # valid-on only: the MIC is not valid on the date
 
 DEFAULT_REGISTRY = Path("iso10383.json")
 ENV_REGISTRY = "ISO10383_REGISTRY"
@@ -348,6 +359,42 @@ def cmd_successor(data: dict, mic: str, args, c) -> int:
     return EXIT_OK
 
 
+def _is_day(s: str) -> bool:
+    import datetime
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return False
+    try:
+        datetime.date.fromisoformat(s)
+    except ValueError:
+        return False
+    return True
+
+
+def cmd_valid_on(data: dict, mic: str, day: str, args, c) -> int:
+    if not MIC_RE.fullmatch(mic):
+        print(f"invalid MIC: {mic!r}", file=sys.stderr)
+        return EXIT_USAGE
+    if not _is_day(day):
+        print(f"invalid date (want YYYY-MM-DD): {day!r}", file=sys.stderr)
+        return EXIT_USAGE
+    entry = index_by_mic(data).get(mic)
+    if entry is None:
+        print(f"not found: {mic}", file=sys.stderr)
+        return EXIT_NOT_FOUND
+    end = entry.get("expiration_date")
+    valid = entry["creation_date"] <= day and (end is None or day < end)
+    snapshot = data["meta"]["source_snapshot"]
+    scheduled = day > snapshot
+    if args.json:
+        emit_json({"mic": mic, "date": day, "valid": valid, "source_snapshot": snapshot,
+                   "scheduled": scheduled})
+    else:
+        word = f"{c.green}valid{c.reset}" if valid else f"{c.red}not valid{c.reset}"
+        tail = ", scheduled as of the snapshot" if scheduled else ""
+        print(f"{word} {c.dim}(snapshot {snapshot}{tail}){c.reset}")
+    return EXIT_OK if valid else EXIT_NOT_VALID
+
+
 def cmd_validate(data: dict, mics: list[str], args, c) -> int:
     by = index_by_mic(data)
     missing = [m for m in mics if m not in by]
@@ -513,6 +560,11 @@ def build_parser() -> argparse.ArgumentParser:
                     help=f"path to {SUCCESSION_NAME} (default: ${ENV_SUCCESSION}, "
                          "or beside the registry)")
 
+    sp = sub.add_parser("valid-on", help="whether a MIC is valid on a date (ADR 0017)",
+                        parents=[output])
+    sp.add_argument("mic", type=_upper)
+    sp.add_argument("date", metavar="YYYY-MM-DD")
+
     return p
 
 
@@ -543,6 +595,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_check(data, args, c)
         if args.cmd == "successor":
             return cmd_successor(data, args.mic, args, c)
+        if args.cmd == "valid-on":
+            return cmd_valid_on(data, args.mic, args.date, args, c)
     except BrokenPipeError:
         # Consumer closed the pipe (e.g. `| head`). Not an error.
         try:
