@@ -37,23 +37,26 @@ FILES = ["README.md", "CONTRIBUTING.md", "docs/decisions/README.md", "docs/LAYER
 
 WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
          "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
-         "eighteen", "nineteen", "twenty"]
+         "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three",
+         "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine"]
+# Longest first, so "twenty-one" is not read as "twenty" followed by "-one".
+WORD_ALT = "|".join(sorted(WORDS, key=len, reverse=True))
 ADJECTIVES = ["CI", "flat", "language", "wrapper", "release", "written", "Python", "per-push",
               "bundled", "export", "more"]
 NOUNS = ["workflows?", "per push", "jobs?", "ADRs?", "reserved", "scheduled", "gates?", "checks?",
          "wrappers?", "exports?"]
 
-NUMBER = r"(?<![\w.,/#-])(?P<n>\d+|" + "|".join(WORDS) + r")"
+NUMBER = r"(?<![\w.,/#-])(?P<n>\d+|" + WORD_ALT + r")"
 SEP = r"[ \t\[\]`]+"
 OCCURRENCE = re.compile(
     NUMBER + r"(?P<mid>(?:" + SEP + r"(?:" + "|".join(ADJECTIVES) + r")){0,2})"
     + SEP + r"(?P<noun>" + "|".join(NOUNS) + r")\b", re.I)
 # The ADR index says "One more number, `0014`, is reserved" (or, with more,
 # "Two more numbers, ..., are reserved").
-RESERVED_SENTENCE = re.compile(r"(?P<n>" + "|".join(WORDS) + r") more numbers?, [^.]*?, (?:are|is) reserved",
+RESERVED_SENTENCE = re.compile(r"(?P<n>" + WORD_ALT + r") more numbers?, [^.]*?, (?:are|is) reserved",
                                re.I)
 # The README's workflow table gives validate.yml's jobs as "eight, below".
-VALIDATE_ROW = re.compile(r"\| \*\*`validate\.yml`\*\* \|[^|\n]*\| (?P<n>" + "|".join(WORDS)
+VALIDATE_ROW = re.compile(r"\| \*\*`validate\.yml`\*\* \|[^|\n]*\| (?P<n>" + WORD_ALT
                           + r"), below \|", re.I)
 
 
@@ -185,7 +188,7 @@ COUNTS = derived()
 def test_derived_counts():
     # Pinned so a change in the tree is seen here as well as in the prose.
     assert COUNTS == {"workflows": 8, "per-push workflows": 1, "scheduled workflows": 7,
-                      "jobs": 8, "written ADRs": 17, "reserved ADRs": 1, "gates": 20,
+                      "jobs": 8, "written ADRs": 17, "reserved ADRs": 1, "gates": 21,
                       "wrappers": 4, "flat exports": 9}
 
 
@@ -211,7 +214,7 @@ def test_allowlist_reasons_are_written():
      "'seven jobs' says 7 jobs; the tree has 8"),
     ("Eight workflows in", "Seven workflows in", "'Seven workflows' says 7 workflows; the tree has 8"),
     ("All nine flat exports", "All ten flat exports", "'ten flat exports' says 10 flat exports"),
-    ("| 20 checks in", "| 19 checks in", "'19 checks' says 19 gates; the tree has 20"),
+    ("| 21 checks in", "| 20 checks in", "'20 checks' says 20 gates; the tree has 21"),
     ("manual dispatch | eight, below |", "manual dispatch | seven, below |",
      "'seven, below' says 7 jobs; the tree has 8"),
 ])

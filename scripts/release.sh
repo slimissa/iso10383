@@ -30,10 +30,11 @@
 #
 # Conforms to docs/RELEASE_PATTERN.md (eight invariants).
 #
-# Step 4 shape: multi-generator. Four generators (export_csv,
-# export_sql, export_parquet, sync_wrappers) regenerate thirteen
-# artifacts: nine distribution exports and four wrapper copies of
-# iso10383.json. check_version_consistency.py then compares all
+# Step 4 shape: multi-generator. Five generators (export_csv,
+# export_sql, export_parquet, sync_wrappers, gen_succession) regenerate
+# fourteen artifacts: nine distribution exports, four wrapper copies of
+# iso10383.json and the succession companion iso10383-succession.json,
+# whose meta carries the version and iso10383.json's SHA-256. check_version_consistency.py then compares all
 # nine version sites. Each generator is re-run with --check in the
 # gate; that catches a generator that is not deterministic, not
 # drift against HEAD (the files were just regenerated). See
@@ -167,6 +168,7 @@ gate_could_not_run_codes() {
         tools/check_release_claims.py)     echo "2" ;;
         tools/check_changelog_vendors.py)  echo "2" ;;
         tools/check_lei.py)                echo "2" ;;
+        tools/gen_succession.py)           echo "2" ;;
         tools/iso10383_cli.py)             echo "2 3" ;;
         tools/check_cross_language.sh)     echo "2" ;;
         pytest)                            echo "2 3 4 5" ;;
@@ -384,6 +386,10 @@ run python3 tools/export_csv.py
 run python3 tools/export_sql.py
 run python3 tools/export_parquet.py
 run python3 tools/sync_wrappers.py
+# The succession companion carries meta.version and iso10383.json's
+# SHA-256, so it changes with every bump: regenerate it after the version
+# sites and before the manifest that hashes it (ADR 0018).
+run python3 tools/gen_succession.py
 run python3 tools/gen_registry_release.py --version "$VERSION"
 # The README example outputs that print a byte count of iso10383.parquet
 # change with the version string in its footer (1.1.10 -> 1.2.0 is one
@@ -419,6 +425,7 @@ gate python3 tools/gen_exchange_calendar_snapshot.py --check
 gate python3 tools/gen_registry_release.py --check --version "$VERSION"
 gate python3 tools/check_changelog_vendors.py --version "$VERSION"
 gate python3 tools/check_lei.py
+gate python3 tools/gen_succession.py --check
 
 # --- Commit, push ---------------------------------------------------------
 
@@ -433,6 +440,7 @@ step "Commit and push"
 #   Parquet footer is a site and an export.
 #   Exports: export_csv.py (4), export_sql.py (4), export_parquet.py (1).
 #   Bundles: sync_wrappers.py TARGETS (4).
+#   Companion: gen_succession.py (1), iso10383-succession.json.
 #   Manifest: gen_registry_release.py.
 RELEASE_PATHS=(
     VERSION
@@ -453,6 +461,7 @@ RELEASE_PATHS=(
     iso10383.mysql.sql
     iso10383.sqlite.sql
     iso10383.parquet
+    iso10383-succession.json
     wrappers/python/src/iso10383/data/iso10383.json
     wrappers/javascript/src/data/iso10383.json
     wrappers/rust/data/iso10383.json

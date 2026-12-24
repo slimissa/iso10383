@@ -192,12 +192,12 @@ Expected on a clean checkout:
 
 ```
 OK: 2904 MICs validated            # python3 tools/validate.py
-616 passed                          # python3 -m pytest tests/ -q
+631 passed                          # python3 -m pytest tests/ -q
 OK: 5 suite(s) passed, 0 skipped    # bash tools/check_cross_language.sh
 ```
 
-The root suite is 616 tests; the wrapper suites are 31 (Python), 29
-(JavaScript), 27 (Rust) and 31 (Go), for 734 across all five. A clean
+The root suite is 631 tests; the wrapper suites are 31 (Python), 29
+(JavaScript), 27 (Rust) and 31 (Go), for 749 across all five. A clean
 `check_cross_language.sh` run reports `0 skipped`; a skipped suite means
 a toolchain (`node`, `cargo`, `go`) is missing.
 
@@ -275,6 +275,7 @@ tools/
   check_release_claims.py     Claims: a version's list at release, --pending in CI.
   check_changelog_vendors.py  Release gate 19: a re-vendor is named in CHANGELOG.
   check_lei.py                Release gate 20: every LEI's check digits (ADR 0015).
+  gen_succession.py           Release gate 21: iso10383-succession.json (ADR 0018).
   check_csv_xml.py            Refresh advisory: SWIFT's CSV against its XML.
   check_gleif.py              gleif-watch.yml: LEIs against GLEIF (ADR 0015).
   succession_report.py        Successions SWIFT's notes state, reviewed (ADR 0018).
@@ -772,24 +773,26 @@ The script:
    existing tag, `CHANGELOG.md` has a `[<version>]` section dated today
    in UTC (a dry run only warns about the date).
 2. Bumps the nine version sites.
-3. Regenerates all nine Layer 2 artifacts and all four Layer 3
-   bundles.
-4. Runs the full gate, 20 checks: validator, freshness, claims, sibling
+3. Regenerates all nine Layer 2 artifacts, all four Layer 3
+   bundles and the succession companion.
+4. Runs the full gate, 21 checks: validator, freshness, claims, sibling
    drift, three export `--check` modes, `sync_wrappers --check`, root
    tests, cross-language, snapshot reproduction, the manifest, and
    `check_changelog_vendors.py` (a re-vendor must be named in the
-   section), and `check_lei.py` (every LEI's check digits). A gate that could not run is reported as `TOOL ERROR`,
+   section), `check_lei.py` (every LEI's check digits), and
+   `gen_succession.py --check` (the succession companion). A gate that could not run is reported as `TOOL ERROR`,
    apart from a check that failed; both stop the release.
 5. Commits and pushes.
 6. Polls CI until the push run of `validate.yml` for the pushed commit
    is `completed success`; scheduled workflows on the same commit are
    not read.
 7. Tags with a message derived from the `CHANGELOG.md` section.
-8. Creates the GitHub release and verifies the body is not a
-   placeholder.
-9. Writes `docs/v<version>-verification.md` and its
+8. Writes `docs/v<version>-verification.md` and its
    `docs/v<version>-verification.md.sha256` (`sha256sum` format), staged
    by name in one commit.
+9. Creates the GitHub release page from the tag message, with the
+   verification document and its hash attached. If `gh` fails, it
+   prints `WARN` and the command to run; the release stands.
 
 A verification document is never edited after its release. If one is
 wrong, add `docs/v<version>-verification-errata.md` beside it, naming
