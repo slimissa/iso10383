@@ -1,16 +1,16 @@
 {
   "$comment": "Vendoring metadata for exchange_calendar_snapshot.json. The snapshot stays byte-for-byte; this file records where it came from and when to review it. Read by tools/check_snapshot_freshness.py. refresh_cadence is monthly, quarterly or yearly, and review_by = vendored_at + 1 cadence period (1, 3 or 12 calendar months, same day of month, clamped to the month's last day).",
   "source": "exchange-calendar",
-  "source_version": "2.43.3",
-  "vendored_at": "2026-12-15",
-  "vendored_from": "https://github.com/slimissa/exchange-calendar/blob/v2.43.3/checksums.json",
+  "source_version": "2.44.0",
+  "vendored_at": "2026-12-24",
+  "vendored_from": "https://github.com/slimissa/exchange-calendar/blob/v2.44.0/checksums.json",
   "meta": {
     "source": "exchange-calendar",
-    "source_version": "2.43.3",
-    "vendored_at": "2026-12-15",
-    "review_by": "2027-03-15",
+    "source_version": "2.44.0",
+    "vendored_at": "2026-12-24",
+    "review_by": "2027-03-24",
     "refresh_cadence": "quarterly"
   },
-  "upstream_sha256": "34c21f413a02d66073dbeed1768f0ada946ef974e347b023359c25d508d3b78c",
-  "snapshot_sha256": "618012e5565f22ad4d49575ec00007ef68f262090462a88924882acf874078d3"
+  "upstream_sha256": "5290c2c0b8ecbf3705f0d74db8d39830d9d7d921468f93de734c4de03c84b2a2",
+  "snapshot_sha256": "b9397f460ca3a70c7ba0e7f958beaee4f7f62a141929db1d61dc39193168bf50"
 }

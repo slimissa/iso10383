@@ -1,16 +1,16 @@
 {
   "$comment": "Vendoring metadata for iso3166_snapshot.json. The snapshot stays byte-for-byte; this file records where it came from and when to review it. Read by tools/check_snapshot_freshness.py. refresh_cadence is monthly, quarterly or yearly, and review_by = vendored_at + 1 cadence period (1, 3 or 12 calendar months, same day of month, clamped to the month's last day).",
   "source": "iso3166",
-  "source_version": "1.15.2",
-  "vendored_at": "2026-12-15",
-  "vendored_from": "https://github.com/slimissa/iso3166/blob/v1.15.2/iso3166.json",
+  "source_version": "1.15.7",
+  "vendored_at": "2026-12-24",
+  "vendored_from": "https://github.com/slimissa/iso3166/blob/v1.15.7/iso3166.json",
   "meta": {
     "source": "iso3166",
-    "source_version": "1.15.2",
-    "vendored_at": "2026-12-15",
-    "review_by": "2027-12-15",
+    "source_version": "1.15.7",
+    "vendored_at": "2026-12-24",
+    "review_by": "2027-12-24",
     "refresh_cadence": "yearly"
   },
-  "upstream_sha256": "52c25cfccbc504f34bfc705e1c9cc5bbdb130ce2ceea220a0a898be66b02dbf0",
-  "snapshot_sha256": "24c18d5da3a8015716133edce02f10585bddf73f254ed6d640f15c4b6f8957ef"
+  "upstream_sha256": "30cf0f701e7056009554116b20e87cbd3377497df68cd33702de4cbcb2af6fee",
+  "snapshot_sha256": "5e0350194b5a06dbd01372ef67d0433d5686d32ae47dd16830c41d7d85042269"
 }

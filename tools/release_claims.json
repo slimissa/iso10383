@@ -4093,6 +4093,18 @@
     {
       "file": "CHANGELOG.md",
       "contains": "- `tools/succession_report.py` (report only):"
+    },
+    {
+      "file": "tools/iso3166_snapshot.meta.json",
+      "contains": "\"source_version\": \"1.15.7\""
+    },
+    {
+      "file": "tools/exchange_calendar_snapshot.meta.json",
+      "contains": "\"source_version\": \"2.44.0\""
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "this release adds new tooling, released ahead of the 2027-01-15 SWIFT refresh, on the 2026-12-15 data"
     }
   ]
 }
