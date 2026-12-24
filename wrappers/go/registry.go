@@ -11,10 +11,27 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"sync"
 )
 
 //go:embed data/iso10383.json
 var bundled []byte
+
+//go:embed data/iso10383-succession.json
+var bundledSuccession []byte
+
+// Succession is one edge of iso10383-succession.json (ADR 0018), old ->
+// new. Note is SWIFT's note, verbatim, from the MIC StatedBy. An edge
+// says SWIFT states that New replaced Old; it does not say New is valid
+// on any date.
+type Succession struct {
+	Old            string `json:"old"`
+	New            string `json:"new"`
+	Kind           string `json:"kind"`
+	StatedBy       string `json:"stated_by"`
+	Note           string `json:"note"`
+	SourceSnapshot string `json:"source_snapshot"`
+}
 
 // MIC is one entry of the registry. Fields that the source file may
 // leave empty are pointers so that JSON null maps to a nil pointer
@@ -107,6 +124,13 @@ type Registry struct {
 	meta  Meta
 	mics  []MIC
 	byMIC map[string]int
+
+	// The succession companion, parsed on the first Successors or
+	// Predecessors call from successionSrc (the bundled copy unless
+	// SetSuccessionBytes replaced it).
+	successionSrc  []byte
+	successionOnce sync.Once
+	edges          []Succession
 }
 
 // LoadRegistry loads the bundled snapshot.
@@ -136,7 +160,63 @@ func LoadRegistryFromBytes(b []byte) (*Registry, error) {
 	for i, m := range r.MICs {
 		by[m.MIC] = i
 	}
-	return &Registry{meta: r.Meta, mics: r.MICs, byMIC: by}, nil
+	return &Registry{meta: r.Meta, mics: r.MICs, byMIC: by, successionSrc: bundledSuccession}, nil
+}
+
+type successionFile struct {
+	Edges []Succession `json:"edges"`
+}
+
+// SetSuccessionBytes replaces the bundled succession companion with b,
+// parsed now. Call it before the first Successors or Predecessors call.
+func (r *Registry) SetSuccessionBytes(b []byte) error {
+	var f successionFile
+	if err := json.Unmarshal(b, &f); err != nil {
+		return fmt.Errorf("parse succession: %w", err)
+	}
+	r.successionOnce.Do(func() {})
+	r.edges = f.Edges
+	return nil
+}
+
+func (r *Registry) successionEdges() []Succession {
+	r.successionOnce.Do(func() {
+		var f successionFile
+		// The bundled copy is checked byte for byte by sync_wrappers.py
+		// --check and parsed by the tests; a parse error leaves no edges.
+		if err := json.Unmarshal(r.successionSrc, &f); err == nil {
+			r.edges = f.Edges
+		}
+	})
+	return r.edges
+}
+
+// Successors returns the succession edges whose Old is mic, in file
+// order, case-insensitive. One step only: XNYF -> ICUS -> IFUS is
+// Successors("XNYF") -> ICUS, then Successors("ICUS") -> IFUS. Empty
+// for a MIC with no edge, or an unknown one.
+func (r *Registry) Successors(mic string) []Succession {
+	u := strings.ToUpper(mic)
+	out := []Succession{}
+	for _, e := range r.successionEdges() {
+		if e.Old == u {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// Predecessors returns the succession edges whose New is mic, in file
+// order, case-insensitive.
+func (r *Registry) Predecessors(mic string) []Succession {
+	u := strings.ToUpper(mic)
+	out := []Succession{}
+	for _, e := range r.successionEdges() {
+		if e.New == u {
+			out = append(out, e)
+		}
+	}
+	return out
 }
 
 // Meta returns the snapshot metadata.

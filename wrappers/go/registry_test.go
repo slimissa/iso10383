@@ -668,3 +668,93 @@ func TestAllReturnsDefensiveCopy(t *testing.T) {
 		t.Fatal("All() result aliased the registry")
 	}
 }
+
+// --- Succession (ADR 0018): every "successors" / "predecessors" case ---
+
+func edgeFields(es []Succession) []map[string]any {
+	out := []map[string]any{}
+	for _, e := range es {
+		out = append(out, map[string]any{"old": e.Old, "new": e.New, "kind": e.Kind, "stated_by": e.StatedBy})
+	}
+	return out
+}
+
+func TestContractSuccession(t *testing.T) {
+	r := load(t)
+	n := 0
+	for id, c := range loadContract(t) {
+		op, _ := c["op"].(string)
+		if op != "successors" && op != "predecessors" {
+			continue
+		}
+		n++
+		arg := c["args"].([]any)[0].(string)
+		var got []Succession
+		if op == "successors" {
+			got = r.Successors(arg)
+		} else {
+			got = r.Predecessors(arg)
+		}
+		want := []map[string]any{}
+		for _, w := range c["expect_edges"].([]any) {
+			want = append(want, w.(map[string]any))
+		}
+		if !reflect.DeepEqual(edgeFields(got), want) {
+			t.Fatalf("%s: got %v, want %v", id, edgeFields(got), want)
+		}
+	}
+	if n == 0 {
+		t.Fatal("no succession cases in the contract")
+	}
+}
+
+func TestSuccessionRecordCarriesNoteAndSnapshot(t *testing.T) {
+	r := load(t)
+	c := loadContract(t)["successors_xwce"]
+	got := r.Successors(c["args"].([]any)[0].(string))
+	if len(got) != 1 {
+		t.Fatalf("want one edge, got %v", got)
+	}
+	m := r.ByMIC(got[0].StatedBy)
+	if m == nil || m.Note == nil || *m.Note != got[0].Note {
+		t.Fatalf("note differs from the stating MIC's note")
+	}
+	if got[0].SourceSnapshot != r.Meta().SourceSnapshot {
+		t.Fatalf("source_snapshot %s != %s", got[0].SourceSnapshot, r.Meta().SourceSnapshot)
+	}
+	got[0].New = "ZZZZ"
+	if r.Successors(c["args"].([]any)[0].(string))[0].New == "ZZZZ" {
+		t.Fatal("a returned edge aliases the registry's data")
+	}
+}
+
+func TestSuccessionIsEmbeddedAndEqualsTheCompanion(t *testing.T) {
+	_, thisFile, _, _ := runtime.Caller(0)
+	want, err := os.ReadFile(filepath.Join(filepath.Dir(thisFile), "..", "..", "iso10383-succession.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(bundledSuccession) == 0 || string(bundledSuccession) != string(want) {
+		t.Fatal("the embedded succession file differs from iso10383-succession.json")
+	}
+}
+
+func TestSetSuccessionBytes(t *testing.T) {
+	r := load(t)
+	doc := `{"meta":{},"edges":[{"old":"AAAA","new":"BBBB","kind":"replaced_by","stated_by":"AAAA","note":"REPLACED BY BBBB.","source_snapshot":"2026-12-15"}]}`
+	if err := r.SetSuccessionBytes([]byte(doc)); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Successors("aaaa"); len(got) != 1 || got[0].New != "BBBB" {
+		t.Fatalf("got %v", got)
+	}
+	if got := r.Predecessors("BBBB"); len(got) != 1 || got[0].Old != "AAAA" {
+		t.Fatalf("got %v", got)
+	}
+	if got := r.Successors("BBBB"); len(got) != 0 {
+		t.Fatalf("got %v", got)
+	}
+	if err := r.SetSuccessionBytes([]byte("{")); err == nil {
+		t.Fatal("a malformed file must be an error")
+	}
+}

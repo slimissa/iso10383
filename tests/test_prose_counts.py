@@ -134,7 +134,7 @@ def classify(mid, noun):
 # (file, occurrence text, reason): an occurrence that is not the count
 # its noun suggests.
 ALLOWLIST = [
-    ("README.md", "31 Python wrapper", "a test count: the Python wrapper's 31 tests"),
+    ("README.md", "34 Python wrapper", "a test count: the Python wrapper's 34 tests"),
     ("README.md", "4217 check", "ISO 4217, a standard's number"),
     ("README.md", "one `Scheduled", "one issue per failing audit, titled `Scheduled <name> audit failing`"),
     ("README.md", "one job", "one job per audit tool in scheduled-audits.yml, not validate.yml's jobs"),

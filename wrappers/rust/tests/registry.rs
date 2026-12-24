@@ -4,7 +4,7 @@
 //! contract file at tests/cross_language_consistency.json. Nothing
 //! in this file hardcodes a MIC, count, or country code.
 
-use iso10383_registry::{Registry, MIC};
+use iso10383_registry::{Registry, Succession, MIC};
 use serde_json::Value;
 
 fn contract() -> Value {
@@ -448,4 +448,59 @@ fn by_mic_is_case_insensitive() {
     let lower = r.by_mic("xnys").expect("lowercase lookup");
     let upper = r.by_mic("XNYS").expect("uppercase lookup");
     assert_eq!(lower.mic, upper.mic);
+}
+
+// --- Succession (ADR 0018): every "successors" / "predecessors" case ---
+
+fn edge_fields(es: &[Succession]) -> Vec<Value> {
+    es.iter()
+        .map(|e| serde_json::json!({"old": e.old, "new": e.new, "kind": e.kind, "stated_by": e.stated_by}))
+        .collect()
+}
+
+#[test]
+fn contract_succession_cases() {
+    let r = Registry::load().unwrap();
+    let c = contract();
+    let mut n = 0;
+    for case in c["cases"].as_array().unwrap() {
+        let op = case["op"].as_str().unwrap();
+        if op != "successors" && op != "predecessors" {
+            continue;
+        }
+        n += 1;
+        let arg = args_one(case);
+        let got = if op == "successors" { r.successors(&arg) } else { r.predecessors(&arg) };
+        let want = case["expect_edges"].as_array().unwrap().clone();
+        assert_eq!(edge_fields(&got), want, "{}", case["id"]);
+    }
+    assert!(n > 0, "no succession cases in the contract");
+}
+
+#[test]
+fn succession_record_carries_note_and_snapshot() {
+    let r = Registry::load().unwrap();
+    let c = contract();
+    let got = r.successors(&args_one(case(&c, "successors_xwce")));
+    assert_eq!(got.len(), 1);
+    let m = r.by_mic(&got[0].stated_by).unwrap();
+    assert_eq!(m.note.as_deref(), Some(got[0].note.as_str()));
+    assert_eq!(got[0].source_snapshot, r.meta().source_snapshot);
+}
+
+#[test]
+fn succession_bundle_equals_the_companion() {
+    let bundled = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/data/iso10383-succession.json")).unwrap();
+    let root = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../iso10383-succession.json")).unwrap();
+    assert_eq!(bundled, root);
+}
+
+#[test]
+fn with_succession_str_replaces_the_bundle() {
+    let doc = r#"{"meta":{},"edges":[{"old":"AAAA","new":"BBBB","kind":"replaced_by","stated_by":"AAAA","note":"REPLACED BY BBBB.","source_snapshot":"2026-12-15"}]}"#;
+    let r = Registry::load().unwrap().with_succession_str(doc).unwrap();
+    assert_eq!(r.successors("aaaa").iter().map(|e| e.new.as_str()).collect::<Vec<_>>(), vec!["BBBB"]);
+    assert_eq!(r.predecessors("BBBB").iter().map(|e| e.old.as_str()).collect::<Vec<_>>(), vec!["AAAA"]);
+    assert!(r.successors("BBBB").is_empty());
+    assert!(Registry::load().unwrap().with_succession_str("{").is_err());
 }

@@ -20,6 +20,32 @@ def _load_bundled() -> dict[str, Any]:
     return json.loads(resource.read_text(encoding="utf-8"))
 
 
+def _load_bundled_succession() -> dict[str, Any]:
+    """Parse the bundled succession companion, iso10383-succession.json."""
+    resource = files("iso10383").joinpath("data").joinpath("iso10383-succession.json")
+    return json.loads(resource.read_text(encoding="utf-8"))
+
+
+@dataclass(frozen=True)
+class Succession:
+    """One edge of iso10383-succession.json (ADR 0018), old -> new.
+
+    `note` is SWIFT's note, verbatim, from the MIC `stated_by`. An edge
+    says SWIFT states that `new` replaced `old`; it does not say `new` is
+    valid on any date (use `valid_on`).
+    """
+    old: str
+    new: str
+    kind: str
+    stated_by: str
+    note: str
+    source_snapshot: str
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "Succession":
+        return cls(**{k: d[k] for k in cls.__dataclass_fields__})
+
+
 @dataclass(frozen=True)
 class MIC:
     mic: str
@@ -52,10 +78,13 @@ class MICRegistry:
     """Load iso10383.json and answer MIC queries.
 
     Passing no source loads the bundled snapshot. Passing a path reads
-    that file. Passing a parsed dict is also accepted.
+    that file. Passing a parsed dict is also accepted. `succession` does
+    the same for iso10383-succession.json; it is read on the first
+    `successors` or `predecessors` call, from the bundled copy by default.
     """
 
-    def __init__(self, source: str | Path | dict | None = None):
+    def __init__(self, source: str | Path | dict | None = None,
+                 succession: str | Path | dict | None = None):
         if source is None:
             data = _load_bundled()
         elif isinstance(source, dict):
@@ -68,6 +97,8 @@ class MICRegistry:
         self._by_mic: dict[str, dict[str, Any]] = {
             m["mic"]: m for m in self._mics
         }
+        self._succession_source = succession
+        self._edges: list[dict[str, Any]] | None = None
 
     # --- metadata ---
 
@@ -157,6 +188,33 @@ class MICRegistry:
         return [MIC.from_dict(m) for m in self._mics
                 if q in (m.get("market_name") or "").lower()
                 or q in (m.get("acronym") or "").lower()]
+
+    def _succession_edges(self) -> list[dict[str, Any]]:
+        if self._edges is None:
+            src = self._succession_source
+            if src is None:
+                doc = _load_bundled_succession()
+            elif isinstance(src, dict):
+                doc = src
+            else:
+                doc = json.loads(Path(src).read_text(encoding="utf-8"))
+            self._edges = list(doc["edges"])
+        return self._edges
+
+    def successors(self, mic: str) -> list[Succession]:
+        """The succession edges whose `old` is this MIC, in file order.
+
+        One step only: SWIFT's XNYF -> ICUS -> IFUS is
+        successors("XNYF") -> ICUS, then successors("ICUS") -> IFUS.
+        Empty for a MIC with no edge, or one not in the registry.
+        """
+        u = mic.upper()
+        return [Succession.from_dict(e) for e in self._succession_edges() if e["old"] == u]
+
+    def predecessors(self, mic: str) -> list[Succession]:
+        """The succession edges whose `new` is this MIC, in file order."""
+        u = mic.upper()
+        return [Succession.from_dict(e) for e in self._succession_edges() if e["new"] == u]
 
     def validate(self, mics: Iterable[str]) -> tuple[bool, list[str]]:
         missing = [m for m in mics if m.upper() not in self._by_mic]

@@ -24,4 +24,4 @@ for (const c of contract.cases) {
   CASES[c.id] = c;
 }
 
-module.exports = { CASES };
+module.exports = { CASES, contract };

@@ -292,6 +292,105 @@
       "expect_count_min": 1,
       "id": "by_category_lowercase",
       "op": "by_category"
+    },
+    {
+      "args": [
+        "XWCE"
+      ],
+      "expect_edges": [
+        {
+          "kind": "replaced_by",
+          "new": "IFCA",
+          "old": "XWCE",
+          "stated_by": "IFCA"
+        }
+      ],
+      "id": "successors_xwce",
+      "op": "successors"
+    },
+    {
+      "args": [
+        "XNYF"
+      ],
+      "expect_edges": [
+        {
+          "kind": "replaced_by",
+          "new": "ICUS",
+          "old": "XNYF",
+          "stated_by": "XNYF"
+        }
+      ],
+      "id": "successors_xnyf_one_step",
+      "op": "successors"
+    },
+    {
+      "args": [
+        "ICUS"
+      ],
+      "expect_edges": [
+        {
+          "kind": "replaced_by",
+          "new": "IFUS",
+          "old": "ICUS",
+          "stated_by": "IFUS"
+        }
+      ],
+      "id": "successors_icus_next_step",
+      "op": "successors"
+    },
+    {
+      "args": [
+        "IFCA"
+      ],
+      "expect_edges": [
+        {
+          "kind": "replaced_by",
+          "new": "IFCA",
+          "old": "XWCE",
+          "stated_by": "IFCA"
+        }
+      ],
+      "id": "predecessors_ifca",
+      "op": "predecessors"
+    },
+    {
+      "args": [
+        "xwce"
+      ],
+      "expect_edges": [
+        {
+          "kind": "replaced_by",
+          "new": "IFCA",
+          "old": "XWCE",
+          "stated_by": "IFCA"
+        }
+      ],
+      "id": "successors_lowercase",
+      "op": "successors"
+    },
+    {
+      "args": [
+        "XNYS"
+      ],
+      "expect_edges": [],
+      "id": "successors_no_edges",
+      "op": "successors"
+    },
+    {
+      "args": [
+        "ZZZZ"
+      ],
+      "expect_edges": [],
+      "id": "successors_unknown",
+      "op": "successors"
+    },
+    {
+      "args": [
+        "ZZZZ"
+      ],
+      "expect_edges": [],
+      "id": "predecessors_unknown",
+      "op": "predecessors"
     }
   ],
   "description": "Shared test vectors for all ISO 10383 wrappers. Every wrapper must produce byte-identical output for every case."

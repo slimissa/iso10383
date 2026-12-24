@@ -8,7 +8,7 @@ from pathlib import Path
 
 from iso10383 import MICRegistry
 
-from anchors import CASES, REG, XNYS, XTKS
+from anchors import CASES, CONTRACT, REG, XNYS, XTKS
 
 
 # --- shape of the bundled snapshot ---
@@ -289,3 +289,37 @@ def test_all_is_defensive_copy():
     n = len(rows)
     rows.append(rows[0])
     assert len(REG.all()) == n
+
+
+# --- Succession (ADR 0018): every "successors" / "predecessors" case ---
+
+EDGE_FIELDS = ("old", "new", "kind", "stated_by")
+
+
+def test_contract_succession_cases():
+    cases = [c for c in CONTRACT["cases"] if c["op"] in ("successors", "predecessors")]
+    assert cases
+    for c in cases:
+        got = getattr(REG, c["op"])(c["args"][0])
+        assert [{f: getattr(e, f) for f in EDGE_FIELDS} for e in got] == c["expect_edges"], c["id"]
+
+
+def test_succession_records_carry_the_note_and_snapshot():
+    (e,) = REG.successors(CASES["successors_xwce"]["args"][0])
+    assert e.note == REG.by_mic(e.stated_by).note
+    assert e.source_snapshot == REG.source_snapshot
+    import dataclasses
+    import pytest
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        e.new = "ZZZZ"
+
+
+def test_succession_source_is_read_lazily_and_can_be_given():
+    from iso10383 import MICRegistry
+    doc = {"meta": {}, "edges": [{"old": "AAAA", "new": "BBBB", "kind": "replaced_by", "stated_by": "AAAA",
+                                  "note": "REPLACED BY BBBB.", "source_snapshot": "2026-12-15"}]}
+    reg = MICRegistry(succession=doc)
+    assert reg._edges is None
+    assert [e.new for e in reg.successors("aaaa")] == ["BBBB"]
+    assert [e.old for e in reg.predecessors("BBBB")] == ["AAAA"]
+    assert reg.successors("BBBB") == []

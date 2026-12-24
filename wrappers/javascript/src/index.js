@@ -4,16 +4,19 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const BUNDLED = path.join(__dirname, "data", "iso10383.json");
+const BUNDLED_SUCCESSION = path.join(__dirname, "data", "iso10383-succession.json");
 
 /**
  * MICRegistry - read-only access to an iso10383 snapshot.
  *
  * Constructed with no argument, loads the bundled snapshot. Passing a
  * path reads that file. Passing an object treats it as a pre-parsed
- * snapshot.
+ * snapshot. The optional second argument does the same for
+ * iso10383-succession.json; it is read on the first successors() or
+ * predecessors() call, from the bundled copy by default.
  */
 class MICRegistry {
-  constructor(source) {
+  constructor(source, succession) {
     let data;
     if (source === undefined || source === null) {
       data = JSON.parse(fs.readFileSync(BUNDLED, "utf8"));
@@ -35,6 +38,8 @@ class MICRegistry {
     for (const m of this._mics) {
       this._byMic.set(m.mic, m);
     }
+    this._successionSource = succession;
+    this._edges = null;
   }
 
   // --- metadata ---
@@ -118,6 +123,43 @@ class MICRegistry {
         (m.market_name || "").toLowerCase().includes(q) ||
         (m.acronym || "").toLowerCase().includes(q))
       .map(m => ({ ...m }));
+  }
+
+  _successionEdges() {
+    if (this._edges === null) {
+      const src = this._successionSource;
+      let doc;
+      if (src === undefined || src === null) {
+        doc = JSON.parse(fs.readFileSync(BUNDLED_SUCCESSION, "utf8"));
+      } else if (typeof src === "string") {
+        doc = JSON.parse(fs.readFileSync(src, "utf8"));
+      } else {
+        doc = src;
+      }
+      if (!doc || !Array.isArray(doc.edges)) {
+        throw new Error("succession file missing 'edges'");
+      }
+      this._edges = doc.edges;
+    }
+    return this._edges;
+  }
+
+  /**
+   * The succession edges whose `old` is this MIC (ADR 0018), in file
+   * order, as plain objects { old, new, kind, stated_by, note,
+   * source_snapshot }. One step only: XNYF -> ICUS -> IFUS is
+   * successors("XNYF") -> ICUS, then successors("ICUS") -> IFUS.
+   * Empty for a MIC with no edge, or an unknown one.
+   */
+  successors(mic) {
+    const u = String(mic).toUpperCase();
+    return this._successionEdges().filter(e => e.old === u).map(e => ({ ...e }));
+  }
+
+  /** The succession edges whose `new` is this MIC, in file order. */
+  predecessors(mic) {
+    const u = String(mic).toUpperCase();
+    return this._successionEdges().filter(e => e.new === u).map(e => ({ ...e }));
   }
 
   /**

@@ -8,8 +8,30 @@
 
 use serde::Deserialize;
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
 const BUNDLED: &str = include_str!("../data/iso10383.json");
+const BUNDLED_SUCCESSION: &str = include_str!("../data/iso10383-succession.json");
+
+/// One edge of `iso10383-succession.json` (ADR 0018), old -> new.
+///
+/// `note` is SWIFT's note, verbatim, from the MIC `stated_by`. An edge
+/// says SWIFT states that `new` replaced `old`; it does not say `new`
+/// is valid on any date.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub struct Succession {
+    pub old: String,
+    pub new: String,
+    pub kind: String,
+    pub stated_by: String,
+    pub note: String,
+    pub source_snapshot: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct SuccessionFile {
+    edges: Vec<Succession>,
+}
 
 /// One entry of the registry.
 ///
@@ -83,6 +105,10 @@ pub struct Registry {
     meta: Meta,
     mics: Vec<MIC>,
     by_mic: HashMap<String, usize>,
+    // The succession companion, parsed on the first `successors` or
+    // `predecessors` call (from the bundled copy unless
+    // `with_succession_str` set it).
+    edges: OnceLock<Vec<Succession>>,
 }
 
 impl Registry {
@@ -112,7 +138,42 @@ impl Registry {
         for (i, m) in raw.mics.iter().enumerate() {
             by_mic.insert(m.mic.clone(), i);
         }
-        Ok(Self { meta: raw.meta, mics: raw.mics, by_mic })
+        Ok(Self { meta: raw.meta, mics: raw.mics, by_mic, edges: OnceLock::new() })
+    }
+
+    /// Use `s` as the succession companion instead of the bundled copy,
+    /// parsed now.
+    pub fn with_succession_str(self, s: &str) -> Result<Self, serde_json::Error> {
+        let f: SuccessionFile = serde_json::from_str(s)?;
+        let edges = OnceLock::new();
+        let _ = edges.set(f.edges);
+        Ok(Self { edges, ..self })
+    }
+
+    fn succession_edges(&self) -> &[Succession] {
+        self.edges.get_or_init(|| {
+            // The bundled copy is checked byte for byte by sync_wrappers.py
+            // --check and parsed by the tests; a parse error leaves no edges.
+            serde_json::from_str::<SuccessionFile>(BUNDLED_SUCCESSION)
+                .map(|f| f.edges)
+                .unwrap_or_default()
+        })
+    }
+
+    /// The succession edges whose `old` is `mic`, in file order.
+    /// Case-insensitive. One step only: XNYF -> ICUS -> IFUS is
+    /// `successors("XNYF")` -> ICUS, then `successors("ICUS")` -> IFUS.
+    /// Empty for a MIC with no edge, or an unknown one.
+    pub fn successors(&self, mic: &str) -> Vec<Succession> {
+        let u = mic.to_uppercase();
+        self.succession_edges().iter().filter(|e| e.old == u).cloned().collect()
+    }
+
+    /// The succession edges whose `new` is `mic`, in file order.
+    /// Case-insensitive.
+    pub fn predecessors(&self, mic: &str) -> Vec<Succession> {
+        let u = mic.to_uppercase();
+        self.succession_edges().iter().filter(|e| e.new == u).cloned().collect()
     }
 
     /// Snapshot metadata.

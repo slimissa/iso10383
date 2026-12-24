@@ -252,3 +252,33 @@ test("all() is a defensive copy", () => {
   rows.push(rows[0]);
   assert.equal(REG.all().length, n);
 });
+
+// --- Succession (ADR 0018): every "successors" / "predecessors" case ---
+
+const { contract } = require("./fixture");
+const EDGE_FIELDS = ["old", "new", "kind", "stated_by"];
+
+for (const c of contract.cases.filter(c => c.op === "successors" || c.op === "predecessors")) {
+  test(`contract: ${c.id}`, () => {
+    const got = REG[c.op](c.args[0]).map(e => Object.fromEntries(EDGE_FIELDS.map(f => [f, e[f]])));
+    assert.deepEqual(got, c.expect_edges);
+  });
+}
+
+test("succession records carry the note and the snapshot", () => {
+  const [e] = REG.successors(CASES.successors_xwce.args[0]);
+  assert.equal(e.note, REG.byMic(e.stated_by).note);
+  assert.equal(e.source_snapshot, REG.sourceSnapshot);
+  e.new = "ZZZZ";
+  assert.notEqual(REG.successors(CASES.successors_xwce.args[0])[0].new, "ZZZZ");
+});
+
+test("succession source is read lazily and can be given", () => {
+  const doc = { meta: {}, edges: [{ old: "AAAA", new: "BBBB", kind: "replaced_by", stated_by: "AAAA",
+                                    note: "REPLACED BY BBBB.", source_snapshot: "2026-12-15" }] };
+  const r = new MICRegistry(undefined, doc);
+  assert.equal(r._edges, null);
+  assert.deepEqual(r.successors("aaaa").map(e => e.new), ["BBBB"]);
+  assert.deepEqual(r.predecessors("BBBB").map(e => e.old), ["AAAA"]);
+  assert.deepEqual(r.successors("BBBB"), []);
+});
