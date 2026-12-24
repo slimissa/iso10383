@@ -166,6 +166,7 @@ gate_could_not_run_codes() {
         tools/check_mojibake.py)           echo "2" ;;
         tools/check_release_claims.py)     echo "2" ;;
         tools/check_changelog_vendors.py)  echo "2" ;;
+        tools/check_lei.py)                echo "2" ;;
         tools/iso10383_cli.py)             echo "2 3" ;;
         tools/check_cross_language.sh)     echo "2" ;;
         pytest)                            echo "2 3 4 5" ;;
@@ -410,6 +411,7 @@ gate python3 tools/gen_iso3166_snapshot.py --check
 gate python3 tools/gen_exchange_calendar_snapshot.py --check
 gate python3 tools/gen_registry_release.py --check --version "$VERSION"
 gate python3 tools/check_changelog_vendors.py --version "$VERSION"
+gate python3 tools/check_lei.py
 
 # --- Commit, push ---------------------------------------------------------
 

@@ -272,6 +272,7 @@ tools/
   check_registry_freshness.py
   check_release_claims.py     Claims: a version's list at release, --pending in CI.
   check_changelog_vendors.py  Release gate 19: a re-vendor is named in CHANGELOG.
+  check_lei.py                Release gate 20: every LEI's check digits (ADR 0015).
   check_interpreter.py        Release preflight: the .venv and its modules.
   check_cross_language.sh     Run all four wrapper suites.
   gen_*_snapshot.py           Regenerate cross-registry snapshots.
@@ -711,11 +712,11 @@ The script:
 2. Bumps the nine version sites.
 3. Regenerates all nine Layer 2 artifacts and all four Layer 3
    bundles.
-4. Runs the full gate, 19 checks: validator, freshness, claims, sibling
+4. Runs the full gate, 20 checks: validator, freshness, claims, sibling
    drift, three export `--check` modes, `sync_wrappers --check`, root
    tests, cross-language, snapshot reproduction, the manifest, and
    `check_changelog_vendors.py` (a re-vendor must be named in the
-   section). A gate that could not run is reported as `TOOL ERROR`,
+   section), and `check_lei.py` (every LEI's check digits). A gate that could not run is reported as `TOOL ERROR`,
    apart from a check that failed; both stop the release.
 5. Commits and pushes.
 6. Polls CI until the push run of `validate.yml` for the pushed commit
@@ -836,7 +837,7 @@ REMOVED:  0 (0 operating, 0 segment)
 
    | Job | Purpose |
    |-----|---------|
-   | `validate-json` | Validator, version consistency, freshness, README examples, root tests |
+   | `validate-json` | Validator, LEI check digits, version consistency, freshness, README examples, root tests |
    | `check-exports` | Three export `--check` modes plus `sync_wrappers --check` |
    | `check-cli` | CLI smoke test and CLI tests |
    | `check-wrappers` | Each wrapper on its declared minimum and the current version (eight entries) |

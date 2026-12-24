@@ -55,7 +55,7 @@ One JSON file is the source of truth. Everything else (SQL, CSV, TSV, Parquet, f
 | **Market categories** | 14 of the 16 ISO codes are in use (`ARMS` and `CTPS` are defined, unassigned) |
 | **Flat exports** | 9 derived files: SQL (4 dialects), CSV/TSV (4 variants), Parquet (1 file) |
 | **Wrappers** | 4: Python, JavaScript, Rust, Go, each bundling a byte-identical copy of the JSON and passing the same 22-case fixture |
-| **Release gate** | 19 checks in [`scripts/release.sh`](./scripts/release.sh), after an interpreter preflight and a heading-date check |
+| **Release gate** | 20 checks in [`scripts/release.sh`](./scripts/release.sh), after an interpreter preflight and a heading-date check |
 | **Manifest claims** | One list per released version plus a `doc-facts` list in [`tools/release_claims.json`](./tools/release_claims.json); the counts are in `registry_release.json` (`counts.claims`) |
 | **Tests** | 655: 537 root and 118 in the wrappers (31 + 29 + 27 + 31) |
 | **Version** | One version number at nine sites (the `VERSION` file; the badge above shows it); the schema is 1.0.0 |
@@ -929,7 +929,7 @@ Exit codes: 0 pass (warnings allowed), 1 data error, 2 usage error (file not fou
 
 ### The release gate, in order
 
-The 19 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it runs them. Each is a `gate` call: the script records its exit code and stops on a non-zero one, reported as `FAIL: gate failed` when the check found a defect or `TOOL ERROR: <tool>: <reason>` when it could not run (a `ModuleNotFoundError`, `ImportError` or Python traceback in its output, or an exit code its docstring documents as "could not run"). Gate 19 was added after gate 18 so that gates 1 to 18 keep their numbers.
+The 20 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it runs them. Each is a `gate` call: the script records its exit code and stops on a non-zero one, reported as `FAIL: gate failed` when the check found a defect or `TOOL ERROR: <tool>: <reason>` when it could not run (a `ModuleNotFoundError`, `ImportError` or Python traceback in its output, or an exit code its docstring documents as "could not run"). Gate 19 was added after gate 18 so that gates 1 to 18 keep their numbers.
 
 | # | Check | Tool | What it catches |
 |--:|-------|------|-----------------|
@@ -952,6 +952,7 @@ The 19 checks of [`scripts/release.sh`](./scripts/release.sh), in the order it r
 | 17 | Exchange Calendar snapshot reproduction | `gen_exchange_calendar_snapshot.py --check` | Same, for the Exchange Calendar snapshot |
 | 18 | Release manifest | `gen_registry_release.py --check --version "$VERSION"` | A `registry_release.json` that is stale against the tree, invalid against its schema, or missing |
 | 19 | Re-vendor named | `check_changelog_vendors.py --version "$VERSION"` | A snapshot whose `source_version` changed since the previous release tag while the `[<version>]` CHANGELOG section does not name both versions (v1.1.8 and v1.1.10 each shipped one unnamed) |
+| 20 | LEI check digits | `check_lei.py` | An `lei` that fails the ISO 17442-1 format or its ISO 7064 MOD 97-10 check digits without an exception, or an exception that no longer applies (ADR 0015) |
 
 ### The six layers of `validate.py`
 
@@ -1035,7 +1036,7 @@ CI runs eight jobs on every push and pull request:
 
 | Job | What runs | What it guards |
 |-----|-----------|----------------|
-| `validate-json` | `validate.py`, version consistency, registry and snapshot freshness, pending release claims (`--pending`: `doc-facts` and any version above `VERSION`), both `check_*_current.py --strict`, the README examples (`check_readme_examples.py --strict`), root `pytest` | The data, the version sites, the documentation claims, the README examples |
+| `validate-json` | `validate.py`, `check_lei.py`, version consistency, registry and snapshot freshness, pending release claims (`--pending`: `doc-facts` and any version above `VERSION`), both `check_*_current.py --strict`, the README examples (`check_readme_examples.py --strict`), root `pytest` | The data, the version sites, the documentation claims, the README examples |
 | `check-exports` | `export_csv.py`, `export_sql.py`, `export_parquet.py`, `sync_wrappers.py`, all with `--check` | A derived or bundled file that is stale |
 | `check-cli` | `iso10383_cli.py check`, `tests/test_cli.py` | The CLI against the data |
 | `check-wrappers` | Matrix of eight: each wrapper on its declared minimum and on the current version, Python 3.9 and 3.15, Node 18 and 26, Go 1.21 and 1.27, Rust 1.71 and stable; clippy on stable | Each wrapper's own suite on every version it promises, and on today's (ADR 0016) |
@@ -1110,7 +1111,7 @@ The script conforms to [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md), t
 2. **Version sites.** Writes `VERSION`, `iso10383.json` `meta.version`, the Python `pyproject.toml` and `__init__.py`, `package.json`, `Cargo.toml` (and the crate's own entry in `Cargo.lock`) and the README badge. The changelog heading is written by hand beforehand, and the Parquet footer follows from regeneration, which makes nine sites.
 3. **Regenerate** the exports and the bundles, in layer order, then `registry_release.json`.
 4. **Version consistency** (`check_version_consistency.py`) after regeneration, so a site the bump missed fails here.
-5. **Gate.** Nineteen `gate` calls, in this order; each records its exit code in `GATE_LOG` and stops the release on a non-zero exit:
+5. **Gate.** Twenty `gate` calls, in this order; each records its exit code in `GATE_LOG` and stops the release on a non-zero exit:
 
    1. `python3 tools/check_version_consistency.py`
    2. `python3 tools/validate.py`
@@ -1131,6 +1132,7 @@ The script conforms to [`docs/RELEASE_PATTERN.md`](./docs/RELEASE_PATTERN.md), t
    17. `python3 tools/gen_exchange_calendar_snapshot.py --check`
    18. `python3 tools/gen_registry_release.py --check --version "$VERSION"`
    19. `python3 tools/check_changelog_vendors.py --version "$VERSION"`
+   20. `python3 tools/check_lei.py`
 
 6. **Commit and push** (`Release v<version>`), then **poll the push runs of `validate.yml` for the release SHA** (`gh run list --workflow validate.yml --event push`, filtered again on `headSha`, `event` and `workflowName`, so a scheduled workflow on the same commit cannot decide the tag) every 15 seconds for up to 600 seconds. It continues only when every run has completed with success; a failure or a timeout exits 1 before the tag exists.
 7. **Tag** only on green: the message is `Release v<version>`, a blank line and the whole `CHANGELOG.md` section, never cut, checked for a header, a body and placeholders, and compared byte for byte with the section read again from `CHANGELOG.md` (a dry run prints it in full), then `git tag -a -F ... --cleanup=verbatim`. The recorded message is read back with `git for-each-ref` and compared with the file; on a mismatch the local tag is deleted and nothing is pushed. Then `git push origin "v<version>"`.
@@ -1249,6 +1251,7 @@ iso10383/
 │   ├── check_snapshot_freshness.py      # Vendored snapshots within review_by
 │   ├── check_release_claims.py          # Verifies the claims manifest: a version's list at release, --pending on push
 │   ├── check_changelog_vendors.py       # Gate 19: a changed snapshot source_version is named in the release's CHANGELOG section
+│   ├── check_lei.py                     # Gate 20: every LEI's ISO 17442-1 format and MOD 97-10 check digits; never edits
 │   ├── check_interpreter.py             # Release preflight: python3 is the .venv, requirements-dev.txt modules import
 │   ├── audit_escalate.py                # Scheduled audits: upsert, close or leave one issue per tool (ADR 0016)
 │   ├── check_refresh.py                 # check-refresh.yml's decision: the month checked, ok or missed, the issue
@@ -1264,7 +1267,7 @@ iso10383/
 │   └── check_cross_language.sh          # The four wrapper suites plus sync (--strict)
 │
 ├── scripts/
-│   ├── release.sh                       # The release pipeline: preflight, 19 gates, push, CI poll, tag, verification doc and its .sha256
+│   ├── release.sh                       # The release pipeline: preflight, 20 gates, push, CI poll, tag, verification doc and its .sha256
 │   └── prepare_release.py               # The CHANGELOG half of a release: [Unreleased] to [VERSION] - DATE
 │
 ├── examples/
@@ -1285,6 +1288,7 @@ iso10383/
 │   ├── test_check_siblings_workflow.py  # check-siblings.yml: scheduled only, permissions, both checks --strict; one per-push workflow
 │   ├── test_check_refresh_workflow.py   # check-refresh.yml: 16th-18th only, no push, permissions, calls check_refresh.py
 │   ├── test_check_changelog_vendors.py  # Gate 19 on throwaway git repos: named, omitted, unchanged, first release
+│   ├── test_check_lei.py                # Gate 20: valid, wrong check digit, lowercase, length, null, stale exceptions
 │   ├── test_audit_escalate.py           # audit_escalate.py on real cargo-audit and pip-audit reports and a govulncheck stream
 │   ├── test_ci_matrix.py                # check-wrappers: declared minimum and current per language; pinned runners
 │   ├── test_ci_supply_chain.py          # Every action pinned to a SHA with a version comment; setup-go without cache

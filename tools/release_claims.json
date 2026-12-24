@@ -843,7 +843,11 @@
     },
     {
       "file": "README.md",
-      "contains": "19 checks in"
+      "contains": "20 checks in"
+    },
+    {
+      "file": "README.md",
+      "absent": "19 checks in"
     },
     {
       "file": "README.md",

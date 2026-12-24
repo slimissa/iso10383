@@ -184,7 +184,7 @@ COUNTS = derived()
 def test_derived_counts():
     # Pinned so a change in the tree is seen here as well as in the prose.
     assert COUNTS == {"workflows": 7, "per-push workflows": 1, "scheduled workflows": 6,
-                      "jobs": 8, "written ADRs": 15, "reserved ADRs": 2, "gates": 19,
+                      "jobs": 8, "written ADRs": 15, "reserved ADRs": 2, "gates": 20,
                       "wrappers": 4, "flat exports": 9}
 
 
@@ -210,7 +210,7 @@ def test_allowlist_reasons_are_written():
      "'seven jobs' says 7 jobs; the tree has 8"),
     ("Seven workflows in", "Six workflows in", "'Six workflows' says 6 workflows; the tree has 7"),
     ("All nine flat exports", "All ten flat exports", "'ten flat exports' says 10 flat exports"),
-    ("| 19 checks in", "| 18 checks in", "'18 checks' says 18 gates; the tree has 19"),
+    ("| 20 checks in", "| 19 checks in", "'19 checks' says 19 gates; the tree has 20"),
     ("manual dispatch | eight, below |", "manual dispatch | seven, below |",
      "'seven, below' says 7 jobs; the tree has 8"),
 ])

@@ -76,7 +76,7 @@ jobs:
         run: |
           python3 tools/validate.py
           python3 tools/check_version_consistency.py
-          python3 -m pytest tests/ -q --deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py
+          python3 -m pytest tests/ -q --deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py --deselect tests/test_check_lei.py::test_the_committed_data_passes
 
       - name: Docs check (advisory)
         id: docs
@@ -91,6 +91,19 @@ jobs:
           echo "claims=$?" >> "$GITHUB_OUTPUT"
           tail -25 /tmp/figs.txt; tail -8 /tmp/claims.txt
           exit 0
+
+      - name: LEI check digits (advisory)
+        id: lei
+        # tools/check_lei.py (ADR 0015). Advisory on purpose: SWIFT's LEIs are
+        # published as is, so a failing LEI makes the pull request a draft and
+        # is named in its body; it never stops the pull request from opening.
+        # validate.yml runs the same check strictly once the data is on main.
+        run: |
+          set +e
+          python3 tools/check_lei.py > /tmp/lei.txt 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat /tmp/lei.txt
+          exit 0
       - name: Open pull request
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
@@ -104,11 +117,12 @@ jobs:
             ${{ steps.examples.outcome == 'success' && 'The README example outputs were regenerated from the new data (`check_readme_examples.py --write`): review them in this diff.' || '**`check_readme_examples.py --write` refused or failed, so nothing in the README examples was regenerated: see the step "Regenerate the README example outputs" in the workflow log.**' }}
             ${{ steps.docs.outputs.figs != '0' && '**README figures are stale (tests/test_readme_figures.py fails). Fix the docs before releasing.**' || 'README figures match the data.' }}
             Figures in the README prose are never regenerated: a human fixes them.
+            ${{ steps.lei.outputs.code == '0' && 'Every LEI passes its ISO 17442-1 check digits (`tools/check_lei.py`).' || '**`tools/check_lei.py` reports LEIs that fail their check digits, or could not run: see the step "LEI check digits (advisory)". The data stays as SWIFT published it (ADR 0015): accept each one in the tool''s EXCEPTIONS, with the SWIFT row as evidence, or wait for SWIFT to correct it.**' }}
 
             **Before merging:**
             - Review the diff in the workflow log, and the README example outputs in this diff.
             - If `REMOVED > 0`, confirm the removal is intentional.
             - Add a `CHANGELOG.md` entry.
-          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' || steps.examples.outcome != 'success' }}
+          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' || steps.examples.outcome != 'success' || steps.lei.outputs.code != '0' }}
           commit-message: "Refresh: ISO 10383 snapshot"
           delete-branch: true
