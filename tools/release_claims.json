@@ -1743,7 +1743,11 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "Fifteen ADRs, `0001` to `0013`, `0016` and `0017`, plus"
+      "contains": "Sixteen ADRs, `0001` to `0013` and `0015` to `0017`, plus"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "absent": "Fifteen ADRs, `0001` to `0013`, `0016` and `0017`, plus"
     },
     {
       "file": "docs/decisions/README.md",
@@ -1755,7 +1759,11 @@
     },
     {
       "file": "README.md",
-      "contains": "# Index of the fifteen ADRs (and two reserved numbers): question, status, amendments"
+      "contains": "# Index of the sixteen ADRs (and one reserved number): question, status, amendments"
+    },
+    {
+      "file": "README.md",
+      "absent": "# Index of the fifteen ADRs (and two reserved numbers): question, status, amendments"
     },
     {
       "file": "README.md",
@@ -1775,7 +1783,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "See the fifteen ADRs"
+      "contains": "See the sixteen ADRs"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "See the fifteen ADRs"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1915,7 +1927,11 @@
     },
     {
       "file": "README.md",
-      "contains": "│       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)"
+      "contains": "│       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 reserved)"
+    },
+    {
+      "file": "README.md",
+      "absent": "│       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)"
     },
     {
       "file": "docs/decisions/README.md",
@@ -1923,7 +1939,11 @@
     },
     {
       "file": "docs/decisions/README.md",
-      "contains": "| 0015 | LEI in scope (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |"
+      "contains": "| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | none |"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "absent": "| 0015 | LEI in scope (not written; cited in the v1.1.9 CTO report and the Technical Report) | Reserved (Proposed, not written) | none |"
     },
     {
       "file": "docs/decisions/README.md",
@@ -3627,10 +3647,6 @@
       "absent": "`peter-evans/create-pull-request@v6`"
     },
     {
-      "file": "README.md",
-      "contains": "- **The pull request is a draft in three cases:**"
-    },
-    {
       "file": "CONTRIBUTING.md",
       "contains": "### After the data changes: the README"
     },
@@ -3773,6 +3789,150 @@
     {
       "file": "README.md",
       "absent": "planned for v1.2.0 (ADR 0017)"
+    },
+    {
+      "file": "tools/check_lei.py",
+      "contains": "EXCEPTIONS: list[dict[str, str]] = []"
+    },
+    {
+      "file": "tools/check_lei.py",
+      "contains": "def mod97("
+    },
+    {
+      "file": "tests/test_check_lei.py",
+      "contains": "def test_the_committed_data_passes"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "- run: python3 tools/check_lei.py"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "--deselect tests/test_check_lei.py::test_the_committed_data_passes"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "steps.lei.outputs.code != '0'"
+    },
+    {
+      "file": "scripts/release.sh",
+      "contains": "gate python3 tools/check_lei.py"
+    },
+    {
+      "file": "tools/fetch_swift_mic.py",
+      "contains": "def download_xml(force: bool = False"
+    },
+    {
+      "file": "tools/fetch_swift_mic.py",
+      "contains": "def download_xml("
+    },
+    {
+      "file": "tools/check_csv_xml.py",
+      "contains": "XML generated (SWIFT's publication time): "
+    },
+    {
+      "file": "tests/test_check_csv_xml.py",
+      "contains": "def test_whitespace"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "steps.csvxml.outputs.code != '0'"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "name: SWIFT's CSV against its XML (advisory)"
+    },
+    {
+      "file": "tools/check_gleif.py",
+      "contains": "TITLE = \"GLEIF cross-check\""
+    },
+    {
+      "file": "tools/check_gleif.py",
+      "contains": "\"action\": audit_escalate.issue_action(failing, issue_open)"
+    },
+    {
+      "file": "tests/test_check_gleif.py",
+      "contains": "def test_an_unreachable_api_is_a_note_not_a_failure"
+    },
+    {
+      "file": ".github/workflows/gleif-watch.yml",
+      "contains": "- cron: \"37 6 20 * *\""
+    },
+    {
+      "file": ".github/workflows/gleif-watch.yml",
+      "contains": "gh issue create --title \"$title\" --label gleif-watch --body-file body.md"
+    },
+    {
+      "file": "tests/test_gleif_watch_workflow.py",
+      "contains": "def test_permissions_are_contents_read_and_issues_write_only():"
+    },
+    {
+      "file": "docs/decisions/0015-lei-in-scope.md",
+      "contains": "# 0015 — Is the LEI in scope, and how is it checked?"
+    },
+    {
+      "file": "docs/decisions/0015-lei-in-scope.md",
+      "contains": "**Status:** Accepted"
+    },
+    {
+      "file": "docs/decisions/0015-lei-in-scope.md",
+      "contains": "5. **ADR 0008 stands.**"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "| 0015 | [Is the LEI in scope, and how is it checked?](./0015-lei-in-scope.md) | Accepted | none |"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "absent": "| 0015 | LEI in scope (not written"
+    },
+    {
+      "file": "docs/decisions/README.md",
+      "contains": "One more number, `0014`, is reserved"
+    },
+    {
+      "file": "README.md",
+      "contains": "The LEI is in scope as SWIFT publishes it ([ADR 0015](./docs/decisions/0015-lei-in-scope.md))"
+    },
+    {
+      "file": "README.md",
+      "contains": "| **`gleif-watch.yml`** | 06:37 UTC on the 20th of every month, manual dispatch |"
+    },
+    {
+      "file": "README.md",
+      "contains": "- **The pull request is a draft in five cases:**"
+    },
+    {
+      "file": "README.md",
+      "absent": "- **The pull request is a draft in three cases:**"
+    },
+    {
+      "file": "README.md",
+      "absent": "(no CI monitors it)"
+    },
+    {
+      "file": "README.md",
+      "contains": "- **SWIFT's CSV is read against its XML.**"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### The refresh pull request's advisories"
+    },
+    {
+      "file": "docs/source_format.md",
+      "contains": "## The XML of the same publication"
+    },
+    {
+      "file": "docs/source_format.md",
+      "contains": "## What the dates mean"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- ADR 0015, the LEI in scope:"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- `tools/check_lei.py`, release gate 20:"
     }
   ]
 }

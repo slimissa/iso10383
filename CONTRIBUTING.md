@@ -253,8 +253,9 @@ docs/
     0011-reprocessing.md      ADR: reprocessing and the REMOVED > 0 guard.
     0012-agent-read-surface.md       ADR: the agent's read surface.
     0013-sibling-drift-against-tags.md  ADR: sibling drift against release tags.
+    0015-lei-in-scope.md      ADR: the LEI in scope, check digits, GLEIF cross-check.
     0016-dependency-audits-and-lock.md  ADR: audits, the Rust lock, CI versions.
-                              (0014 and 0015 are reserved, not written.)
+                              (0014 is reserved, not written.)
     v1.0.0-decisions.md       D1–D17, the locked decision register.
 
 iso10383.{sql,postgresql.sql,mysql.sql,sqlite.sql}    Layer 2 SQL
@@ -273,6 +274,8 @@ tools/
   check_release_claims.py     Claims: a version's list at release, --pending in CI.
   check_changelog_vendors.py  Release gate 19: a re-vendor is named in CHANGELOG.
   check_lei.py                Release gate 20: every LEI's check digits (ADR 0015).
+  check_csv_xml.py            Refresh advisory: SWIFT's CSV against its XML.
+  check_gleif.py              gleif-watch.yml: LEIs against GLEIF (ADR 0015).
   check_interpreter.py        Release preflight: the .venv and its modules.
   check_cross_language.sh     Run all four wrapper suites.
   gen_*_snapshot.py           Regenerate cross-registry snapshots.
@@ -632,6 +635,31 @@ The refresh workflow does steps 1 and 2 in the pull request's commit,
 and opens the pull request as a draft when a figure is stale or
 `--write` refused.
 
+### The refresh pull request's advisories
+
+Two more advisory steps report in the pull request's body. Neither
+edits the data, and either one failing makes the pull request a draft.
+
+- **SWIFT's CSV against its XML.** `check_csv_xml.py` compares the
+  downloaded CSV with SWIFT's XML of the same publication, record by
+  record. "Agree" means every MIC and every column is identical. A
+  difference, or an XML that could not be downloaded or read, means
+  SWIFT's two files disagree or changed format: read the step's log,
+  and do not merge until you know which file is right. The line
+  "SWIFT's publication time" is the XML's `generated`; it is printed,
+  not stored (`meta.source_snapshot` is the fetch date).
+- **LEI check digits.** `check_lei.py` checks every LEI on the new data.
+  A failure means SWIFT published an LEI with a wrong format or wrong
+  check digits. Do not correct it: add an entry to `EXCEPTIONS` in
+  `tools/check_lei.py` (MIC, LEI, the date and the evidence), in the
+  same pull request (ADR 0015).
+
+GLEIF is not read in the refresh. `gleif-watch.yml` runs on the 20th
+and keeps one `GLEIF cross-check` issue: a `DISAGREE` or
+`GLEIF_ONLY_MIC` there, or an LEI GLEIF no longer reports as `ISSUED`
+and `ACTIVE`, is information to read and possibly report to SWIFT,
+never a reason to change `iso10383.json`.
+
 ### If `REMOVED > 0`
 
 **Stop.** Do not regenerate artifacts. Do not commit.
@@ -938,7 +966,7 @@ Describe corruption in prose. Do not embed it.
 ## What this document does not cover
 
 - **How the type system works.** See `docs/action_types.md`.
-- **Why each architectural decision was made.** See the fifteen ADRs
+- **Why each architectural decision was made.** See the sixteen ADRs
   in `docs/decisions/` and the D-register in
   `docs/decisions/v1.0.0-decisions.md`.
   **ADR section headers vary by ADR.** ADRs 0001–0009, 0013 and 0016 open

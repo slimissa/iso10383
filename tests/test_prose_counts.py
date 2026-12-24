@@ -20,8 +20,8 @@ docs/LAYERS.md, every `<number> <noun>` with a noun these counts use
 (digits, or one to twenty in words, any case, up to two of the words
 in ADJECTIVES between) is either classified by CLASSIFY and must equal
 its count, or is in ALLOWLIST with the reason it means something else.
-Two phrasings have their own pattern: the ADR index's "Two more numbers,
-... are reserved" and the README workflow table's "<n>, below" for
+Two phrasings have their own pattern: the ADR index's "One more number,
+... is reserved" (or "<n> more numbers, ... are reserved") and the README workflow table's "<n>, below" for
 validate.yml's jobs. An allowlist entry that matches nothing fails.
 """
 import ast
@@ -48,8 +48,9 @@ SEP = r"[ \t\[\]`]+"
 OCCURRENCE = re.compile(
     NUMBER + r"(?P<mid>(?:" + SEP + r"(?:" + "|".join(ADJECTIVES) + r")){0,2})"
     + SEP + r"(?P<noun>" + "|".join(NOUNS) + r")\b", re.I)
-# The ADR index says "Two more numbers, `0014` and `0015`, are reserved".
-RESERVED_SENTENCE = re.compile(r"(?P<n>" + "|".join(WORDS) + r") more numbers, [^.]*?, are reserved",
+# The ADR index says "One more number, `0014`, is reserved" (or, with more,
+# "Two more numbers, ..., are reserved").
+RESERVED_SENTENCE = re.compile(r"(?P<n>" + "|".join(WORDS) + r") more numbers?, [^.]*?, (?:are|is) reserved",
                                re.I)
 # The README's workflow table gives validate.yml's jobs as "eight, below".
 VALIDATE_ROW = re.compile(r"\| \*\*`validate\.yml`\*\* \|[^|\n]*\| (?P<n>" + "|".join(WORDS)
@@ -134,7 +135,7 @@ ALLOWLIST = [
     ("README.md", "4217 check", "ISO 4217, a standard's number"),
     ("README.md", "one `Scheduled", "one issue per failing audit, titled `Scheduled <name> audit failing`"),
     ("README.md", "one job", "one job per audit tool in scheduled-audits.yml, not validate.yml's jobs"),
-    ("README.md", "0015 reserved", "the ADR numbers 0014 and 0015, not a count"),
+    ("README.md", "0014 reserved", "the ADR number 0014, not a count"),
     ("CONTRIBUTING.md", "three export",
      "the export tools' --check modes (csv, sql, parquet), not the nine exports"),
     ("CONTRIBUTING.md", "Three export",
@@ -184,7 +185,7 @@ COUNTS = derived()
 def test_derived_counts():
     # Pinned so a change in the tree is seen here as well as in the prose.
     assert COUNTS == {"workflows": 8, "per-push workflows": 1, "scheduled workflows": 7,
-                      "jobs": 8, "written ADRs": 15, "reserved ADRs": 2, "gates": 20,
+                      "jobs": 8, "written ADRs": 16, "reserved ADRs": 1, "gates": 20,
                       "wrappers": 4, "flat exports": 9}
 
 
@@ -225,10 +226,10 @@ def test_a_wrong_count_fails(old, new, message):
 def test_a_wrong_reserved_count_fails():
     texts = dict(TEXTS)
     texts["docs/decisions/README.md"] = texts["docs/decisions/README.md"].replace(
-        "Two more numbers", "Three more numbers")
+        "One more number", "Two more number")
     failures, _ = check(texts, COUNTS)
-    assert failures == ["docs/decisions/README.md:4: 'Three more numbers, `0014` and `0015`, "
-                        "are reserved' says 3 reserved ADRs; the tree has 2"]
+    assert failures == ["docs/decisions/README.md:4: 'Two more number, `0014`, "
+                        "is reserved' says 2 reserved ADRs; the tree has 1"]
 
 
 def test_an_unclassified_count_fails():

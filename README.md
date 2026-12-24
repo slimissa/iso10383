@@ -1059,7 +1059,9 @@ SWIFT publishes the MIC file on the **second Monday of each month**; modificatio
 - **The example outputs are regenerated.** `check_readme_examples.py --write --lang python --lang js --lang go --lang rust` rewrites what each compared README example prints, in the pull request's commit; a toolchain missing on the runner is a skip. It never changes code or prose. On a refusal (an output that is not stable, or that it cannot map back) it writes nothing, and the pull request is a draft.
 - **The Validate step deselects the figure test and the examples test.** A refresh always changes the counts, and if `--write` refused the README examples print stale counts too, so the step runs `validate.py`, `check_version_consistency.py` and `pytest tests/` with `--deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py`.
 - **The docs check is advisory.** The next step runs the figure test and the claims check, prints their tails and exits 0 whatever they report. Only the figure test's result feeds the pull request.
-- **The pull request is a draft in three cases:** `refresh_diff.py` exits 1 (`REMOVED > 0`), the figure test fails, or `--write` refused. The body says that the example outputs were regenerated and must be reviewed in the diff, warns when figures are stale, and says that figures are never regenerated. A human converts a draft to ready after reading the removed MICs in the workflow log and correcting the figures.
+- **SWIFT's CSV is read against its XML.** Right after the download, an advisory step downloads `ISO10383_MIC.xml`, the same publication in XML, and `check_csv_xml.py` compares the two record by record. The body prints the XML's `generated`, SWIFT's publication time; `meta.source_snapshot` stays the fetch date. The XML is not committed.
+- **The LEIs are checked.** An advisory step runs `check_lei.py` on the new data (ADR 0015); the Validate step deselects its committed-data test, which the step replaces.
+- **The pull request is a draft in five cases:** `refresh_diff.py` exits 1 (`REMOVED > 0`), the figure test fails, `--write` refused, an LEI fails its check digits, or the CSV and the XML differ (or the XML could not be read). The body says that the example outputs were regenerated and must be reviewed in the diff, warns when figures are stale, and says that figures are never regenerated. A human converts a draft to ready after reading the removed MICs in the workflow log and correcting the figures.
 - **Repository setting.** `create-pull-request` with the default token needs "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General. This tree cannot show whether it is enabled; it is a setting of the GitHub repository, not a file.
 
 A draft pull request whose CI is green is therefore expected: the figure test is deselected in the refresh run and enforced later, at the release gate. The history of the `REMOVED > 0` guard, including the 2026-10-10 defect fix, is in [ADR 0003](./docs/decisions/0003-monthly-refresh.md) and [ADR 0011](./docs/decisions/0011-reprocessing.md). The registry is a monthly batch, not a stream.
@@ -1230,7 +1232,7 @@ iso10383/
 │   └── iso10383                         # Repo-local shim for tools/iso10383_cli.py
 │
 ├── tools/
-│   ├── fetch_swift_mic.py               # Layer 0 to 1: download and parse SWIFT's CSV
+│   ├── fetch_swift_mic.py               # Layer 0 to 1: download and parse SWIFT's CSV (and download its XML)
 │   ├── refresh_diff.py                  # NEW / EXPIRED / CHANGED / REMOVED between two registry files, every field compared
 │   ├── validate.py                      # Six-layer validator
 │   ├── export_columns.py                # Canonical column order for every exporter
@@ -1253,6 +1255,8 @@ iso10383/
 │   ├── check_release_claims.py          # Verifies the claims manifest: a version's list at release, --pending on push
 │   ├── check_changelog_vendors.py       # Gate 19: a changed snapshot source_version is named in the release's CHANGELOG section
 │   ├── check_lei.py                     # Gate 20: every LEI's ISO 17442-1 format and MOD 97-10 check digits; never edits
+│   ├── check_csv_xml.py                 # Refresh advisory: SWIFT's CSV against its XML, record by record; prints `generated`
+│   ├── check_gleif.py                   # gleif-watch.yml: LEIs against GLEIF's MIC-to-LEI file and API status; never edits
 │   ├── check_interpreter.py             # Release preflight: python3 is the .venv, requirements-dev.txt modules import
 │   ├── audit_escalate.py                # Scheduled audits: upsert, close or leave one issue per tool (ADR 0016)
 │   ├── check_refresh.py                 # check-refresh.yml's decision: the month checked, ok or missed, the issue
@@ -1290,6 +1294,8 @@ iso10383/
 │   ├── test_check_refresh_workflow.py   # check-refresh.yml: 16th-18th only, no push, permissions, calls check_refresh.py
 │   ├── test_check_changelog_vendors.py  # Gate 19 on throwaway git repos: named, omitted, unchanged, first release
 │   ├── test_check_lei.py                # Gate 20: valid, wrong check digit, lowercase, length, null, stale exceptions
+│   ├── test_check_csv_xml.py            # CSV against XML on synthetic files: escaped names, absent elements, whitespace
+│   ├── test_check_gleif.py              # GLEIF classes and exit codes on local fixtures; batching, 429, escalation
 │   ├── test_audit_escalate.py           # audit_escalate.py on real cargo-audit and pip-audit reports and a govulncheck stream
 │   ├── test_ci_matrix.py                # check-wrappers: declared minimum and current per language; pinned runners
 │   ├── test_ci_supply_chain.py          # Every action pinned to a SHA with a version comment; setup-go without cache
@@ -1402,7 +1408,7 @@ iso10383/
 │   ├── v1.1.5-verification.md          # Gate record for v1.1.5
 │   ├── v1.1.6-verification.md          # Gate record for v1.1.6
 │   └── decisions/
-│       ├── README.md                    # Index of the fifteen ADRs (and two reserved numbers): question, status, amendments
+│       ├── README.md                    # Index of the sixteen ADRs (and one reserved number): question, status, amendments
 │       ├── v1.0.0-decisions.md          # D1 to D17, each with a status
 │       ├── 0001-source-format.md        # What SWIFT's file is
 │       ├── 0002-operating-segment-model.md  # One array, self-reference, multi-level
@@ -1417,7 +1423,8 @@ iso10383/
 │       ├── 0011-reprocessing.md         # Monthly batch; no general reprocessing
 │       ├── 0012-agent-read-surface.md   # What a future agent may read
 │       ├── 0013-sibling-drift-against-tags.md  # Drift checks against the latest release tag; revendor.py; weekly check
-│       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 and 0015 reserved)
+│       ├── 0015-lei-in-scope.md         # The LEI is SWIFT's: check digits verified, GLEIF a cross-check, never an edit
+│       ├── 0016-dependency-audits-and-lock.md  # Audits, the committed Rust lock, the CI version matrix (0014 reserved)
 │       └── 0017-dates-and-point-in-time.md     # What the dates mean; "valid on date D" as a half-open interval (v1.2.0)
 │
 └── .github/
@@ -1467,6 +1474,7 @@ iso10383/
 | [`docs/decisions/0011-reprocessing.md`](./docs/decisions/0011-reprocessing.md) | What does the refresh do step by step, and is reprocessing a capability? |
 | [`docs/decisions/0012-agent-read-surface.md`](./docs/decisions/0012-agent-read-surface.md) | What may a future agent read, and what may it write? |
 | [`docs/decisions/0013-sibling-drift-against-tags.md`](./docs/decisions/0013-sibling-drift-against-tags.md) | What do the sibling drift checks compare against, and how is a sibling re-vendored? |
+| [`docs/decisions/0015-lei-in-scope.md`](./docs/decisions/0015-lei-in-scope.md) | Is the LEI in scope, and how is it checked? |
 | [`docs/decisions/0016-dependency-audits-and-lock.md`](./docs/decisions/0016-dependency-audits-and-lock.md) | Which dependencies are audited, is the Rust lock committed, and which toolchain versions does CI test? |
 | `docs/v<version>-verification.md` | What did the release gate print when this version shipped? |
 | [`examples/orders-5k/README.md`](./examples/orders-5k/README.md) | What does copying registry fields into a fact table cost, against a join on the MIC? |
@@ -1512,7 +1520,7 @@ Stated plainly, because a canonical registry is a claim and a claim needs its ed
 - **One source.** Everything traces to SWIFT's published `ISO10383_MIC.csv`. A MIC that appears in a national exchange's own publications but not in that file is not here.
 - **Monthly lag.** SWIFT publishes on the second Monday of the month and the refresh runs on the 15th, so a venue that opens mid-month is absent until the next cycle. This is a property of the standard and of ADR 0011's batch shape, not a defect.
 - **A snapshot, not a history.** `UPDATED` is transient: it means "changed since the last publication" and reverts to `ACTIVE` later. No file records what changed in a MIC or when beyond the four date fields. Replaying an earlier state means checking out an earlier tag; Layer 0 keeps only the current raw file.
-- **No LEI, BIC or ISIN companion.** The `lei` field carries SWIFT's published LEI where there is one (2,275 of 2,904 entries; 629 are null). GLEIF's mapping was found to be a subset of that field and a companion file was declined ([ADR 0008](./docs/decisions/0008-mic-lei-companion-declined.md)). No MIC to BIC source file was found ([ADR 0009](./docs/decisions/0009-mic-bic-companion-declined.md)). MIC to ISIN is out of scope (D11).
+- **No LEI, BIC or ISIN companion.** The `lei` field carries SWIFT's published LEI where there is one (2,275 of 2,904 entries; 629 are null). GLEIF's mapping was found to be a subset of that field and a companion file was declined ([ADR 0008](./docs/decisions/0008-mic-lei-companion-declined.md)). The LEI is in scope as SWIFT publishes it ([ADR 0015](./docs/decisions/0015-lei-in-scope.md)): `check_lei.py` verifies every LEI's ISO 17442-1 format and MOD 97-10 check digits (gate 20) and never corrects one, and `gleif-watch.yml` compares the LEIs with GLEIF's file and GLEIF's status every month, reporting in one issue and never editing the data. No MIC to BIC source file was found ([ADR 0009](./docs/decisions/0009-mic-bic-companion-declined.md)). MIC to ISIN is out of scope (D11).
 - **No trading currency, operating hours or regulatory status.** Trading currency is not stored per MIC; the nearest derivation is `country_code` to ISO 4217, which cannot express a venue trading in a non-local currency. Operating hours belong to Exchange Calendar. Regulatory status is out of scope (D11).
 - **Sparse optional fields.** 1,885 entries have no `acronym`, 1,492 no `legal_entity_name`, 1,344 no `note`, 163 no `website`, 1,884 no `last_validation_date` and 629 no `lei`. A null is the source's silence, never a guess; [`docs/ENRICHMENT.md`](./docs/ENRICHMENT.md) goes field by field.
 - **Three MICs have no fixed country.** `BILT`, `XOFF` and `XXXX` carry `ZZ`, ISO 10383's placeholder, which is not an ISO 3166 code; the validator skips it. `country_code` is never null.
@@ -1628,7 +1636,7 @@ The registry is complete for its charter; the deferred items below are extension
 | Deferred item | Trigger to start | Where decided |
 |---------------|------------------|---------------|
 | **Wrapper publication** to PyPI, npm, crates.io and a Go proxy | A written answer from SWIFT on redistribution of derived data, and a consumer that tries to install a wrapper from a package registry or needs one | README (this section), [ADR 0010](./docs/decisions/0010-platform-charter.md) reopening condition 2 |
-| **MIC to LEI companion** | A MIC to LEI pair in GLEIF's file that `iso10383.json` does not carry, or a MIC whose LEI differs between SWIFT's field and GLEIF's file; checked by re-running the procedure in `docs/mic_lei_source_format.md` (no CI monitors it) | [ADR 0008](./docs/decisions/0008-mic-lei-companion-declined.md) |
+| **MIC to LEI companion** | A MIC to LEI pair in GLEIF's file that `iso10383.json` does not carry, or a MIC whose LEI differs between SWIFT's field and GLEIF's file; checked monthly by `gleif-watch.yml` (`tools/check_gleif.py`, one `GLEIF cross-check` issue) | [ADR 0008](./docs/decisions/0008-mic-lei-companion-declined.md), [ADR 0015](./docs/decisions/0015-lei-in-scope.md) |
 | **MIC to BIC companion** | A source file appears with a named publication, redistributable terms and a counted reconnaissance | [ADR 0009](./docs/decisions/0009-mic-bic-companion-declined.md) |
 | **A streaming or sub-monthly refresh** | SWIFT offers a push or change feed, a consumer needs freshness under a day, or a source changes continuously | [ADR 0011](./docs/decisions/0011-reprocessing.md) |
 | **A feature outside the charter** (hours, regulatory status, trading currency, MIC to ISIN) | A consumer asks for it; it is then a new decision, not an extension | [ADR 0010](./docs/decisions/0010-platform-charter.md) |

@@ -129,6 +129,53 @@ converts to ISO 8601 on output.
 The file does not embed a publication date. The snapshot date is the
 download date: **2026-09-23**.
 
+## The XML of the same publication
+
+*Added for v1.2.0 (Session J); the sections above describe the
+2026-09-23 reconnaissance and are unchanged.*
+
+SWIFT's page (https://www.iso20022.org/market-identifier-codes) links
+the same publication in several formats: `ISO10383_MIC.csv` (the file
+iso10383 parses), `ISO10383_MIC.xml`, its schema `ISO10383_MIC.xsd`,
+an `.xlsx` and a `.pdf`, all under
+`https://www.iso20022.org/sites/default/files/ISO10383_MIC/`.
+
+The XML is a Microsoft Access export:
+
+- the root is `<dataroot generated="YYYY-MM-DDTHH:MM:SS">`, and each MIC
+  is one `<ISO10383_MIC>` element;
+- each column is a child element named after the CSV header, with the
+  characters an XML name cannot hold escaped as `_xHHHH_` (a space is
+  `_x0020_`, so `OPERATING MIC` is `OPERATING_x0020_MIC`);
+- an empty column is usually an absent element, not an empty one: in the
+  2026-12-14 publication (2,904 records) `LEI` is present in 2,831,
+  `LEGAL ENTITY NAME` in 2,759, `ACRONYM` in 2,066, `EXPIRY DATE` in
+  2,460, `COMMENTS` in 2,218;
+- values are written as in the CSV, including leading whitespace.
+
+`tools/check_csv_xml.py` compares the CSV and the XML record by record:
+the same MICs, and for every column the same string, whitespace
+included (an absent element reads as an empty value). With `--data` it
+compares a published `iso10383.json` with an XML through the CSV
+parser's own mapping (`fetch_swift_mic.build_entry`). The refresh runs
+it as an advisory step. On the 2026-12-14 XML against the v1.1.10 data
+it found the two identical, and six values whose edge whitespace the
+parser strips (`clean()` in `fetch_swift_mic.py`): four market names,
+one comment and one website.
+
+## What the dates mean
+
+- `meta.source_snapshot` is the day iso10383 downloaded the file, in
+  UTC (`--snapshot-date`, the refresh's run date). It is not SWIFT's
+  publication date and does not change meaning.
+- The XML's `generated` attribute is the time SWIFT exported the
+  publication. The refresh prints it in the pull request's body; it is
+  not stored, because `meta` has no key for it (schema
+  `additionalProperties: false`).
+- The four entry dates (`creation_date`, `last_update_date`,
+  `last_validation_date`, `expiration_date`) are SWIFT's and can lie
+  after the snapshot date: ADR 0017 says how to read them.
+
 ## Consequences for Phase 1 (parser)
 
 1. **Use `csv.DictReader`**, not `cut` or `split(",")`. Quoted fields
