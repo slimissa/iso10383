@@ -36,6 +36,14 @@ bundled `iso10383-succession.json`, each with SWIFT's note
 bundled snapshot (ADR 0017), accepts a `Date` (its UTC day), and throws
 `RangeError` for a malformed date.
 
+## Acronyms and SWIFT's publication time
+
+```javascript
+reg.byAcronym("nasdaq").map(m => m.mic);  // [ 'XNAS' ]: exact, case-insensitive
+reg.byAcronym("SIX").length;              // 14: several MICs share an acronym
+reg.sourceGenerated;                      // null until a refresh writes meta.source_generated
+```
+
 ## Requirements
 
 Node.js 22 or newer (`engines.node`). Each declared minimum is the oldest release of its language still supported upstream on the release date (ADR 0016, amendment of 2026-12-25); CI tests it and the current release.

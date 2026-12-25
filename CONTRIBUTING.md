@@ -606,14 +606,25 @@ python3 tools/fetch_swift_mic.py --download --force --strict \
 python3 tools/refresh_diff.py /tmp/old.json iso10383.json
 ```
 
-The diff prints four lines:
+The diff prints a summary, then lists the changed MICs:
 
 ```
 NEW:      3 operating, 1 segment
 EXPIRED:  0 of the new entries are already expired
 CHANGED:  5 (market_name=3, country_code=2)
+WHITESPACE: 6 field(s), whitespace only, not counted in CHANGED (market_name=4, note=1, website=1); 6 MICs changed only that (...)
 REMOVED:  0 (0 operating, 0 segment)
 ```
+
+A `whitespace only` change is a free-text value whose text is the same
+once leading and trailing spaces and tabs are set aside. Since v1.3.0
+the parser keeps SWIFT's free text as published, so the first refresh
+after it shows six of them (`TECO`, `XADE`, `XATH`, `ASEX`
+market_name; `XGRM` note; `TBSX` website), listed with `repr()` so a
+tab is visible as `\t`. Review them like any other change: check that
+SWIFT's file carries the space (the CSV against XML step compares both
+as published), then accept them. A whitespace change to a code or a
+date never reaches the data: the parser strips those.
 
 ### After the data changes: the README
 

@@ -169,9 +169,12 @@ one comment and one website.
   UTC (`--snapshot-date`, the refresh's run date). It is not SWIFT's
   publication date and does not change meaning.
 - The XML's `generated` attribute is the time SWIFT exported the
-  publication. The refresh prints it in the pull request's body; it is
-  not stored, because `meta` has no key for it (schema
-  `additionalProperties: false`).
+  publication, as published, with no timezone. Since schema 1.1.0
+  (v1.3.0) the refresh stores it as `meta.source_generated`
+  (`fetch_swift_mic.py --xml`); when the XML cannot be read the key is
+  left out and the pull request says why. Until then it was only
+  printed in the pull request's body, because schema 1.0.0's `meta` had
+  no key for it. The 2026-12-15 snapshot does not carry it.
 - The four entry dates (`creation_date`, `last_update_date`,
   `last_validation_date`, `expiration_date`) are SWIFT's and can lie
   after the snapshot date: ADR 0017 says how to read them.

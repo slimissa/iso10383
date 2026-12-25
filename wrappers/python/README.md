@@ -35,6 +35,14 @@ bundled `iso10383-succession.json`, each with SWIFT's note
 bundled snapshot (ADR 0017), and accepts a `datetime.date`; a malformed
 date raises `ValueError`.
 
+## Acronyms and SWIFT's publication time
+
+```python
+[m.mic for m in reg.by_acronym("nasdaq")]   # ['XNAS']: exact, case-insensitive
+len(reg.by_acronym("SIX"))                  # 14: several MICs share an acronym
+reg.source_generated                        # None until a refresh writes meta.source_generated
+```
+
 ## Requirements
 
 Python 3.11 or newer (`requires-python = ">=3.11"`). Each declared minimum is the oldest release of its language still supported upstream on the release date (ADR 0016, amendment of 2026-12-25); CI tests it and the current release.

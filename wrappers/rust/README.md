@@ -41,6 +41,14 @@ embedded `iso10383-succession.json`, each with SWIFT's note
 bundled snapshot (ADR 0017), and returns `Err(InvalidDate)` for a
 malformed date.
 
+## Acronyms and SWIFT's publication time
+
+```rust
+let mics: Vec<&str> = reg.by_acronym("nasdaq").iter().map(|m| m.mic.as_str()).collect();  // ["XNAS"]
+let n = reg.by_acronym("SIX").len();     // 14: several MICs share an acronym
+let generated = reg.source_generated();  // None until a refresh writes meta.source_generated
+```
+
 ## Requirements
 
 Rust 1.71 or newer (`rust-version`). Rust's minimum is set by the crates in `Cargo.lock`, not by an upstream support window (ADR 0016); CI tests it and the current release.

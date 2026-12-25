@@ -47,6 +47,14 @@ embedded `iso10383-succession.json`, each with SWIFT's note
 bundled snapshot (ADR 0017); `found` is false for an unknown MIC, and
 `ValidOnString` returns an error for a malformed date.
 
+## Acronyms and SWIFT's publication time
+
+```go
+rows := reg.ByAcronym("nasdaq")          // one MIC, XNAS: exact, case-insensitive
+n := len(reg.ByAcronym("SIX"))           // 14: several MICs share an acronym
+generated, ok := reg.SourceGenerated()   // ok is false until a refresh writes meta.source_generated
+```
+
 ## Requirements
 
 Go 1.26 or newer (`go 1.26` in `go.mod`). Each declared minimum is the oldest release of its language still supported upstream on the release date (ADR 0016, amendment of 2026-12-25); CI tests it and the current release.

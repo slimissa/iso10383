@@ -4911,6 +4911,150 @@
     {
       "file": "tools/iso10383_cli.py",
       "absent": "EXIT_NOT_VALID = 3"
+    },
+    {
+      "file": "wrappers/python/src/iso10383/registry.py",
+      "contains": "    def by_acronym(self, acronym: str) -> list[MIC]:"
+    },
+    {
+      "file": "wrappers/javascript/src/index.js",
+      "contains": "  byAcronym(acronym) {"
+    },
+    {
+      "file": "wrappers/go/registry.go",
+      "contains": "func (r *Registry) ByAcronym(acronym string) []MIC {"
+    },
+    {
+      "file": "wrappers/rust/src/lib.rs",
+      "contains": "pub fn by_acronym(&self, acronym: &str) -> Vec<&MIC> {"
+    },
+    {
+      "file": "tools/iso10383_cli.py",
+      "contains": "    sp.add_argument(\"--acronym\", metavar=\"TEXT\","
+    },
+    {
+      "file": "tests/cross_language_consistency.json",
+      "contains": "\"id\": \"by_acronym_six_shared\""
+    },
+    {
+      "file": "tools/fetch_swift_mic.py",
+      "contains": "def clean_text(raw: str | None) -> str | None:"
+    },
+    {
+      "file": "tools/fetch_swift_mic.py",
+      "contains": "FREE_TEXT_FIELDS = (\"market_name\", \"legal_entity_name\", \"acronym\", \"city\", \"website\", \"note\")"
+    },
+    {
+      "file": "tools/fetch_swift_mic.py",
+      "contains": "        \"market_name\": clean_text(row[\"MARKET NAME-INSTITUTION DESCRIPTION\"]),"
+    },
+    {
+      "file": "tools/fetch_swift_mic.py",
+      "contains": "def read_xml_generated(path: Path) -> tuple[str | None, str]:"
+    },
+    {
+      "file": "tools/refresh_diff.py",
+      "contains": "def whitespace_only(old_value, new_value) -> bool:"
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"source_generated\": {"
+    },
+    {
+      "file": "schema.json",
+      "contains": "\"version\": \"1.1.0\""
+    },
+    {
+      "file": "README.md",
+      "contains": "badge/schema-1.1.0-green"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "if [ -f raw/MIC_new.xml ]; then xml_args=(--xml raw/MIC_new.xml); fi"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "set -o pipefail   # a parse failure must still fail the step, through tee"
+    },
+    {
+      "file": "wrappers/python/src/iso10383/registry.py",
+      "contains": "    def source_generated(self) -> str | None:"
+    },
+    {
+      "file": "wrappers/javascript/src/index.js",
+      "contains": "  get sourceGenerated() { return this._meta.source_generated ?? null; }"
+    },
+    {
+      "file": "wrappers/go/registry.go",
+      "contains": "func (r *Registry) SourceGenerated() (string, bool) {"
+    },
+    {
+      "file": "wrappers/rust/src/lib.rs",
+      "contains": "pub fn source_generated(&self) -> Option<&str>"
+    },
+    {
+      "file": "wrappers/python/pyproject.toml",
+      "contains": "requires-python = \">=3.11\""
+    },
+    {
+      "file": "wrappers/javascript/package.json",
+      "contains": "\"node\": \">=22\""
+    },
+    {
+      "file": "wrappers/go/go.mod",
+      "contains": "go 1.26\n"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "          - {lang: python, version: \"3.11\", tier: minimum}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "          - {lang: javascript, version: \"22\", tier: minimum}"
+    },
+    {
+      "file": ".github/workflows/validate.yml",
+      "contains": "          - {lang: go, version: \"1.26\", tier: minimum}"
+    },
+    {
+      "file": "docs/decisions/0016-dependency-audits-and-lock.md",
+      "contains": "## Amendment (2026-12-25) — the declared minimums are raised for v1.3.0"
+    },
+    {
+      "file": "README.md",
+      "absent": "whether to raise them is open for v1.3.0."
+    },
+    {
+      "file": "README.md",
+      "contains": "- **SWIFT's publication time is `meta.source_generated`.**"
+    },
+    {
+      "file": "README.md",
+      "contains": "| SWIFT's publication time | `.source_generated` |"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "A `whitespace only` change is a free-text value whose text is the same"
+    },
+    {
+      "file": "docs/source_format.md",
+      "contains": "(v1.3.0) the refresh stores it as `meta.source_generated`"
+    },
+    {
+      "file": "wrappers/python/README.md",
+      "contains": "## Acronyms and SWIFT's publication time"
+    },
+    {
+      "file": "wrappers/go/README.md",
+      "contains": "## Requirements"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "- Schema 1.1.0, additive: one new optional key, `meta.source_generated`"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "**This drops Python 3.9–3.10, Node.js 18–20 and Go 1.21–1.25.**"
     }
   ]
 }
