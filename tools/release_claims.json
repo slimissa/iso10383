@@ -1006,7 +1006,11 @@
     },
     {
       "file": "README.md",
-      "contains": "tests-840"
+      "contains": "tests-844"
+    },
+    {
+      "file": "README.md",
+      "absent": "tests-840"
     },
     {
       "file": "README.md",
@@ -1074,7 +1078,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 664 |"
+      "contains": "| Root (Python) | `python3 -m pytest tests/ -q` | 668 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| Root (Python) | `python3 -m pytest tests/ -q` | 664 |"
     },
     {
       "file": "README.md",
@@ -1130,7 +1138,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Total** | | **840** |"
+      "contains": "| **Total** | | **844** |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Total** | | **840** |"
     },
     {
       "file": "README.md",
@@ -1198,7 +1210,11 @@
     },
     {
       "file": "README.md",
-      "contains": "The Tests badge above reads 840, the sum of this table"
+      "contains": "The Tests badge above reads 844, the sum of this table"
+    },
+    {
+      "file": "README.md",
+      "absent": "The Tests badge above reads 840, the sum of this table"
     },
     {
       "file": "README.md",
@@ -1266,7 +1282,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "664 tests"
+      "contains": "668 tests"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "664 tests"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1322,7 +1342,11 @@
     },
     {
       "file": "CONTRIBUTING.md",
-      "contains": "840 across all five"
+      "contains": "844 across all five"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "absent": "840 across all five"
     },
     {
       "file": "CONTRIBUTING.md",
@@ -1627,7 +1651,11 @@
     },
     {
       "file": "README.md",
-      "contains": "| **Tests** | 840: 664 root and 176 in the wrappers (40 + 60 + 36 + 40) |"
+      "contains": "| **Tests** | 844: 668 root and 176 in the wrappers (40 + 60 + 36 + 40) |"
+    },
+    {
+      "file": "README.md",
+      "absent": "| **Tests** | 840: 664 root and 176 in the wrappers (40 + 60 + 36 + 40) |"
     },
     {
       "file": "README.md",
@@ -1695,7 +1723,11 @@
     },
     {
       "file": "README.md",
-      "contains": "`664 passed`"
+      "contains": "`668 passed`"
+    },
+    {
+      "file": "README.md",
+      "absent": "`664 passed`"
     },
     {
       "file": "README.md",
@@ -1751,7 +1783,11 @@
     },
     {
       "file": "README.md",
-      "contains": "Any of the 664 root tests"
+      "contains": "Any of the 668 root tests"
+    },
+    {
+      "file": "README.md",
+      "absent": "Any of the 664 root tests"
     },
     {
       "file": "README.md",

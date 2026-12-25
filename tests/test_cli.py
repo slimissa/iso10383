@@ -183,3 +183,31 @@ def test_valid_on_json_carries_the_snapshot():
     out = json.loads(run("valid-on", *case["args"], "--json").stdout)
     assert out == {"mic": case["args"][0].upper(), "date": case["args"][1], "valid": True,
                    "source_snapshot": SNAPSHOT, "scheduled": False}
+
+
+# --- list --acronym -----------------------------------------------------------
+
+def test_list_acronym_is_exact_and_case_insensitive():
+    assert run("list", "--acronym", "NASDAQ", "--raw", "mic").stdout == "XNAS\n"
+    assert run("list", "--acronym", " nasdaq ", "--raw", "mic").stdout == "XNAS\n"
+    assert run("list", "--acronym", "NASDA", "--raw", "mic").stdout == ""
+
+
+def test_list_acronym_returns_every_sharer_sorted():
+    rows = json.loads(run("list", "--acronym", "six", "--json").stdout)
+    mics = [m["mic"] for m in rows]
+    assert len(mics) == 14 and mics == sorted(mics) and (mics[0], mics[-1]) == ("ROSR", "XVTX")
+    assert {m["acronym"].strip().upper() for m in rows} == {"SIX"}
+
+
+def test_list_acronym_combines_with_other_filters():
+    all_six = run("list", "--acronym", "SIX", "--raw", "mic").stdout.split()
+    seg = run("list", "--acronym", "SIX", "--mic-type", "SEGMENT", "--raw", "mic").stdout.split()
+    op = run("list", "--acronym", "SIX", "--mic-type", "operating", "--raw", "mic").stdout.split()
+    assert sorted(seg + op) == all_six and seg and op
+
+
+def test_list_acronym_unknown_is_empty_and_0():
+    r = run("list", "--acronym", "NO SUCH ACRONYM")
+    assert (r.returncode, r.stdout.strip()) == (0, "")
+    assert run("list", "--acronym", "NO SUCH ACRONYM", "--json").stdout.strip() == "[]"

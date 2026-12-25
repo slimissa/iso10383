@@ -4,7 +4,8 @@
 Eleven subcommands:
 
   lookup MIC            all fields for one MIC
-  list                  filter across the registry
+  list                  filter across the registry (--country, --category,
+                        --status, --mic-type, --acronym)
   segments MIC          direct segment children of an operating MIC
   parent MIC            the operating_mic field of a segment
   expired --since DATE  expired MICs on or after DATE
@@ -251,6 +252,12 @@ def cmd_list(data: dict, args, c) -> int:
         rows = [m for m in rows if m.get("status") == args.status]
     if args.mic_type:
         rows = [m for m in rows if m.get("mic_type") == args.mic_type]
+    if args.acronym is not None:
+        # Exact, as the wrappers' by_acronym: case-insensitive, surrounding
+        # whitespace ignored on both sides; a blank key matches nothing.
+        key = args.acronym.strip().upper()
+        rows = [m for m in rows if key and (m.get("acronym") or "").strip().upper() == key]
+        rows = sorted(rows, key=lambda m: m["mic"])
     dispatch(rows, args, c,
              human_fields=["mic", "mic_type", "status",
                            "country_code", "market_category", "market_name"])
@@ -525,6 +532,8 @@ def build_parser() -> argparse.ArgumentParser:
                     type=_upper)
     sp.add_argument("--mic-type", choices=["OPERATING", "SEGMENT"],
                     type=_upper)
+    sp.add_argument("--acronym", metavar="TEXT",
+                    help="exact acronym, case-insensitive (several MICs can share one)")
 
     sp = sub.add_parser("segments", help="direct segments of a parent MIC",
                         parents=[output])
