@@ -5095,6 +5095,57 @@
     {
       "file": "CHANGELOG.md",
       "contains": "**This drops Python 3.9–3.10, Node.js 18–20 and Go 1.21–1.25.**"
+    },
+    {
+      "file": "README.md",
+      "contains": "- **The pull request is a draft in seven cases:** `refresh_diff.py` exits 1 (`REMOVED > 0`), Validate fails,"
+    },
+    {
+      "file": "README.md",
+      "absent": "- **The pull request is a draft in six cases:**"
+    },
+    {
+      "file": "README.md",
+      "contains": "- **Validate is advisory.** Its three commands each run, even when an earlier one fails"
+    },
+    {
+      "file": "README.md",
+      "contains": "validates (advisory since v1.3.0)"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "### If Validate failed"
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "contains": "same pull request, so it pins the new value."
+    },
+    {
+      "file": "CHANGELOG.md",
+      "contains": "The refresh's Validate step is advisory (`refresh.yml`)"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "        id: validate\n"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "steps.validate.outputs.schema != '0' || steps.validate.outputs.versions != '0' || steps.validate.outputs.tests != '0'"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "'`Validate` passes: schema, versions and the test selection.'"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "'**`Validate` failed. Do not merge until it passes.**'"
+    },
+    {
+      "file": ".github/workflows/refresh.yml",
+      "contains": "python3 -m pytest tests/ -q -rf "
+    },
+    {
+      "file": "tests/test_refresh_workflow.py"
     }
   ]
 }

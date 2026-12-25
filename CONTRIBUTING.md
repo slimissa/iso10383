@@ -679,6 +679,30 @@ SWIFT, never a reason to change `iso10383.json`. An LEI GLEIF no longer
 reports as `ISSUED` and `ACTIVE` is listed in the run's summary and
 never opens the issue (ADR 0015, amendment of 2026-12-24).
 
+### If Validate failed
+
+The refresh's Validate step is advisory: a failure still opens the pull
+request, as a draft, and its body names what failed. Do not merge until
+`validate.yml` is green on the pull request.
+
+- **A contract case fails** (`tests/cross_language_consistency.json`,
+  for example a `by_acronym` count, a `successors` edge or a `valid_on`
+  answer). Many cases pin a value of the data. Check the MIC in
+  SWIFT's file: if SWIFT's change is genuine, update the case in the
+  same pull request, so it pins the new value. If it is not, the parser
+  or the source has a fault: fix it before merging, and never edit the
+  case to fit wrong data.
+- **`validate.py` fails.** The data does not validate against
+  `schema.json`: SWIFT published a value outside the contract, or the
+  parser produced one. Find which, from the last lines in the body and
+  the full log. Do not widen the schema in a refresh pull request; a
+  schema change needs its own pull request and its ADR.
+- **`check_version_consistency.py` fails.** A version site disagrees
+  with `VERSION`; the refresh never changes either, so the fault was on
+  `main` already. Fix it there first.
+- **Any other test fails.** Treat it as a bug the refresh exposed: fix
+  it before merging.
+
 ### Review a succession statement
 
 A succession is recorded only where SWIFT's note states it
