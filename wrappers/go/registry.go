@@ -358,6 +358,25 @@ func (r *Registry) ByCountry(code string) []MIC {
 	return out
 }
 
+// ByAcronym returns every MIC whose acronym equals acronym, sorted by
+// MIC. Exact, not a substring (see Search); case-insensitive, with
+// surrounding whitespace ignored on both sides. Several MICs can share
+// an acronym. Empty for no match.
+func (r *Registry) ByAcronym(acronym string) []MIC {
+	key := strings.ToUpper(strings.TrimSpace(acronym))
+	out := []MIC{}
+	if key == "" {
+		return out
+	}
+	for _, m := range r.mics {
+		if m.Acronym != nil && strings.ToUpper(strings.TrimSpace(*m.Acronym)) == key {
+			out = append(out, cloneMIC(m))
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].MIC < out[j].MIC })
+	return out
+}
+
 // ByStatus returns entries whose status matches.
 func (r *Registry) ByStatus(status string) []MIC {
 	u := strings.ToUpper(status)

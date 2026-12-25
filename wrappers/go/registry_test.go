@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -814,5 +815,50 @@ func TestValidOnCreationEqualsExpiration(t *testing.T) {
 		if v, f, _ := r.ValidOnString("AAAA", d); v || !f {
 			t.Fatalf("%s: got (%v, %v), want (false, true)", d, v, f)
 		}
+	}
+}
+
+// --- ByAcronym: every "by_acronym" case ---
+
+// The fixture's op is "by_acronym"; the Go method is ByAcronym.
+func TestContractByAcronym(t *testing.T) {
+	r := load(t)
+	n := 0
+	for id, c := range loadContract(t) {
+		if op, _ := c["op"].(string); op != "by_acronym" {
+			continue
+		}
+		n++
+		rows := r.ByAcronym(c["args"].([]any)[0].(string))
+		var first, last any
+		if len(rows) > 0 {
+			first, last = rows[0].MIC, rows[len(rows)-1].MIC
+		}
+		if float64(len(rows)) != c["expect_count"].(float64) || first != c["expect_first_mic"] || last != c["expect_last_mic"] {
+			t.Fatalf("%s: got %d rows (%v .. %v)", id, len(rows), first, last)
+		}
+		if !sort.SliceIsSorted(rows, func(i, j int) bool { return rows[i].MIC < rows[j].MIC }) {
+			t.Fatalf("%s: not sorted by MIC", id)
+		}
+	}
+	if n == 0 {
+		t.Fatal("no by_acronym cases in the contract")
+	}
+}
+
+func TestByAcronymSurroundingSpaces(t *testing.T) {
+	r, err := LoadRegistryFromBytes([]byte(`{"meta":{"version":"0.0.0"},"mics":[
+		{"mic":"BBBB","mic_type":"OPERATING","status":"ACTIVE","operating_mic":"BBBB","acronym":" ABC\t"},
+		{"mic":"AAAA","mic_type":"OPERATING","status":"ACTIVE","operating_mic":"AAAA","acronym":"abc"},
+		{"mic":"CCCC","mic_type":"OPERATING","status":"ACTIVE","operating_mic":"CCCC","acronym":null}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := r.ByAcronym("ABC")
+	if len(got) != 2 || got[0].MIC != "AAAA" || got[1].MIC != "BBBB" {
+		t.Fatalf("got %v", got)
+	}
+	if len(r.ByAcronym("AB")) != 0 || len(r.ByAcronym("  ")) != 0 {
+		t.Fatal("a partial or empty key must match nothing")
 	}
 }

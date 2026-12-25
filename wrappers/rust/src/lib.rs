@@ -296,6 +296,24 @@ impl Registry {
             .collect()
     }
 
+    /// Every MIC whose `acronym` equals `acronym`, sorted by MIC. Exact,
+    /// not a substring (see `search`); case-insensitive, with surrounding
+    /// whitespace ignored on both sides. Several MICs can share an
+    /// acronym. Empty for no match.
+    pub fn by_acronym(&self, acronym: &str) -> Vec<&MIC> {
+        let key = acronym.trim().to_uppercase();
+        if key.is_empty() {
+            return Vec::new();
+        }
+        let mut out: Vec<&MIC> = self
+            .mics
+            .iter()
+            .filter(|m| m.acronym.as_deref().map(|a| a.trim().to_uppercase()) == Some(key.clone()))
+            .collect();
+        out.sort_by(|a, b| a.mic.cmp(&b.mic));
+        out
+    }
+
     /// Entries whose status matches `status`.
     pub fn by_status(&self, status: &str) -> Vec<&MIC> {
         let u = status.to_ascii_uppercase();

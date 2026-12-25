@@ -356,3 +356,25 @@ def test_valid_on_creation_equal_to_expiration_is_never_valid():
         {"mic": "AAAA", "mic_type": "OPERATING", "status": "EXPIRED", "operating_mic": "AAAA",
          "creation_date": "2026-11-09", "expiration_date": "2026-11-09"}]})
     assert [reg.valid_on("AAAA", d) for d in ("2026-11-08", "2026-11-09", "2026-11-10")] == [False, False, False]
+
+
+# --- by_acronym: every "by_acronym" case ---
+
+def test_contract_by_acronym_cases():
+    cases = [c for c in CONTRACT["cases"] if c["op"] == "by_acronym"]
+    assert cases
+    for c in cases:
+        mics = [m.mic for m in REG.by_acronym(c["args"][0])]
+        assert mics == sorted(mics), c["id"]
+        assert (len(mics), mics[0] if mics else None, mics[-1] if mics else None) == \
+            (c["expect_count"], c["expect_first_mic"], c["expect_last_mic"]), c["id"]
+
+
+def test_by_acronym_matches_a_value_with_surrounding_spaces_and_not_empty():
+    from iso10383 import MICRegistry
+    reg = MICRegistry({"meta": dict(REG._meta), "mics": [
+        {"mic": "BBBB", "mic_type": "OPERATING", "status": "ACTIVE", "operating_mic": "BBBB", "acronym": " ABC\t"},
+        {"mic": "AAAA", "mic_type": "OPERATING", "status": "ACTIVE", "operating_mic": "AAAA", "acronym": "abc"},
+        {"mic": "CCCC", "mic_type": "OPERATING", "status": "ACTIVE", "operating_mic": "CCCC", "acronym": None}]})
+    assert [m.mic for m in reg.by_acronym("ABC")] == ["AAAA", "BBBB"]
+    assert reg.by_acronym("AB") == [] and reg.by_acronym("  ") == []

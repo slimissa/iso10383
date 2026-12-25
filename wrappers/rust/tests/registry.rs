@@ -541,3 +541,37 @@ fn valid_on_creation_equal_to_expiration_is_never_valid() {
         assert_eq!(r.valid_on("AAAA", d).unwrap(), Some(false), "{}", d);
     }
 }
+
+// --- by_acronym: every "by_acronym" case (same name as the method) ---
+
+#[test]
+fn contract_by_acronym_cases() {
+    let r = Registry::load().unwrap();
+    let c = contract();
+    let mut n = 0;
+    for case in c["cases"].as_array().unwrap() {
+        if case["op"] != "by_acronym" {
+            continue;
+        }
+        n += 1;
+        let mics: Vec<&str> = r.by_acronym(&args_one(case)).iter().map(|m| m.mic.as_str()).collect();
+        let mut sorted = mics.clone();
+        sorted.sort();
+        assert_eq!(mics, sorted, "{}", case["id"]);
+        assert_eq!(mics.len() as u64, case["expect_count"].as_u64().unwrap(), "{}", case["id"]);
+        assert_eq!(mics.first().copied(), case["expect_first_mic"].as_str(), "{}", case["id"]);
+        assert_eq!(mics.last().copied(), case["expect_last_mic"].as_str(), "{}", case["id"]);
+    }
+    assert!(n > 0, "no by_acronym cases in the contract");
+}
+
+#[test]
+fn by_acronym_surrounding_spaces_and_empty_key() {
+    let r = Registry::from_str(r#"{"meta":{"version":"0.0.0","updated":"","source_snapshot":"","source_url":"","source_hash":"","counts":{"operating":3,"segment":0,"active":3,"updated":0,"expired":0,"total":3}},"mics":[
+        {"mic":"BBBB","mic_type":"OPERATING","status":"ACTIVE","operating_mic":"BBBB","acronym":" ABC\t"},
+        {"mic":"AAAA","mic_type":"OPERATING","status":"ACTIVE","operating_mic":"AAAA","acronym":"abc"},
+        {"mic":"CCCC","mic_type":"OPERATING","status":"ACTIVE","operating_mic":"CCCC","acronym":null}]}"#).unwrap();
+    let got: Vec<&str> = r.by_acronym("ABC").iter().map(|m| m.mic.as_str()).collect();
+    assert_eq!(got, vec!["AAAA", "BBBB"]);
+    assert!(r.by_acronym("AB").is_empty() && r.by_acronym("  ").is_empty());
+}

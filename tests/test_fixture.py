@@ -21,12 +21,12 @@ KNOWN_KEYS = frozenset({
     "expect", "expect_contains", "expect_count_min", "expect_count_max",
     "expect_all_field", "expect_all_status", "expect_all_expiration_ge",
     "expect_missing", "expect_ok", "expect_order_by", "expect_mic_order",
-    "expect_edges",
+    "expect_edges", "expect_count", "expect_first_mic", "expect_last_mic",
 })
 
 # Ops that every wrapper runs by looping over the cases (not by id), so a
 # case added here runs in all four languages without a wrapper edit.
-LOOPED_OPS = ("successors", "predecessors", "valid_on")
+LOOPED_OPS = ("successors", "predecessors", "valid_on", "by_acronym")
 WRAPPER_TESTS = ("wrappers/python/tests/test_registry.py", "wrappers/javascript/test/registry.test.js",
                  "wrappers/rust/tests/registry.rs", "wrappers/go/registry_test.go")
 
@@ -93,3 +93,16 @@ def test_valid_on_cases_follow_the_half_open_interval():
         want = None if m is None else (m["creation_date"] <= day
                                        and (m["expiration_date"] is None or day < m["expiration_date"]))
         assert c["expect"] == want, c["id"]
+
+
+def test_by_acronym_cases_follow_the_data():
+    """Each by_acronym expectation is what an exact, case- and whitespace-
+    insensitive match on `acronym` gives, sorted by MIC."""
+    mics = json.loads((ROOT / "iso10383.json").read_text(encoding="utf-8"))["mics"]
+    for c in DATA["cases"]:
+        if c["op"] != "by_acronym":
+            continue
+        key = c["args"][0].strip().upper()
+        hits = sorted(m["mic"] for m in mics if key and (m.get("acronym") or "").strip().upper() == key)
+        assert (len(hits), hits[0] if hits else None, hits[-1] if hits else None) == \
+            (c["expect_count"], c["expect_first_mic"], c["expect_last_mic"]), c["id"]

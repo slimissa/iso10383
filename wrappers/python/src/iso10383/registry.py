@@ -187,6 +187,20 @@ class MICRegistry:
         return [MIC.from_dict(m) for m in self._mics
                 if m.get("country_code") == u]
 
+    def by_acronym(self, acronym: str) -> list[MIC]:
+        """Every MIC whose `acronym` equals `acronym`, sorted by MIC.
+
+        Exact, not a substring (see `search`); case-insensitive, and
+        surrounding whitespace is ignored on both sides, so a value SWIFT
+        publishes with a leading space still matches. Several MICs can
+        share an acronym (SIX names 14). Empty for no match.
+        """
+        key = acronym.strip().upper()
+        if not key:
+            return []
+        hits = [m for m in self._mics if (m.get("acronym") or "").strip().upper() == key]
+        return [MIC.from_dict(m) for m in sorted(hits, key=lambda m: m["mic"])]
+
     def by_status(self, status: str) -> list[MIC]:
         u = status.upper()
         return [MIC.from_dict(m) for m in self._mics if m["status"] == u]

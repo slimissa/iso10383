@@ -310,3 +310,24 @@ test("validOn: creation equal to expiration is never valid", () => {
       creation_date: "2026-11-09", expiration_date: "2026-11-09" }] });
   assert.deepEqual(["2026-11-08", "2026-11-09", "2026-11-10"].map(d => r.validOn("AAAA", d)), [false, false, false]);
 });
+
+// --- byAcronym: every "by_acronym" case (the JavaScript method is byAcronym) ---
+
+for (const c of contract.cases.filter(c => c.op === "by_acronym")) {
+  test(`contract: ${c.id}`, () => {
+    const mics = REG.byAcronym(c.args[0]).map(m => m.mic);
+    assert.deepEqual(mics, [...mics].sort());
+    assert.deepEqual([mics.length, mics[0] ?? null, mics[mics.length - 1] ?? null],
+                     [c.expect_count, c.expect_first_mic, c.expect_last_mic]);
+  });
+}
+
+test("byAcronym matches a value with surrounding spaces, never an empty key", () => {
+  const r = new MICRegistry({ meta: { version: "0.0.0" }, mics: [
+    { mic: "BBBB", mic_type: "OPERATING", status: "ACTIVE", operating_mic: "BBBB", acronym: " ABC\t" },
+    { mic: "AAAA", mic_type: "OPERATING", status: "ACTIVE", operating_mic: "AAAA", acronym: "abc" },
+    { mic: "CCCC", mic_type: "OPERATING", status: "ACTIVE", operating_mic: "CCCC", acronym: null }] });
+  assert.deepEqual(r.byAcronym("ABC").map(m => m.mic), ["AAAA", "BBBB"]);
+  assert.deepEqual(r.byAcronym("AB"), []);
+  assert.deepEqual(r.byAcronym("  "), []);
+});

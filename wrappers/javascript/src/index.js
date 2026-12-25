@@ -118,6 +118,20 @@ class MICRegistry {
     return this._mics.filter(m => m.country_code === u).map(m => ({ ...m }));
   }
 
+  /**
+   * Every MIC whose `acronym` equals `acronym`, sorted by MIC. Exact, not
+   * a substring (see search); case-insensitive, with surrounding
+   * whitespace ignored on both sides. Several MICs can share an acronym.
+   */
+  byAcronym(acronym) {
+    const key = String(acronym).trim().toUpperCase();
+    if (!key) return [];
+    return this._mics
+      .filter(m => (m.acronym || "").trim().toUpperCase() === key)
+      .sort((a, b) => (a.mic < b.mic ? -1 : a.mic > b.mic ? 1 : 0))
+      .map(m => ({ ...m }));
+  }
+
   byStatus(status) {
     const u = String(status).toUpperCase();
     return this._mics.filter(m => m.status === u).map(m => ({ ...m }));

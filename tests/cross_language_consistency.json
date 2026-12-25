@@ -499,6 +499,56 @@
       "expect": null,
       "id": "valid_on_unknown",
       "op": "valid_on"
+    },
+    {
+      "args": [
+        "NASDAQ"
+      ],
+      "expect_count": 1,
+      "expect_first_mic": "XNAS",
+      "expect_last_mic": "XNAS",
+      "id": "by_acronym_nasdaq",
+      "op": "by_acronym"
+    },
+    {
+      "args": [
+        "nasdaq"
+      ],
+      "expect_count": 1,
+      "expect_first_mic": "XNAS",
+      "expect_last_mic": "XNAS",
+      "id": "by_acronym_lowercase",
+      "op": "by_acronym"
+    },
+    {
+      "args": [
+        " Nasdaq "
+      ],
+      "expect_count": 1,
+      "expect_first_mic": "XNAS",
+      "expect_last_mic": "XNAS",
+      "id": "by_acronym_surrounding_whitespace",
+      "op": "by_acronym"
+    },
+    {
+      "args": [
+        "SIX"
+      ],
+      "expect_count": 14,
+      "expect_first_mic": "ROSR",
+      "expect_last_mic": "XVTX",
+      "id": "by_acronym_six_shared",
+      "op": "by_acronym"
+    },
+    {
+      "args": [
+        "NO SUCH ACRONYM"
+      ],
+      "expect_count": 0,
+      "expect_first_mic": null,
+      "expect_last_mic": null,
+      "id": "by_acronym_unknown",
+      "op": "by_acronym"
     }
   ],
   "description": "Shared test vectors for all ISO 10383 wrappers. Every wrapper must produce byte-identical output for every case."
