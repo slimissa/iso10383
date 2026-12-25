@@ -16,6 +16,15 @@ are reported on their own line, with the number of MICs whose only
 change is there; they are never dropped. Each changed MIC is listed
 with its fields, old and new values.
 
+A change made only of surrounding whitespace (the same text once
+leading and trailing spaces and tabs are set aside, both values
+non-null) is its own class, `whitespace only`: such a field is left out
+of CHANGED, counted on a WHITESPACE line with the MICs whose only change
+it is, and listed with the rest, its values shown with repr() so a tab
+is visible. Since v1.3.0 the parser keeps SWIFT's free text as
+published, and the first refresh after it brings such changes (six in
+the 2026-12-14 publication).
+
 Exit codes:
   0  no removals (NEW has every OLD mic)
   1  REMOVED > 0, requires human confirmation before merge
@@ -49,6 +58,12 @@ def field_changes(old: dict, new: dict) -> dict[str, dict[str, tuple]]:
     return out
 
 
+def whitespace_only(old_value, new_value) -> bool:
+    """Both strings, different, and equal once surrounding whitespace is set aside."""
+    return (isinstance(old_value, str) and isinstance(new_value, str)
+            and old_value != new_value and old_value.strip() == new_value.strip())
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 2:
@@ -71,8 +86,15 @@ def main(argv: list[str] | None = None) -> int:
     removed_op, removed_sg = bucket(removed)
     expired_added = sum(1 for m in added if new[m]["status"] == "EXPIRED")
 
-    headline = {m: [f for f in d if f not in BOOKKEEPING] for m, d in changes.items()}
+    ws = {m: [f for f, (o, n) in d.items() if f not in BOOKKEEPING and whitespace_only(o, n)]
+          for m, d in changes.items()}
+    headline = {m: [f for f in d if f not in BOOKKEEPING and f not in ws[m]] for m, d in changes.items()}
     changed = sorted(m for m, fs in headline.items() if fs)
+    ws_field: dict[str, int] = {}
+    for m, fs in ws.items():
+        for f in fs:
+            ws_field[f] = ws_field.get(f, 0) + 1
+    ws_only = sorted(m for m in changes if ws[m] and not headline[m])
     per_field: dict[str, int] = {}
     for m in changed:
         for f in headline[m]:
@@ -82,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
         for f in d:
             if f in BOOKKEEPING:
                 book[f] = book.get(f, 0) + 1
-    book_only = sorted(m for m, fs in headline.items() if not fs)
+    book_only = sorted(m for m, fs in headline.items() if not fs and not ws[m])
 
     print(f"NEW:      {added_op} operating, {added_sg} segment")
     print(f"EXPIRED:  {expired_added} of the new entries are already expired")
@@ -92,13 +114,18 @@ def main(argv: list[str] | None = None) -> int:
     print(f"          not counted in CHANGED: {dates}; "
           f"{len(book_only)} MICs changed only these dates"
           + (f" ({', '.join(book_only)})" if book_only else ""))
+    wsf = ", ".join(f"{f}={n}" for f, n in sorted(ws_field.items())) or "none"
+    print(f"WHITESPACE: {sum(ws_field.values())} field(s), whitespace only, not counted in CHANGED "
+          f"({wsf}); {len(ws_only)} MICs changed only that"
+          + (f" ({', '.join(ws_only)})" if ws_only else ""))
     print(f"REMOVED:  {len(removed)} ({removed_op} operating, {removed_sg} segment)")
 
     if changes:
         print()
         print("Changed MICs:")
-        for mic in (changed + book_only)[:LISTED]:
-            parts = "; ".join(f"{f} {o!r} -> {n!r}" for f, (o, n) in changes[mic].items())
+        for mic in (changed + ws_only + book_only)[:LISTED]:
+            parts = "; ".join(f"{f} {o!r} -> {n!r}" + (" (whitespace only)" if f in ws[mic] else "")
+                              for f, (o, n) in changes[mic].items())
             print(f"  {mic}: {parts}")
         if len(changes) > LISTED:
             print(f"  ... and {len(changes) - LISTED} more")

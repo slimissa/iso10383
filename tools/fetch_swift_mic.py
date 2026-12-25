@@ -26,6 +26,19 @@ Design notes
 * Output is deterministic: sort_keys=True, entries sorted by mic, LF
   line endings, trailing newline. Two runs on the same input produce
   byte-identical output.
+* SWIFT's text as published (ADR 0001, ADR 0011: the file is carried as
+  SWIFT publishes it). Two rules, by kind of field:
+  - free text (FREE_TEXT_FIELDS: market_name, legal_entity_name,
+    acronym, city, website, note) goes through clean_text(): SWIFT's
+    characters are kept exactly, leading and trailing spaces and tabs
+    included. Only a value that is empty or whitespace-only becomes
+    None, since it carries no text.
+  - codes, enumerations and dates (mic, operating_mic, OPRT/SGMT,
+    status, market_category, country_code, lei, every date) go through
+    clean(), which strips: a space there is a framing error, not data,
+    and a stripped value that then fails its pattern is still an error.
+  Until v1.3.0 every field was stripped, and six values of the
+  2026-12-14 publication lost a leading space or tab.
 """
 
 from __future__ import annotations
@@ -101,11 +114,24 @@ REQUIRED_COLUMNS: frozenset[str] = frozenset({
 # --- Small helpers -----------------------------------------------------------
 
 def clean(raw: str | None) -> str | None:
-    """Strip whitespace. Empty string becomes None."""
+    """Codes, enumerations and dates: strip whitespace; empty becomes None."""
     if raw is None:
         return None
     raw = raw.strip()
     return raw or None
+
+
+# The six free-text columns, by their iso10383.json names and SWIFT's headers.
+FREE_TEXT_FIELDS = ("market_name", "legal_entity_name", "acronym", "city", "website", "note")
+FREE_TEXT_COLUMNS = ("MARKET NAME-INSTITUTION DESCRIPTION", "LEGAL ENTITY NAME", "ACRONYM",
+                     "CITY", "WEBSITE", "COMMENTS")
+
+
+def clean_text(raw: str | None) -> str | None:
+    """Free text: SWIFT's characters exactly; empty or whitespace-only becomes None."""
+    if raw is None or not raw.strip():
+        return None
+    return raw
 
 
 def to_iso_date(raw: str | None, row_num: int, mic: str, field: str) -> str | None:
@@ -251,19 +277,19 @@ def build_entry(row: dict[str, str], row_num: int) -> dict[str, Any]:
         "mic_type": mic_type,
         "status": STATUS_MAP[status_raw],
         "operating_mic": operating_raw,
-        "market_name": clean(row["MARKET NAME-INSTITUTION DESCRIPTION"]),
-        "legal_entity_name": clean(row["LEGAL ENTITY NAME"]),
+        "market_name": clean_text(row["MARKET NAME-INSTITUTION DESCRIPTION"]),
+        "legal_entity_name": clean_text(row["LEGAL ENTITY NAME"]),
         "lei": clean(row["LEI"]),
         "market_category": category_raw,
-        "acronym": clean(row["ACRONYM"]),
+        "acronym": clean_text(row["ACRONYM"]),
         "country_code": country,
-        "city": clean(row["CITY"]),
-        "website": clean(row["WEBSITE"]),
+        "city": clean_text(row["CITY"]),
+        "website": clean_text(row["WEBSITE"]),
         "creation_date": to_iso_date(row["CREATION DATE"], row_num, mic, "CREATION DATE"),
         "last_update_date": to_iso_date(row["LAST UPDATE DATE"], row_num, mic, "LAST UPDATE DATE"),
         "last_validation_date": to_iso_date(row["LAST VALIDATION DATE"], row_num, mic, "LAST VALIDATION DATE"),
         "expiration_date": to_iso_date(row["EXPIRY DATE"], row_num, mic, "EXPIRY DATE"),
-        "note": clean(row["COMMENTS"]),
+        "note": clean_text(row["COMMENTS"]),
     }
 
 

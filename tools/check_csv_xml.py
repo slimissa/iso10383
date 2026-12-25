@@ -20,10 +20,13 @@ The comparison is exact string equality after one rule: a missing XML
 element and an empty one both read as the empty string, which is what
 an empty CSV cell reads as. Whitespace is compared as is: SWIFT's names
 contain double spaces ("EURONEXT  UK - REPORTING SERVICES"), and so do
-both files. tools/fetch_swift_mic.py strips leading and trailing
-whitespace from every value (clean()); the tool does not copy that, and
-reports, as a finding apart from the comparison, every CSV value the
-parser would change that way.
+both files. tools/fetch_swift_mic.py keeps the six free-text columns
+exactly as published (clean_text()) and strips leading and trailing
+whitespace from codes, enumerations and dates (clean()); the tool does
+not copy that, and reports, as a finding apart from the comparison,
+every code or date value the parser would change that way. (Until
+v1.3.0 the parser stripped every column, and the finding listed six
+free-text values of the 2026-12-14 publication.)
 
   python3 tools/check_csv_xml.py --csv raw/MIC_new.csv --xml raw/MIC_new.xml [--json]
   python3 tools/check_csv_xml.py --data iso10383.json --xml FILE [--json]
@@ -115,10 +118,13 @@ def compare(left: list[dict], right: list[dict], key: str, fields: list[str]) ->
 
 
 def stripped_by_parser(rows: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Values that fetch_swift_mic.clean() changes beyond empty -> None."""
+    """Code, enumeration and date values that fetch_swift_mic.clean() changes
+    beyond empty -> None. Free-text columns are kept as published."""
     out = []
     for row in rows:
         for col in COLUMNS:
+            if col in fetch.FREE_TEXT_COLUMNS:
+                continue
             raw = row.get(col) or ""
             if raw and raw != raw.strip():
                 out.append({"mic": row.get("MIC", ""), "field": col, "value": raw})

@@ -110,14 +110,28 @@ def test_a_mic_twice_in_one_file(tmp_path):
 
 
 def test_the_parsers_stripping_is_a_finding_not_a_difference(tmp_path):
-    rows = [row("XAAA", WEBSITE=" WWW.EXAMPLE.COM")]
+    # A code or date with a framing space is stripped by the parser: a finding.
+    rows = [row("XAAA", LEI="969500HMVSZ0TCV65D58 ")]
     r = cx.run(write_csv(tmp_path / "a.csv", rows), None, write_xml(tmp_path / "a.xml", rows))
     assert r["identical"]
-    assert r["stripped_by_parser"] == [{"mic": "XAAA", "field": "WEBSITE", "value": " WWW.EXAMPLE.COM"}]
+    assert r["stripped_by_parser"] == [{"mic": "XAAA", "field": "LEI", "value": "969500HMVSZ0TCV65D58 "}]
+
+
+def test_free_text_with_surrounding_spaces_is_kept_not_a_finding(tmp_path):
+    # v1.3.0: the parser keeps free text as published; CSV, XML and data agree.
+    rows = [row("XAAA", WEBSITE=" WWW.EXAMPLE.COM"), row("XBBB", **{"MARKET NAME-INSTITUTION DESCRIPTION": "\tATHENS - CASH MARKET"})]
+    r = cx.run(write_csv(tmp_path / "a.csv", rows), None, write_xml(tmp_path / "a.xml", rows))
+    assert r["identical"] and r["stripped_by_parser"] == []
+    entries = [fetch.build_entry(x, i) for i, x in enumerate(rows, 2)]
+    assert (entries[0]["website"], entries[1]["market_name"]) == (" WWW.EXAMPLE.COM", "\tATHENS - CASH MARKET")
+    data = tmp_path / "iso10383.json"
+    data.write_text(json.dumps({"meta": {}, "mics": entries}))
+    r = cx.run(None, data, write_xml(tmp_path / "a.xml", rows))
+    assert r["identical"] and r["stripped_by_parser"] == []
 
 
 def test_data_mode_goes_through_the_csv_parsers_mapping(tmp_path):
-    rows = [row("XAAA"), row("XBBB", WEBSITE=" WWW.EXAMPLE.COM")]
+    rows = [row("XAAA"), row("XBBB", LEI="969500HMVSZ0TCV65D58 ")]
     entries = [fetch.build_entry(r, i) for i, r in enumerate(rows, 2)]
     data = tmp_path / "iso10383.json"
     data.write_text(json.dumps({"meta": {}, "mics": entries}))

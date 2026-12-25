@@ -80,3 +80,36 @@ def test_no_change_reports_zero(tmp_path, capsys):
     assert refresh_diff.main(_files(tmp_path, data, data)) == 0
     out = capsys.readouterr().out
     assert "CHANGED:  0 MICs (none)" in out and "Changed MICs:" not in out
+
+
+def test_whitespace_only_changes_are_their_own_class(tmp_path, capsys):
+    # The six values of SWIFT's 2026-12-14 publication, as the v1.3.0 parser keeps them.
+    old = [_entry("XATH", market_name="EURONEXT ATHENS - CASH MARKET"),
+           _entry("TBSX", website="WWW.TRADEGATE.DE"),
+           _entry("XGRM", note="TRADEGATE.", city="BERLIN"),
+           _entry("XNOW", market_name="SAME")]
+    new = [_entry("XATH", market_name="\tEURONEXT ATHENS - CASH MARKET"),
+           _entry("TBSX", website=" WWW.TRADEGATE.DE"),
+           _entry("XGRM", note=" TRADEGATE.", city="POTSDAM"),
+           _entry("XNOW", market_name="SAME")]
+    assert refresh_diff.main(_files(tmp_path, old, new)) == 0
+    out = capsys.readouterr().out
+    assert "CHANGED:  1 MICs (city=1)" in out
+    assert ("WHITESPACE: 3 field(s), whitespace only, not counted in CHANGED "
+            "(market_name=1, note=1, website=1); 2 MICs changed only that (TBSX, XATH)") in out
+    assert "  XATH: market_name 'EURONEXT ATHENS - CASH MARKET' -> '\\tEURONEXT ATHENS - CASH MARKET' (whitespace only)" in out
+    assert "  XGRM: city 'BERLIN' -> 'POTSDAM'; note 'TRADEGATE.' -> ' TRADEGATE.' (whitespace only)" in out
+    assert "XNOW" not in out
+
+
+def test_whitespace_only_needs_two_strings_and_the_same_text():
+    ws = refresh_diff.whitespace_only
+    assert ws("A", " A") and ws("A\t", "A") and not ws("A", "A")
+    assert not ws(None, " A") and not ws("A", None) and not ws("A", "B") and not ws("A B", "AB")
+
+
+def test_no_whitespace_change_reports_none(tmp_path, capsys):
+    old = [_entry("AAAA")]
+    refresh_diff.main(_files(tmp_path, old, copy.deepcopy(old)))
+    assert "WHITESPACE: 0 field(s), whitespace only, not counted in CHANGED (none); 0 MICs changed only that" \
+        in capsys.readouterr().out
