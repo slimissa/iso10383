@@ -26,7 +26,7 @@ KNOWN_KEYS = frozenset({
 
 # Ops that every wrapper runs by looping over the cases (not by id), so a
 # case added here runs in all four languages without a wrapper edit.
-LOOPED_OPS = ("successors", "predecessors", "valid_on", "by_acronym")
+LOOPED_OPS = ("successors", "predecessors", "valid_on", "by_acronym", "source_generated")
 WRAPPER_TESTS = ("wrappers/python/tests/test_registry.py", "wrappers/javascript/test/registry.test.js",
                  "wrappers/rust/tests/registry.rs", "wrappers/go/registry_test.go")
 
@@ -106,3 +106,20 @@ def test_by_acronym_cases_follow_the_data():
         hits = sorted(m["mic"] for m in mics if key and (m.get("acronym") or "").strip().upper() == key)
         assert (len(hits), hits[0] if hits else None, hits[-1] if hits else None) == \
             (c["expect_count"], c["expect_first_mic"], c["expect_last_mic"]), c["id"]
+
+
+def test_source_generated_cases_match_the_data_and_the_schema():
+    """The bundled case expects what iso10383.json carries (absent until the
+    January refresh writes the key); a synthetic registry carries a value
+    that the schema's pattern accepts."""
+    import re
+    schema = json.loads((ROOT / "schema.json").read_text(encoding="utf-8"))
+    pattern = schema["properties"]["meta"]["properties"]["source_generated"]["pattern"]
+    bundled = json.loads((ROOT / "iso10383.json").read_text(encoding="utf-8"))["meta"].get("source_generated")
+    cases = [c for c in DATA["cases"] if c["op"] == "source_generated"]
+    assert {("registry" in c) for c in cases} == {True, False}
+    for c in cases:
+        if "registry" in c:
+            assert c["expect"] == c["registry"]["meta"]["source_generated"] and re.fullmatch(pattern, c["expect"])
+        else:
+            assert c["expect"] == bundled, c["id"]

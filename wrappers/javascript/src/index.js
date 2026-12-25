@@ -67,6 +67,9 @@ class MICRegistry {
   get updated()        { return this._meta.updated; }
   get sourceSnapshot() { return this._meta.source_snapshot; }
   get sourceHash()     { return this._meta.source_hash; }
+  // SWIFT's publication time (the XML's `generated`, as published, no
+  // timezone), or null when the snapshot has no meta.source_generated.
+  get sourceGenerated() { return this._meta.source_generated ?? null; }
   get counts()         { return { ...this._meta.counts }; }
   get brokenChains()   { return [...(this._meta.broken_chains || [])]; }
 

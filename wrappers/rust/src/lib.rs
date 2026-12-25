@@ -123,6 +123,10 @@ pub struct Meta {
     pub version: String,
     pub updated: String,
     pub source_snapshot: String,
+    /// SWIFT's publication time, the XML's `generated` attribute as
+    /// published (no timezone); `None` when the snapshot does not carry
+    /// it (schema 1.1.0, written by the refresh).
+    #[serde(default)] pub source_generated: Option<String>,
     pub source_url: String,
     pub source_hash: String,
     pub counts: Counts,
@@ -228,6 +232,9 @@ impl Registry {
 
     /// Snapshot metadata.
     pub fn meta(&self) -> &Meta { &self.meta }
+
+    /// `meta.source_generated`, or `None` when the snapshot does not carry it.
+    pub fn source_generated(&self) -> Option<&str> { self.meta.source_generated.as_deref() }
 
     /// Number of entries.
     pub fn len(&self) -> usize { self.mics.len() }

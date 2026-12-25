@@ -549,6 +549,45 @@
       "expect_last_mic": null,
       "id": "by_acronym_unknown",
       "op": "by_acronym"
+    },
+    {
+      "args": [],
+      "expect": null,
+      "id": "source_generated_bundled_absent",
+      "op": "source_generated"
+    },
+    {
+      "args": [],
+      "expect": "2026-12-14T09:23:03",
+      "id": "source_generated_synthetic_present",
+      "op": "source_generated",
+      "registry": {
+        "meta": {
+          "broken_chains": [],
+          "counts": {
+            "active": 1,
+            "expired": 0,
+            "operating": 1,
+            "segment": 0,
+            "total": 1,
+            "updated": 0
+          },
+          "source_generated": "2026-12-14T09:23:03",
+          "source_hash": "",
+          "source_snapshot": "2026-12-15",
+          "source_url": "",
+          "updated": "2026-12-15",
+          "version": "0.0.0-fixture"
+        },
+        "mics": [
+          {
+            "mic": "XAAA",
+            "mic_type": "OPERATING",
+            "operating_mic": "XAAA",
+            "status": "ACTIVE"
+          }
+        ]
+      }
     }
   ],
   "description": "Shared test vectors for all ISO 10383 wrappers. Every wrapper must produce byte-identical output for every case."

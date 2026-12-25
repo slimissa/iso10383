@@ -132,6 +132,14 @@ class MICRegistry:
         return self._meta["source_snapshot"]
 
     @property
+    def source_generated(self) -> str | None:
+        """SWIFT's own publication time, the XML's `generated` attribute as
+        published (no timezone), or None when the snapshot does not carry
+        meta.source_generated (schema 1.1.0; the refresh writes it).
+        `source_snapshot` is the fetch date."""
+        return self._meta.get("source_generated")
+
+    @property
     def source_hash(self) -> str:
         return self._meta["source_hash"]
 

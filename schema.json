@@ -77,6 +77,11 @@
           ],
           "type": "object"
         },
+        "source_generated": {
+          "description": "SWIFT's own publication time, the `generated` attribute of the XML of the same publication, as published (no timezone). `source_snapshot` is the fetch date.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$",
+          "type": "string"
+        },
         "source_hash": {
           "pattern": "^sha256:[0-9a-f]{64}$",
           "type": "string"
@@ -260,5 +265,5 @@
   ],
   "title": "ISO 10383 MIC Registry",
   "type": "object",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

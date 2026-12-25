@@ -58,11 +58,24 @@ jobs:
         run: cp iso10383.json /tmp/iso10383.old.json
 
       - name: Regenerate
+        id: regen
+        # With SWIFT's XML (read in the step above), fetch_swift_mic.py writes
+        # its generated attribute as meta.source_generated (schema 1.1.0).
+        # Without it, or when the attribute cannot be read, the key is left
+        # out and the reason goes into the pull request body.
         run: |
+          set -o pipefail   # a parse failure must still fail the step, through tee
+          xml_args=()
+          if [ -f raw/MIC_new.xml ]; then xml_args=(--xml raw/MIC_new.xml); fi
           python3 tools/fetch_swift_mic.py \
             --raw raw/MIC_new.csv \
             --version "$(cat VERSION)" \
-            --snapshot-date "${{ steps.refresh.outputs.date }}"
+            --snapshot-date "${{ steps.refresh.outputs.date }}" \
+            "${xml_args[@]}" | tee /tmp/regen.txt
+          if [ ! -f raw/MIC_new.xml ]; then
+            echo "source_generated not written: the XML download failed" >> /tmp/regen.txt
+          fi
+          echo "generated_absent=$(sed -n 's/^source_generated not written: //p' /tmp/regen.txt | head -n1)" >> "$GITHUB_OUTPUT"
 
       - name: Diff
         id: diff
@@ -162,6 +175,7 @@ jobs:
             ${{ steps.docs.outputs.figs != '0' && '**README figures are stale (tests/test_readme_figures.py fails). Fix the docs before releasing.**' || 'README figures match the data.' }}
             Figures in the README prose are never regenerated: a human fixes them.
             SWIFT's publication time (the XML's `generated`): ${{ steps.csvxml.outputs.generated || 'not read' }}. `meta.source_snapshot` is the fetch date, ${{ steps.refresh.outputs.date }}.
+            ${{ steps.regen.outputs.generated_absent == '' && '`meta.source_generated` is written from the XML.' || format('**`meta.source_generated` is not written: {0}.** The key is optional (schema 1.1.0); the data is complete without it.', steps.regen.outputs.generated_absent) }}
             ${{ steps.csvxml.outputs.code == '0' && 'SWIFT''s CSV and XML agree record by record and field by field (`tools/check_csv_xml.py`).' || '**SWIFT''s CSV and XML differ, or could not be compared: see the step "SWIFT''s CSV against its XML (advisory)". The registry is built from the CSV either way; decide whether to wait for SWIFT.**' }}
             ${{ steps.lei.outputs.code == '0' && 'Every LEI passes its ISO 17442-1 check digits (`tools/check_lei.py`).' || '**`tools/check_lei.py` reports LEIs that fail their check digits, or could not run: see the step "LEI check digits (advisory)". The data stays as SWIFT published it (ADR 0015): accept each one in the tool''s EXCEPTIONS, with the SWIFT row as evidence, or wait for SWIFT to correct it.**' }}
             ${{ steps.succession.outputs.code == '0' && 'Every note that states a MIC succession has a verdict (`tools/succession_report.py --check`).' || '**Notes that state a MIC succession need a verdict in REVIEWED (`tools/succession_report.py`, ADR 0018), or the check could not run: see the step "Succession statements reviewed (advisory)". Review SWIFT''s sentence only (CONTRIBUTING.md, Review a succession statement):**' }}

@@ -106,13 +106,17 @@ type Counts struct {
 
 // Meta mirrors the top-level meta object.
 type Meta struct {
-	Version        string        `json:"version"`
-	Updated        string        `json:"updated"`
-	SourceSnapshot string        `json:"source_snapshot"`
-	SourceURL      string        `json:"source_url"`
-	SourceHash     string        `json:"source_hash"`
-	Counts         Counts        `json:"counts"`
-	BrokenChains   []BrokenChain `json:"broken_chains"`
+	Version        string `json:"version"`
+	Updated        string `json:"updated"`
+	SourceSnapshot string `json:"source_snapshot"`
+	// SourceGenerated is SWIFT's publication time, the XML's generated
+	// attribute as published (no timezone); nil when the snapshot does
+	// not carry it (schema 1.1.0, written by the refresh).
+	SourceGenerated *string       `json:"source_generated,omitempty"`
+	SourceURL       string        `json:"source_url"`
+	SourceHash      string        `json:"source_hash"`
+	Counts          Counts        `json:"counts"`
+	BrokenChains    []BrokenChain `json:"broken_chains"`
 }
 
 type raw struct {
@@ -190,6 +194,15 @@ func (r *Registry) successionEdges() []Succession {
 		}
 	})
 	return r.edges
+}
+
+// SourceGenerated returns meta.source_generated and whether the snapshot
+// carries it.
+func (r *Registry) SourceGenerated() (string, bool) {
+	if r.meta.SourceGenerated == nil {
+		return "", false
+	}
+	return *r.meta.SourceGenerated, true
 }
 
 // ValidOn reports whether mic is valid on day d in the loaded snapshot

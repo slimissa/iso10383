@@ -331,3 +331,12 @@ test("byAcronym matches a value with surrounding spaces, never an empty key", ()
   assert.deepEqual(r.byAcronym("AB"), []);
   assert.deepEqual(r.byAcronym("  "), []);
 });
+
+// --- sourceGenerated (schema 1.1.0): every "source_generated" case ---
+
+for (const c of contract.cases.filter(c => c.op === "source_generated")) {
+  test(`contract: ${c.id}`, () => {
+    const r = c.registry ? new MICRegistry(c.registry) : REG;
+    assert.equal(r.sourceGenerated, c.expect);
+  });
+}

@@ -7,9 +7,16 @@ Two phases, deliberately separated:
   parse()     -- reads the cached file, emits iso10383.json
 
 download_xml() fetches the XML file SWIFT publishes beside the CSV, with
-the same size floor and failure handling. Nothing parses it into the
-registry: tools/check_csv_xml.py compares the two readings of one
-publication (ADR 0015's principle: check, never edit).
+the same size floor and failure handling. Its records are never parsed
+into the registry: tools/check_csv_xml.py compares the two readings of
+one publication (ADR 0015's principle: check, never edit). One value is
+taken from it: the root's `generated` attribute, SWIFT's own publication
+time, as published (no timezone). With --xml PATH, parse writes it as
+meta.source_generated (schema 1.1.0). When the XML cannot be read, or
+the attribute is missing or malformed, the key is left out (it is
+optional) and the reason is printed on a line starting
+"source_generated not written:". meta.source_snapshot stays the fetch
+date (ADR 0017).
 
 The download is the only network step. The parse reads the cached file
 so CI can re-run it without hitting SWIFT.
@@ -49,6 +56,7 @@ import hashlib
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -349,14 +357,37 @@ def link_operating_mics(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 # --- Assemble ----------------------------------------------------------------
 
+GENERATED_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
+
+
+def read_xml_generated(path: Path) -> tuple[str | None, str]:
+    """(generated, reason): SWIFT's XML root `generated` attribute, as
+    published, or None with the reason it could not be taken."""
+    try:
+        root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError) as e:
+        return None, f"the XML could not be read ({e})"
+    if root.tag != "dataroot":
+        return None, f"the XML root is <{root.tag}>, not <dataroot>"
+    value = root.get("generated")
+    if value is None:
+        return None, "the XML root has no generated attribute"
+    if not GENERATED_RE.fullmatch(value):
+        return None, f"the generated attribute {value!r} is not YYYY-MM-DDTHH:MM:SS"
+    return value, "read from the XML"
+
+
 def assemble(entries: list[dict[str, Any]], broken: list[dict[str, Any]],
-             version: str, snapshot_date: str, source_hash: str) -> dict[str, Any]:
+             version: str, snapshot_date: str, source_hash: str,
+             generated: str | None = None) -> dict[str, Any]:
     status_counts = Counter(e["status"] for e in entries)
     operating = sum(1 for e in entries if e["mic_type"] == "OPERATING")
     segment = sum(1 for e in entries if e["mic_type"] == "SEGMENT")
+    extra = {"source_generated": generated} if generated is not None else {}
 
     return {
         "meta": {
+            **extra,
             "version": version,
             "updated": snapshot_date,
             "source_snapshot": snapshot_date,
@@ -386,7 +417,8 @@ def write_json(data: dict[str, Any], path: Path) -> None:
 
 # --- Entry point -------------------------------------------------------------
 
-def parse(csv_path: Path, version: str, snapshot_date: str) -> dict[str, Any]:
+def parse(csv_path: Path, version: str, snapshot_date: str,
+          generated: str | None = None) -> dict[str, Any]:
     entries: list[dict[str, Any]] = []
     for row_num, row in iter_rows(csv_path):
         entries.append(build_entry(row, row_num))
@@ -399,7 +431,7 @@ def parse(csv_path: Path, version: str, snapshot_date: str) -> dict[str, Any]:
 
     broken = link_operating_mics(entries)
     source_hash = sha256_of(csv_path)
-    return assemble(entries, broken, version, snapshot_date, source_hash)
+    return assemble(entries, broken, version, snapshot_date, source_hash, generated)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -432,6 +464,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Value for meta.source_snapshot, YYYY-MM-DD (default: today).",
     )
     parser.add_argument(
+        "--xml", type=Path, default=None,
+        help="SWIFT's XML of the same publication: its generated attribute "
+             "becomes meta.source_generated.",
+    )
+    parser.add_argument(
         "--strict", action="store_true",
         help="Fail if any broken chains are found.",
     )
@@ -455,7 +492,14 @@ def main(argv: list[str] | None = None) -> int:
         raw = candidates[-1]
 
     print(f"Parsing {raw}")
-    data = parse(raw, args.version, args.snapshot_date)
+    generated = None
+    if args.xml is not None:
+        generated, reason = read_xml_generated(args.xml)
+        if generated is None:
+            print(f"source_generated not written: {reason}")
+        else:
+            print(f"  source_generated: {generated} (SWIFT's publication time, from {args.xml})")
+    data = parse(raw, args.version, args.snapshot_date, generated)
 
     c = data["meta"]["counts"]
     print(

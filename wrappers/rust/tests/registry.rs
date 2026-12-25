@@ -575,3 +575,23 @@ fn by_acronym_surrounding_spaces_and_empty_key() {
     assert_eq!(got, vec!["AAAA", "BBBB"]);
     assert!(r.by_acronym("AB").is_empty() && r.by_acronym("  ").is_empty());
 }
+
+// --- source_generated (schema 1.1.0): every "source_generated" case (same name) ---
+
+#[test]
+fn contract_source_generated_cases() {
+    let c = contract();
+    let mut n = 0;
+    for case in c["cases"].as_array().unwrap() {
+        if case["op"] != "source_generated" {
+            continue;
+        }
+        n += 1;
+        let r = match case.get("registry") {
+            Some(fx) => Registry::from_str(&fx.to_string()).unwrap(),
+            None => Registry::load().unwrap(),
+        };
+        assert_eq!(r.source_generated(), case["expect"].as_str(), "{}", case["id"]);
+    }
+    assert!(n > 0, "no source_generated cases in the contract");
+}

@@ -378,3 +378,14 @@ def test_by_acronym_matches_a_value_with_surrounding_spaces_and_not_empty():
         {"mic": "CCCC", "mic_type": "OPERATING", "status": "ACTIVE", "operating_mic": "CCCC", "acronym": None}]})
     assert [m.mic for m in reg.by_acronym("ABC")] == ["AAAA", "BBBB"]
     assert reg.by_acronym("AB") == [] and reg.by_acronym("  ") == []
+
+
+# --- source_generated (schema 1.1.0): every "source_generated" case ---
+
+def test_contract_source_generated_cases():
+    from iso10383 import MICRegistry
+    cases = [c for c in CONTRACT["cases"] if c["op"] == "source_generated"]
+    assert cases
+    for c in cases:
+        reg = MICRegistry(c["registry"]) if "registry" in c else REG
+        assert reg.source_generated == c["expect"], c["id"]

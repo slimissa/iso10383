@@ -1,8 +1,8 @@
 {
   "_comment": "Declared test count per suite. tools/gen_registry_release.py copies these into registry_release.json (counts.tests); test-v1.1.2.sh compares them with what each runner reports. Update this file whenever a suite gains or loses a test.",
-  "root": 681,
-  "python": 40,
-  "javascript": 60,
-  "rust": 36,
-  "go": 40
+  "root": 690,
+  "python": 41,
+  "javascript": 62,
+  "rust": 37,
+  "go": 41
 }

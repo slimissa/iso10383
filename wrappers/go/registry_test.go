@@ -862,3 +862,35 @@ func TestByAcronymSurroundingSpaces(t *testing.T) {
 		t.Fatal("a partial or empty key must match nothing")
 	}
 }
+
+// --- SourceGenerated (schema 1.1.0): every "source_generated" case ---
+
+// The fixture's op is "source_generated"; the Go method is SourceGenerated.
+func TestContractSourceGenerated(t *testing.T) {
+	n := 0
+	for id, c := range loadContract(t) {
+		if op, _ := c["op"].(string); op != "source_generated" {
+			continue
+		}
+		n++
+		r := load(t)
+		if fx, ok := c["registry"]; ok {
+			b, _ := json.Marshal(fx)
+			var err error
+			if r, err = LoadRegistryFromBytes(b); err != nil {
+				t.Fatalf("%s: %v", id, err)
+			}
+		}
+		got, found := r.SourceGenerated()
+		if c["expect"] == nil {
+			if found {
+				t.Fatalf("%s: want absent, got %q", id, got)
+			}
+		} else if !found || got != c["expect"].(string) {
+			t.Fatalf("%s: got (%q, %v), want %v", id, got, found, c["expect"])
+		}
+	}
+	if n == 0 {
+		t.Fatal("no source_generated cases in the contract")
+	}
+}
