@@ -108,18 +108,20 @@ def test_by_acronym_cases_follow_the_data():
             (c["expect_count"], c["expect_first_mic"], c["expect_last_mic"]), c["id"]
 
 
-def test_source_generated_cases_match_the_data_and_the_schema():
-    """The bundled case expects what iso10383.json carries (absent until the
-    January refresh writes the key); a synthetic registry carries a value
-    that the schema's pattern accepts."""
+def test_source_generated_cases_carry_their_own_registry():
+    """Every source_generated case reads a synthetic registry, one with the
+    key and one without, and never the bundled iso10383.json: the bundled
+    value changes with every refresh (the first one writes the key), so a
+    case pinned to it would fail the refresh's own Validate step."""
     import re
     schema = json.loads((ROOT / "schema.json").read_text(encoding="utf-8"))
     pattern = schema["properties"]["meta"]["properties"]["source_generated"]["pattern"]
-    bundled = json.loads((ROOT / "iso10383.json").read_text(encoding="utf-8"))["meta"].get("source_generated")
     cases = [c for c in DATA["cases"] if c["op"] == "source_generated"]
-    assert {("registry" in c) for c in cases} == {True, False}
+    assert cases and all("registry" in c for c in cases), [c["id"] for c in cases if "registry" not in c]
+    assert {c["expect"] is None for c in cases} == {True, False}
     for c in cases:
-        if "registry" in c:
-            assert c["expect"] == c["registry"]["meta"]["source_generated"] and re.fullmatch(pattern, c["expect"])
+        meta = c["registry"]["meta"]
+        if c["expect"] is None:
+            assert "source_generated" not in meta, c["id"]
         else:
-            assert c["expect"] == bundled, c["id"]
+            assert c["expect"] == meta["source_generated"] and re.fullmatch(pattern, c["expect"]), c["id"]
