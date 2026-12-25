@@ -534,7 +534,7 @@
       "args": [
         "SIX"
       ],
-      "expect_count": 14,
+      "expect_count": 15,
       "expect_first_mic": "ROSR",
       "expect_last_mic": "XVTX",
       "id": "by_acronym_six_shared",
