@@ -9,10 +9,11 @@
       "total": 2904,
       "updated": 1
     },
+    "source_generated": "2026-12-14T09:23:03",
     "source_hash": "sha256:1a5f43d602ffc0b5c8bdced4e83f0e8d5445a4c0b118300a50f2ab3030a4682c",
-    "source_snapshot": "2026-12-15",
+    "source_snapshot": "2026-12-25",
     "source_url": "https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.csv",
-    "updated": "2026-12-15",
+    "updated": "2026-12-25",
     "version": "1.2.0"
   },
   "mics": [
@@ -1870,7 +1871,7 @@
       "legal_entity_name": "EURONEXT ATHENS SINGLE MEMBER S.A.",
       "lei": "6354005U641THK2OXO52",
       "market_category": "RMKT",
-      "market_name": "EURONEXT ATHENS SINGLE MEMBER",
+      "market_name": "\tEURONEXT ATHENS SINGLE MEMBER",
       "mic": "ASEX",
       "mic_type": "OPERATING",
       "note": null,
@@ -36760,7 +36761,7 @@
       "note": null,
       "operating_mic": "TBSX",
       "status": "EXPIRED",
-      "website": "WWW.TRADEGATE.DE"
+      "website": " WWW.TRADEGATE.DE"
     },
     {
       "acronym": null,
@@ -36944,7 +36945,7 @@
       "legal_entity_name": "TP ICAP E. AND C. LIMITED",
       "lei": "549300MU2MYJLOY6IJ51",
       "market_category": "OTFS",
-      "market_name": "TP ICAP  E AND C OTF - COMMODITY AND ENERGY DERIVATIVES",
+      "market_name": " TP ICAP  E AND C OTF - COMMODITY AND ENERGY DERIVATIVES",
       "mic": "TECO",
       "mic_type": "SEGMENT",
       "note": "OTF FOR THE TRADING OF COMMODITY AND ENERGY DERIVATIVES.",
@@ -42758,7 +42759,7 @@
       "legal_entity_name": "EURONEXT ATHENS SINGLE MEMBER S.A.",
       "lei": "6354005U641THK2OXO52",
       "market_category": "RMKT",
-      "market_name": "EURONEXT ATHENS - DERIVATIVES MARKET",
+      "market_name": "\tEURONEXT ATHENS - DERIVATIVES MARKET",
       "mic": "XADE",
       "mic_type": "SEGMENT",
       "note": null,
@@ -43271,7 +43272,7 @@
       "legal_entity_name": "EURONEXT ATHENS SINGLE MEMBER S.A.",
       "lei": "6354005U641THK2OXO52",
       "market_category": "RMKT",
-      "market_name": "EURONEXT ATHENS - CASH MARKET",
+      "market_name": "\tEURONEXT ATHENS - CASH MARKET",
       "mic": "XATH",
       "mic_type": "SEGMENT",
       "note": null,
@@ -47264,7 +47265,7 @@
       "market_name": "TRADEGATE BERLIN STOCK EXCHANGE - REGULIERTER MARKT",
       "mic": "XGRM",
       "mic_type": "SEGMENT",
-      "note": "TRADEGATE BERLIN STOCK EXCHANGE IS AN OFFICIAL REGULATED STOCK EXCHANGE IN BERLIN/GERMANY FOR SHARES, BONDS, ETFS AND FONDS.",
+      "note": " TRADEGATE BERLIN STOCK EXCHANGE IS AN OFFICIAL REGULATED STOCK EXCHANGE IN BERLIN/GERMANY FOR SHARES, BONDS, ETFS AND FONDS.",
       "operating_mic": "TGAT",
       "status": "ACTIVE",
       "website": "WWW.TRADEGATEBSX.COM"
