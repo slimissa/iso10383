@@ -5,7 +5,7 @@
       "new": "OTXB",
       "note": "REPLACED BY OTXB.",
       "old": "AIXE",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "AIXE"
     },
     {
@@ -13,7 +13,7 @@
       "new": "XATS",
       "note": "MIC TO USE IS XATS (ALPHA EXCHANGE)",
       "old": "ATSA",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "ATSA"
     },
     {
@@ -21,7 +21,7 @@
       "new": "BAML",
       "note": "DARK POOL REQUESTED BY MISTAKE. BAML AND BAMP ARE THE SAME.",
       "old": "BAMP",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "BAMP"
     },
     {
@@ -29,7 +29,7 @@
       "new": "CEUX",
       "note": "PAN-EUROPEAN RECOGNISED INVESTMENT EXCHANGE. CHANGE OF CODE TO CEUX.",
       "old": "CEUE",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "CEUE"
     },
     {
@@ -37,7 +37,7 @@
       "new": "GXGR",
       "note": "MIC TO USE IS GXGR.",
       "old": "DAMP",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "DAMP"
     },
     {
@@ -45,7 +45,7 @@
       "new": "EBSF",
       "note": "REPLACED BY EBSF.",
       "old": "EBSD",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "EBSD"
     },
     {
@@ -53,7 +53,7 @@
       "new": "IEBS",
       "note": "REPLACED BY IEBS.",
       "old": "EBSI",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "EBSI"
     },
     {
@@ -61,7 +61,7 @@
       "new": "MTAA",
       "note": "STARTING FROM 22ND JUNE 2009 EXPANDI WILL MERGE IN MTA MARKETS (MTAA)",
       "old": "EXPA",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "EXPA"
     },
     {
@@ -69,7 +69,7 @@
       "new": "ICAH",
       "note": "MIC TO USE IS ICAH",
       "old": "ICAT",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "ICAT"
     },
     {
@@ -77,7 +77,7 @@
       "new": "IFUS",
       "note": "ELECTRONIC PLATFORM TO TRADE FUTURES AND OPTIONS PRODUCTS. IFUS REPLACES MIC ICUS.",
       "old": "ICUS",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "IFUS"
     },
     {
@@ -85,7 +85,7 @@
       "new": "NEXX",
       "note": "MIC TO USE IS NEXX AND RELATED SEGMENT MICS.",
       "old": "ISDX",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "ISDX"
     },
     {
@@ -93,7 +93,7 @@
       "new": "XAIM",
       "note": "MERGE OF AIM ITALIA AND MAC, MAC WILL BE OPENED TILL END 2012. AFTER, XAIM WILL BE THE MIC TO USE.",
       "old": "MACX",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "MACX"
     },
     {
@@ -101,7 +101,7 @@
       "new": "MSTX",
       "note": "REGISTERED ATS FOR EQUITIES IN THE U.S. MIC TO USE: MSTX.",
       "old": "MSTC",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "MSTC"
     },
     {
@@ -109,7 +109,7 @@
       "new": "MTAA",
       "note": "UNIFICATION OF MTA AND MTAX ON MARCH 3RD 2008. MTAA IS THE MIC TO USE.",
       "old": "MTAX",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "MTAX"
     },
     {
@@ -117,7 +117,7 @@
       "new": "XBXO",
       "note": "DUPLICATE. MIC TO USE IS XBXO.",
       "old": "NBXO",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "NBXO"
     },
     {
@@ -125,7 +125,7 @@
       "new": "NURO",
       "note": "MIC TO USE IS NURO",
       "old": "NOME",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "NOME"
     },
     {
@@ -133,7 +133,7 @@
       "new": "TPCD",
       "note": "MIC TO USE IS TPCD.  TULLETT PREBON HAS MIGRATED BUSINESS TO ITS NEW TPCREDITDEAL PLATFORM.",
       "old": "PCDS",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "PCDS"
     },
     {
@@ -141,7 +141,7 @@
       "new": "CODA",
       "note": "PREVISOULY PDQ ATS. REPLACED BY CODA MIC.",
       "old": "PDQX",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "PDQX"
     },
     {
@@ -149,7 +149,7 @@
       "new": "OTCD",
       "note": "REPLACED BY OTCD AS OF JULY 1ST, 2025.",
       "old": "PINC",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "PINC"
     },
     {
@@ -157,7 +157,7 @@
       "new": "ISDX",
       "note": "MIC TO USE IS ISDX",
       "old": "PLSX",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "PLSX"
     },
     {
@@ -165,7 +165,7 @@
       "new": "RESF",
       "note": "RISK MITIGATION SERVICES.REPLACED BY RESF.",
       "old": "RESE",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "RESE"
     },
     {
@@ -173,7 +173,7 @@
       "new": "XLOD",
       "note": "MIC TO USE IS XLOD - LONDON STOCK EXCHANGE PLC HAD ENTERED INTO AN AGREEMENT WITH TURQUOISE TO ACQUIRE ITS DERIVATIVES BUSINESS.",
       "old": "TRQD",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "TRQD"
     },
     {
@@ -181,7 +181,7 @@
       "new": "UBSG",
       "note": "UBS TRADING PLATFORMS - MIC TO USE IS UBSG.",
       "old": "UBST",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "UBST"
     },
     {
@@ -189,7 +189,7 @@
       "new": "XMLI",
       "note": "THIS MTF HAS MERGED WITH NYSE EURONEXT MARCHE LIBRE PARIS (XMLI) IN JANUARY 2008",
       "old": "VRXP",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "VRXP"
     },
     {
@@ -197,7 +197,7 @@
       "new": "XEQT",
       "note": "MIC TO USE IS XEQT",
       "old": "XEAS",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XEAS"
     },
     {
@@ -205,7 +205,7 @@
       "new": "XBCV",
       "note": "MIC TO USE IS XBCV",
       "old": "XHON",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XHON"
     },
     {
@@ -213,7 +213,7 @@
       "new": "XIDX",
       "note": "THE JAKARTA (JSX) AND SURABAYA (SSX) STOCK EXCHANGES HAVE MERGED TO BECOME THE INDONESIA STOCK EXCHANGE (IDX). MIC TO USE IS XIDX",
       "old": "XJKT",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XJKT"
     },
     {
@@ -221,7 +221,7 @@
       "new": "XKLS",
       "note": "MERGER BETWEEN THE MALAYSIA DERIVATIVES EXCHANGE AND THE BURSA MALAYSIA. XKLS IS THE VALID CODE TO USE",
       "old": "XLOF",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XLOF"
     },
     {
@@ -229,7 +229,7 @@
       "new": "MISX",
       "note": "MIC TO USE AS FROM 19 DEC 2011 IS MISX. MERGER BETWEEN RTS AND MICEX GROUPS.",
       "old": "XMIC",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XMIC"
     },
     {
@@ -237,7 +237,7 @@
       "new": "ICUS",
       "note": "NEW YORK BOARD OF TRADE (NYBOT) IS RENAMED IN ICE FUTURES US. XNYF IS CHANGED INTO ICUS AS PER EXCHANGE REQUEST",
       "old": "XNYF",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XNYF"
     },
     {
@@ -245,7 +245,7 @@
       "new": "XIDX",
       "note": "THE JAKARTA (JSX) AND SURABAYA (SSX) STOCK EXCHANGES HAVE MERGED TO BECOME THE INDONESIA STOCK EXCHANGE (IDX). MIC TO USE IS XIDX",
       "old": "XSUR",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XSUR"
     },
     {
@@ -253,7 +253,7 @@
       "new": "FNEE",
       "note": "XTAA REPLACED BY FNEE.",
       "old": "XTAA",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XTAA"
     },
     {
@@ -261,7 +261,7 @@
       "new": "GMNI",
       "note": "MIC TO USE IS GMNI",
       "old": "XTPZ",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XTPZ"
     },
     {
@@ -269,7 +269,7 @@
       "new": "XIST",
       "note": "MIC TO USE IS XIST",
       "old": "XTUR",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "XTUR"
     },
     {
@@ -277,7 +277,7 @@
       "new": "IFCA",
       "note": "ELECTRONIC PLATFORM TO TRADE FUTURES AND OPTIONS PRODUCTS. IFCA REPLACES MIC XWCE.",
       "old": "XWCE",
-      "source_snapshot": "2026-12-15",
+      "source_snapshot": "2026-12-25",
       "stated_by": "IFCA"
     }
   ],
@@ -289,8 +289,8 @@
       "merged_into",
       "replaced_by"
     ],
-    "registry_sha256": "7cbd124961151445e966cb2070e2390cc857b22d71be6a246803579a4921b5eb",
-    "source_snapshot": "2026-12-15",
+    "registry_sha256": "fe2e845d466caf6f0cda3f7e8224e877b297cec0e3afc99d16700e424bca39ec",
+    "source_snapshot": "2026-12-25",
     "version": "1.2.0"
   }
 }
