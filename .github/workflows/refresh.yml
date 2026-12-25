@@ -111,10 +111,65 @@ jobs:
         run: python3 tools/check_readme_examples.py --write --lang python --lang js --lang go --lang rust
 
       - name: Validate
+        id: validate
+        # Advisory, like the checks after it: a failure makes the pull request
+        # a draft and names what failed in its body, so release day always has
+        # a pull request to review (the 2026-12-25 dry run opened none because
+        # a contract case pinned a value the refresh changes). Merging stays
+        # blocked by the draft and by validate.yml, red on the pull request.
+        # Regenerate, above, stays fatal: when SWIFT's CSV cannot be parsed
+        # there is no data to open a pull request with; here there is data,
+        # and a human reviews it.
+        # Each command runs even when an earlier one fails, and writes its exit
+        # code (schema, versions, tests). The full output is in this log; the
+        # body gets the failing test ids (20 at most) and the last lines of a
+        # failing validate.py or check_version_consistency.py.
         run: |
-          python3 tools/validate.py
-          python3 tools/check_version_consistency.py
-          python3 -m pytest tests/ -q --deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py --deselect tests/test_check_lei.py::test_the_committed_data_passes --deselect tests/test_succession_report.py::test_the_committed_data_is_fully_reviewed
+          set +e
+          bt=$(printf '\140')   # a Markdown backtick, kept out of shell quoting
+          out="${RUNNER_TEMP:-/tmp}"
+          python3 tools/validate.py > "$out/validate.txt" 2>&1
+          schema=$?
+          echo "schema=$schema" >> "$GITHUB_OUTPUT"
+          python3 tools/check_version_consistency.py > "$out/versions.txt" 2>&1
+          versions=$?
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+          python3 -m pytest tests/ -q -rf --deselect tests/test_readme_figures.py::test_readme_figures_match_data --deselect tests/test_readme_examples.py --deselect tests/test_check_lei.py::test_the_committed_data_passes --deselect tests/test_succession_report.py::test_the_committed_data_is_fully_reviewed > "$out/tests.txt" 2>&1
+          tests=$?
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+          cat "$out/validate.txt" "$out/versions.txt" "$out/tests.txt"
+          report="$out/validate-report.md"
+          : > "$report"
+          if [ "$schema" != 0 ]; then
+            echo "**The data does not validate against ${bt}schema.json${bt}.**" >> "$report"
+          fi
+          failing=()
+          [ "$schema" != 0 ] && failing+=("${bt}validate.py${bt} (schema)")
+          [ "$versions" != 0 ] && failing+=("${bt}check_version_consistency.py${bt} (versions)")
+          [ "$tests" != 0 ] && failing+=("${bt}pytest tests/${bt} (the test selection)")
+          if [ "${#failing[@]}" -gt 0 ]; then
+            { printf 'Failing: '; printf '%s, ' "${failing[@]}" | sed 's/, $//'; echo; } >> "$report"
+            for part in validate versions; do
+              code=$schema; [ "$part" = versions ] && code=$versions
+              if [ "$code" != 0 ]; then
+                { echo; echo "Last lines of ${bt}$part${bt}:"; echo "$bt$bt$bt"; tail -n 15 "$out/$part.txt"; echo "$bt$bt$bt"; } >> "$report"
+              fi
+            done
+            if [ "$tests" != 0 ]; then
+              sed -n 's/^FAILED //p' "$out/tests.txt" | sed 's/ - .*$//' > "$out/failed.txt"
+              n=$(wc -l < "$out/failed.txt")
+              if [ "$n" -gt 0 ]; then
+                { echo; echo 'Failing tests:'; head -n 20 "$out/failed.txt" | sed "s/^/- $bt/; s/\$/$bt/"; } >> "$report"
+                if [ "$n" -gt 20 ]; then echo "- ... and $((n - 20)) more" >> "$report"; fi
+              else
+                { echo; echo 'pytest failed without a FAILED line; its last lines:'; echo "$bt$bt$bt"; tail -n 15 "$out/tests.txt"; echo "$bt$bt$bt"; } >> "$report"
+              fi
+            fi
+            { echo; echo "Data-pinned contract cases (for example ${bt}by_acronym${bt}, ${bt}successors${bt}, ${bt}valid_on${bt}) are updated in this pull request when SWIFT's change is genuine."; } >> "$report"
+          fi
+          delim="VALIDATE_$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')"
+          { echo "report<<$delim"; cat "$report"; echo "$delim"; } >> "$GITHUB_OUTPUT"
+          exit 0
 
       - name: Docs check (advisory)
         id: docs
@@ -180,11 +235,13 @@ jobs:
             ${{ steps.lei.outputs.code == '0' && 'Every LEI passes its ISO 17442-1 check digits (`tools/check_lei.py`).' || '**`tools/check_lei.py` reports LEIs that fail their check digits, or could not run: see the step "LEI check digits (advisory)". The data stays as SWIFT published it (ADR 0015): accept each one in the tool''s EXCEPTIONS, with the SWIFT row as evidence, or wait for SWIFT to correct it.**' }}
             ${{ steps.succession.outputs.code == '0' && 'Every note that states a MIC succession has a verdict (`tools/succession_report.py --check`).' || '**Notes that state a MIC succession need a verdict in REVIEWED (`tools/succession_report.py`, ADR 0018), or the check could not run: see the step "Succession statements reviewed (advisory)". Review SWIFT''s sentence only (CONTRIBUTING.md, Review a succession statement):**' }}
             ${{ steps.succession.outputs.list }}
+            ${{ (steps.validate.outputs.schema == '0' && steps.validate.outputs.versions == '0' && steps.validate.outputs.tests == '0') && '`Validate` passes: schema, versions and the test selection.' || '**`Validate` failed. Do not merge until it passes.**' }}
+            ${{ steps.validate.outputs.report }}
 
             **Before merging:**
             - Review the diff in the workflow log, and the README example outputs in this diff.
             - If `REMOVED > 0`, confirm the removal is intentional.
             - Add a `CHANGELOG.md` entry.
-          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' || steps.examples.outcome != 'success' || steps.lei.outputs.code != '0' || steps.csvxml.outputs.code != '0' || steps.succession.outputs.code != '0' }}
+          draft: ${{ steps.diff.outputs.code == '1' || steps.docs.outputs.figs != '0' || steps.examples.outcome != 'success' || steps.lei.outputs.code != '0' || steps.csvxml.outputs.code != '0' || steps.succession.outputs.code != '0' || steps.validate.outputs.schema != '0' || steps.validate.outputs.versions != '0' || steps.validate.outputs.tests != '0' }}
           commit-message: "Refresh: ISO 10383 snapshot"
           delete-branch: true

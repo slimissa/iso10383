@@ -192,12 +192,12 @@ Expected on a clean checkout:
 
 ```
 OK: 2904 MICs validated            # python3 tools/validate.py
-690 passed                          # python3 -m pytest tests/ -q
+701 passed                          # python3 -m pytest tests/ -q
 OK: 5 suite(s) passed, 0 skipped    # bash tools/check_cross_language.sh
 ```
 
-The root suite is 690 tests; the wrapper suites are 41 (Python), 62
-(JavaScript), 37 (Rust) and 41 (Go), for 871 across all five. A clean
+The root suite is 701 tests; the wrapper suites are 41 (Python), 62
+(JavaScript), 37 (Rust) and 41 (Go), for 882 across all five. A clean
 `check_cross_language.sh` run reports `0 skipped`; a skipped suite means
 a toolchain (`node`, `cargo`, `go`) is missing.
 
