@@ -40,3 +40,7 @@ embedded `iso10383-succession.json`, each with SWIFT's note
 (ADR 0018); `valid_on` is `creation_date <= D < expiration_date` on the
 bundled snapshot (ADR 0017), and returns `Err(InvalidDate)` for a
 malformed date.
+
+## Requirements
+
+Rust 1.71 or newer (`rust-version`). Rust's minimum is set by the crates in `Cargo.lock`, not by an upstream support window (ADR 0016); CI tests it and the current release.

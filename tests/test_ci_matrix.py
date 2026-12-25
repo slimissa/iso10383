@@ -41,7 +41,7 @@ def test_each_language_has_exactly_a_minimum_and_a_current_entry():
 
 def test_the_minimum_entries_are_the_declared_minimums():
     mins = {e["lang"]: str(e["version"]) for e in _entries() if e["tier"] == "minimum"}
-    assert mins == declared_minimums() == {"python": "3.9", "javascript": "18", "go": "1.21", "rust": "1.71"}
+    assert mins == declared_minimums() == {"python": "3.11", "javascript": "22", "go": "1.26", "rust": "1.71"}
 
 
 def test_the_current_entries_are_newer_than_the_minimums_and_rust_is_stable():

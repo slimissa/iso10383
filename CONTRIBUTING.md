@@ -209,10 +209,10 @@ Toolchain:
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| Python | ≥ 3.9 | Tools, tests, CLI |
-| Node | ≥ 18 | JavaScript wrapper |
+| Python | ≥ 3.11 | Tools, tests, CLI; the Python wrapper |
+| Node | ≥ 22 | JavaScript wrapper |
 | Cargo | ≥ 1.70 | Rust wrapper |
-| Go | ≥ 1.21 | Go wrapper |
+| Go | ≥ 1.26 | Go wrapper |
 | `pyarrow` | ==25.0.1 (pinned in `constraints.txt`) | Parquet export |
 | `jsonschema` | ≥ 4 | Schema validation |
 | `pyyaml` | ≥ 6 | `tests/test_pip_pins.py` parses the CI workflows |

@@ -46,3 +46,7 @@ embedded `iso10383-succession.json`, each with SWIFT's note
 (ADR 0018); `ValidOn` is `creation_date <= D < expiration_date` on the
 bundled snapshot (ADR 0017); `found` is false for an unknown MIC, and
 `ValidOnString` returns an error for a malformed date.
+
+## Requirements
+
+Go 1.26 or newer (`go 1.26` in `go.mod`). Each declared minimum is the oldest release of its language still supported upstream on the release date (ADR 0016, amendment of 2026-12-25); CI tests it and the current release.

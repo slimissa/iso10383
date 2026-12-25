@@ -34,3 +34,7 @@ bundled `iso10383-succession.json`, each with SWIFT's note
 (ADR 0018); `valid_on` is `creation_date <= D < expiration_date` on the
 bundled snapshot (ADR 0017), and accepts a `datetime.date`; a malformed
 date raises `ValueError`.
+
+## Requirements
+
+Python 3.11 or newer (`requires-python = ">=3.11"`). Each declared minimum is the oldest release of its language still supported upstream on the release date (ADR 0016, amendment of 2026-12-25); CI tests it and the current release.

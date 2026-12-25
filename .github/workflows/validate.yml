@@ -57,18 +57,19 @@ jobs:
     # ADR 0016: each wrapper suite on its declared minimum and on the current
     # version of its language (checked 2026-12-22 against python.org, the
     # Node.js release table and go.dev/doc/devel/release). The minimums are
-    # the ones the manifests declare; Python 3.9, Node 18 and Go 1.21 are
-    # past end of life and stay tested until the maintainer decides (ADR 0016).
+    # the ones the manifests declare: the oldest release still supported
+    # upstream on the v1.3.0 release date, 2027-01-15 (ADR 0016, amendment
+    # of 2026-12-25); Rust's is set by the crates in the lock.
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {lang: python, version: "3.9", tier: minimum}
+          - {lang: python, version: "3.11", tier: minimum}
           - {lang: python, version: "3.15", tier: current}
-          - {lang: javascript, version: "18", tier: minimum}
+          - {lang: javascript, version: "22", tier: minimum}
           - {lang: javascript, version: "26", tier: current}
-          - {lang: go, version: "1.21", tier: minimum}
+          - {lang: go, version: "1.26", tier: minimum}
           - {lang: go, version: "1.27", tier: current}
           - {lang: rust, version: "1.71", tier: minimum}
           - {lang: rust, version: stable, tier: current}

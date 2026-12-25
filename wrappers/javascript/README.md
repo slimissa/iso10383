@@ -35,3 +35,7 @@ bundled `iso10383-succession.json`, each with SWIFT's note
 (ADR 0018); `validOn` is `creation_date <= D < expiration_date` on the
 bundled snapshot (ADR 0017), accepts a `Date` (its UTC day), and throws
 `RangeError` for a malformed date.
+
+## Requirements
+
+Node.js 22 or newer (`engines.node`). Each declared minimum is the oldest release of its language still supported upstream on the release date (ADR 0016, amendment of 2026-12-25); CI tests it and the current release.

@@ -249,6 +249,23 @@ Two facts from the first CI run on 2026-12-22 (`validate` run 51195694850) chang
 
 The release that follows v1.1.10 is versioned **1.2.0**, under the versioning policy in README §Versioning and CONTRIBUTING (new MICs and new tooling are a minor release). Raising the declared minimum versions, which this ADR assigns to v1.2.0 under "Not decided here" and "Reopening triggers", now targets **v1.3.0**. Nothing else in this ADR changes.
 
+## Amendment (2026-12-25) — the declared minimums are raised for v1.3.0
+
+The maintainer decided on 2026-12-25 to raise the declared minimums in v1.3.0, which ships on 2027-01-15. This amendment records the rule and the versions it gives. It is a breaking change for consumers on the dropped versions.
+
+**The rule.** Each declared minimum is the oldest release of its language still supported upstream on the release date, 2027-01-15, read from the official source. Each later release that raises a minimum applies the same rule on its own release date.
+
+| Language | Source (retrieved 2026-12-25) | What the source says | Minimum |
+|---|---|---|---|
+| Python | https://devguide.python.org/versions/ (page last updated 2026-05-27) | 3.10 reached end of life on 2026-10-01; 3.11 is in its security phase, end of life 2027-10 (scheduled) | **3.11** (was 3.9) |
+| Node.js | https://github.com/nodejs/Release (stored copy of 2026-11-22) | 22.x is Maintenance LTS until 2027-04-30; 18.x and 20.x are no longer listed as supported | **22** (was 18) |
+| Go | https://go.dev/doc/devel/release (stored copy of 2026-12-24) | "Each major Go release is supported until there are two newer major releases." go1.26.0 was released 2026-02-10 and go1.27.0 on 2026-08-19; no go1.28 is listed, so on 2027-01-15 go1.26 has one newer release and go1.25 has two | **1.26** (was 1.21) |
+| Rust | — | Unchanged: `rust-version` stays 1.71, set by the crates in the lock (decision above), not by an upstream support window | 1.71 |
+
+This drops Python 3.9 and 3.10, Node.js 18 and 20, and Go 1.21 to 1.25. The declared minimums change in `wrappers/python/pyproject.toml` (`requires-python`), `wrappers/javascript/package.json` (`engines.node`) and `wrappers/go/go.mod` (`go`), with the `minimum` tier of `check-wrappers`, so CI keeps testing what the manifests promise. Code that only the older versions needed stays until a later clean-up.
+
+If go1.28 is released before 2027-01-15, go1.26 then has two newer releases, and the rule gives 1.27 on the release date: whoever releases checks this.
+
 ## References
 
 - ISO 3166's return report of 2026-12-15, findings H1 and M1

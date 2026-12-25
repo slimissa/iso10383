@@ -141,7 +141,7 @@ curl -O https://raw.githubusercontent.com/slimissa/iso10383/main/iso10383.json
 
 For anything reproducible, pin a release tag instead of `main`. Tags are immutable ([ADR 0005](./docs/decisions/0005-tag-discipline.md)); the versions are listed in [`CHANGELOG.md`](./CHANGELOG.md).
 
-### Python (3.9+)
+### Python (3.11+)
 
 ```bash
 pip install -e wrappers/python
@@ -159,7 +159,7 @@ print(reg.operating_mic("XTKS"))             # XJPX
 print(len(reg.expired(since="2024-01-01")))  # 97
 ```
 
-### JavaScript (Node 18+)
+### JavaScript (Node 22+)
 
 ```javascript
 const { MICRegistry } = require("./wrappers/javascript");
@@ -190,7 +190,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-### Go (1.21+)
+### Go (1.26+)
 
 The module path is `github.com/slimissa/iso10383/wrappers/go`. From a clone, point a `replace` directive at the directory:
 
@@ -877,12 +877,12 @@ Four wrappers, one contract. Each is verified against the shared fixture [`tests
 
 | Language | Package | Source | Minimum | Import | Tests |
 |----------|---------|--------|---------|--------|------:|
-| Python | `iso10383-registry` | [`wrappers/python`](./wrappers/python) | Python 3.9 | `from iso10383 import MICRegistry` | 31 |
-| JavaScript | `iso10383-registry` | [`wrappers/javascript`](./wrappers/javascript) | Node 18 | `const { MICRegistry } = require("./wrappers/javascript")` | 62 as `node --test` reports them (61 `test()` cases plus the fixture-anchor module) |
-| Rust | `iso10383-registry` | [`wrappers/rust`](./wrappers/rust) | Rust 1.71 (`rust-version`) | `use iso10383_registry::Registry;` | 27 |
-| Go | `github.com/slimissa/iso10383/wrappers/go` | [`wrappers/go`](./wrappers/go) | Go 1.21 | `import iso10383 "github.com/slimissa/iso10383/wrappers/go"` | 31 |
+| Python | `iso10383-registry` | [`wrappers/python`](./wrappers/python) | Python 3.11 | `from iso10383 import MICRegistry` | 41 |
+| JavaScript | `iso10383-registry` | [`wrappers/javascript`](./wrappers/javascript) | Node 22 | `const { MICRegistry } = require("./wrappers/javascript")` | 62 as `node --test` reports them (61 `test()` cases plus the fixture-anchor module) |
+| Rust | `iso10383-registry` | [`wrappers/rust`](./wrappers/rust) | Rust 1.71 (`rust-version`) | `use iso10383_registry::Registry;` | 37 |
+| Go | `github.com/slimissa/iso10383/wrappers/go` | [`wrappers/go`](./wrappers/go) | Go 1.26 | `import iso10383 "github.com/slimissa/iso10383/wrappers/go"` | 41 |
 
-CI runs each wrapper suite on the minimum in this table and on the current version of its language, on `ubuntu-24.04` ([ADR 0016](./docs/decisions/0016-dependency-audits-and-lock.md)). Python 3.9, Node 18 and Go 1.21 are past their end of life; whether to raise them is open for v1.3.0.
+CI runs each wrapper suite on the minimum in this table and on the current version of its language, on `ubuntu-24.04` ([ADR 0016](./docs/decisions/0016-dependency-audits-and-lock.md)). Each minimum is the oldest release of its language still supported upstream on the release date: for v1.3.0 (2027-01-15), Python 3.11, Node.js 22 and Go 1.26, from the Python devguide, the Node.js release schedule and the Go release policy (ADR 0016, amendment of 2026-12-25). Rust's 1.71 is set by the crates in the lock. v1.3.0 drops Python 3.9 and 3.10, Node.js 18 and 20, and Go 1.21 to 1.25.
 
 Each wrapper has its own README with the full API. Python, JavaScript and Go have no runtime dependencies; the Rust crate depends on `serde` and `serde_json`.
 
@@ -1055,7 +1055,7 @@ CI runs eight jobs on every push and pull request:
 | `validate-json` | `validate.py`, `check_lei.py`, `succession_report.py --check`, version consistency, registry and snapshot freshness, pending release claims (`--pending`: `doc-facts` and any version above `VERSION`), both `check_*_current.py --strict`, the README examples (`check_readme_examples.py --strict`), root `pytest` | The data, the version sites, the documentation claims, the README examples |
 | `check-exports` | `export_csv.py`, `export_sql.py`, `export_parquet.py`, `sync_wrappers.py`, all with `--check` | A derived or bundled file that is stale |
 | `check-cli` | `iso10383_cli.py check`, `tests/test_cli.py` | The CLI against the data |
-| `check-wrappers` | Matrix of eight: each wrapper on its declared minimum and on the current version, Python 3.9 and 3.15, Node 18 and 26, Go 1.21 and 1.27, Rust 1.71 and stable; clippy on stable | Each wrapper's own suite on every version it promises, and on today's (ADR 0016) |
+| `check-wrappers` | Matrix of eight: each wrapper on its declared minimum and on the current version, Python 3.11 and 3.15, Node 22 and 26, Go 1.26 and 1.27, Rust 1.71 and stable; clippy on stable | Each wrapper's own suite on every version it promises, and on today's (ADR 0016) |
 | `check-cross-language` | `check_cross_language.sh --strict` on Python 3.15, Node 26, Go 1.27 and stable Rust, then the README's JavaScript, Go and Rust quickstarts (`check_readme_examples.py --lang js --lang go --lang rust --strict`); needs `check-wrappers` | A skipped or failing suite; a quickstart that no longer runs or prints what the README says |
 | `check-snapshots` | `gen_iso3166_snapshot.py --check`, `gen_exchange_calendar_snapshot.py --check`; needs `check-wrappers` | A vendored snapshot that no longer reproduces from its pinned tag |
 | `check-mojibake` | `check_mojibake.py` | Encoding corruption and unclosed fences in any text file |

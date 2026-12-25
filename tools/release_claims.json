@@ -691,15 +691,27 @@
     },
     {
       "file": "README.md",
-      "contains": "9 | `from iso10383 import MICRegistry` | 31 |"
+      "contains": "11 | `from iso10383 import MICRegistry` | 41 |"
     },
     {
       "file": "README.md",
-      "contains": "Rust 1.71 (`rust-version`) | `use iso10383_registry::Registry;` | 27 |"
+      "absent": "9 | `from iso10383 import MICRegistry` | 31 |"
     },
     {
       "file": "README.md",
-      "contains": "ub.com/slimissa/iso10383/wrappers/go\"` | 31 |"
+      "contains": "Rust 1.71 (`rust-version`) | `use iso10383_registry::Registry;` | 37 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "Rust 1.71 (`rust-version`) | `use iso10383_registry::Registry;` | 27 |"
+    },
+    {
+      "file": "README.md",
+      "contains": "ub.com/slimissa/iso10383/wrappers/go\"` | 41 |"
+    },
+    {
+      "file": "README.md",
+      "absent": "ub.com/slimissa/iso10383/wrappers/go\"` | 31 |"
     },
     {
       "file": "README.md",
